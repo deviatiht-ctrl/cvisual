@@ -273,28 +273,11 @@ const CVisual = {
         return path;
     },
 
-    // ── Loader ───────────────────────────────────────────────
+    // ── Loader (disabled to avoid blocking initial page render) ──
 
-    showLoader() {
-        if (!document.getElementById('global-loader')) {
-            const loader = document.createElement('div');
-            loader.id = 'global-loader';
-            loader.innerHTML = `<div class="loader-overlay"><div class="loader-spinner"></div></div>`;
-            document.body.appendChild(loader);
-            if (!document.getElementById('loader-styles')) {
-                const style = document.createElement('style');
-                style.id = 'loader-styles';
-                style.textContent = `.loader-overlay{position:fixed;inset:0;background:rgba(10,10,10,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;transition:opacity .3s ease}.loader-spinner{width:48px;height:48px;border:5px solid #FBB03B;border-bottom-color:transparent;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}`;
-                document.head.appendChild(style);
-            }
-        }
-        setTimeout(() => { const o = document.querySelector('.loader-overlay'); if (o) o.style.opacity = '1'; }, 10);
-    },
+    showLoader() {},
 
-    hideLoader() {
-        const o = document.querySelector('.loader-overlay');
-        if (o) { o.style.opacity = '0'; setTimeout(() => { o.remove(); const c = document.getElementById('global-loader'); if (c) c.remove(); }, 300); }
-    },
+    hideLoader() {},
 
     // ── Fallbacks ────────────────────────────────────────────
 
