@@ -203,6 +203,8 @@
 
             const requiredGroups = document.querySelectorAll('#dynamicQuestions [data-checkbox-group][data-required="true"]');
             for (const group of requiredGroups) {
+                const boxes = group.querySelectorAll('input[type="checkbox"]');
+                if (boxes.length === 0) continue;
                 const checked = group.querySelectorAll('input[type="checkbox"]:checked');
                 if (checked.length === 0) {
                     const label = group.getAttribute('data-question-label') || 'cette question';
