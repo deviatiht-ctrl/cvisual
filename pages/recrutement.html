@@ -39,7 +39,7 @@
                 <img src="../assets/logo-dark-bg.png" class="h-12 w-auto object-contain" alt="CVisual Logo">
             </div>
             <h2 id="displayJobTitle" class="text-4xl md:text-5xl font-montserrat font-black text-white mb-4 tracking-tight">Rejoignez <span class="text-gradient">l'élite.</span></h2>
-            <p id="displayJobDetails" class="text-zinc-400 text-lg max-w-xl mx-auto">Nous bâtissons le futur digital avec les meilleurs talents créatifs.</p>
+            <p id="displayJobDetails" class="text-zinc-400 text-lg max-w-xl mx-auto whitespace-pre-line">Nous bâtissons le futur digital avec les meilleurs talents créatifs.</p>
         </div>
 
         <div class="cv-card glass rounded-[2.5rem] p-8 md:p-14 relative overflow-hidden">
@@ -155,7 +155,7 @@
                         return;
                     }
                     if (info.job_title) document.getElementById('displayJobTitle').textContent = info.job_title;
-                    if (info.job_details) document.getElementById('displayJobDetails').innerHTML = info.job_details.replace(/\n/g, '<br>');
+                    if (info.job_details) document.getElementById('displayJobDetails').textContent = info.job_details;
                 }
 
                 const questions = await CVisual.fetchQuestions();
