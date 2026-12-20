@@ -2,10 +2,10 @@
   "name": "CVisual - Creative Agency",
   "short_name": "CVisual",
   "description": "Votre partenaire créatif local avec des standards internationaux",
-  "start_url": "/pages/homepage.html",
+  "start_url": "/index.html",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#1E40AF",
+  "background_color": "#0A0A0A",
+  "theme_color": "#FBB03B",
   "orientation": "portrait-primary",
   "icons": [
     {

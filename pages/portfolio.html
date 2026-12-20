@@ -6,161 +6,91 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
+    <meta name="theme-color" content="#0A0A0A">
     <meta name="description" content="Découvrez notre portfolio de projets créatifs - Sites web, photographie, design graphique et gestion de réseaux sociaux pour entreprises haïtiennes.">
     <title>Portfolio | CVisual Agency</title>
-    
-    <!-- Fonts & Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <link rel="icon" type="image/png" href="../assets/brand-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: {
-                        primary: '#1E40AF',
-                        accent: '#F97316',
-                    },
-                    fontFamily: {
-                        outfit: ['Outfit', 'sans-serif'],
-                        inter: ['Inter', 'sans-serif'],
-                    }
+                    colors: { primary: '#FBB03B', accent: '#F59E0B', obsidian: '#0A0A0A' },
+                    fontFamily: { montserrat: ['Montserrat', 'sans-serif'], outfit: ['Montserrat', 'sans-serif'], inter: ['Inter', 'sans-serif'] }
                 }
             }
         }
     </script>
-
+    <link rel="stylesheet" href="../css/brand.css">
     <style>
-        :root {
-            --primary: #1E40AF;
-            --accent: #F97316;
-            --glass: rgba(255, 255, 255, 0.7);
-            --glass-border: rgba(255, 255, 255, 0.2);
-        }
-        
-        body { 
-            font-family: 'Inter', sans-serif; 
-            overflow-x: hidden;
-            background-color: #fcfcfc;
-        }
-        .font-outfit { font-family: 'Outfit', sans-serif; }
-
-        .glass-nav {
-            background: var(--glass);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
-        }
-
-        .text-gradient {
-            background: linear-gradient(to right, #1B365D, #1F8A9D, #5BC2C3);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .hero-glow {
-            position: absolute;
-            width: 600px;
-            height: 600px;
-            background: radial-gradient(circle, rgba(30, 64, 175, 0.03) 0%, rgba(30, 64, 175, 0) 70%);
-            filter: blur(100px);
-            z-index: -1;
-        }
-
-        .reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s ease-out;
-        }
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .portfolio-card {
-            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .portfolio-card:hover {
-            transform: translateY(-10px);
-        }
-
-        .line-clamp-2 {
-            display: -webkit-box;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
-            line-clamp: 2;
-            overflow: hidden;
-        }
+        .portfolio-card { transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+        .portfolio-card:hover { transform: translateY(-10px); }
+        .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-clamp: 2; overflow: hidden; }
     </style>
 </head>
-<body class="text-gray-900">
+<body class="text-white antialiased">
 
     <!-- Floating Navbar -->
-    <div class="fixed top-6 left-0 right-0 z-[100] flex justify-center px-4">
+    <div class="fixed top-5 left-0 right-0 z-[100] flex justify-center px-4">
         <header class="glass-nav w-full max-w-5xl rounded-full px-6 py-3 flex items-center justify-between transition-all duration-300" id="mainHeader">
-            <a href="../index.html" class="flex items-center space-x-3 group">
-                <div class="w-10 h-10 rounded-xl overflow-hidden shadow-lg border-2 border-white">
-                    <img src="../assets/logo.jpg" class="w-full h-full object-cover" alt="Logo">
-                </div>
-                <div class="flex flex-col leading-none">
-                    <span class="text-2xl font-outfit font-black tracking-tight"><span style="color:#1B365D">C</span><span style="color:#5BC2C3">visual</span></span>
-                    <span class="text-[9px] uppercase tracking-widest text-primary font-bold">Creative Agency</span>
-                </div>
+            <a href="../index.html" class="flex items-center group">
+                <img src="../assets/logo-dark-bg.png" class="h-8 md:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105" alt="CVisual Logo">
             </a>
-            <nav class="hidden md:flex items-center space-x-1 bg-gray-900/5 p-1 rounded-full">
-                <a href="../index.html" class="px-4 py-2 rounded-full text-gray-600 font-semibold text-sm hover:text-primary transition-colors">Accueil</a>
-                <a href="services.html" class="px-4 py-2 rounded-full text-gray-600 font-semibold text-sm hover:text-primary transition-colors">Services</a>
-                <a href="portfolio.html" class="px-4 py-2 rounded-full bg-white shadow-sm text-primary font-bold text-sm">Portfolio</a>
-                <a href="news.html" class="px-4 py-2 rounded-full text-gray-600 font-semibold text-sm hover:text-primary transition-colors">Actualités</a>
-                <a href="about.html" class="px-4 py-2 rounded-full text-gray-600 font-semibold text-sm hover:text-primary transition-colors">À Propos</a>
+            <nav class="hidden md:flex items-center space-x-1 bg-white/5 border border-white/10 p-1 rounded-full">
+                <a href="../index.html" class="px-4 py-2 rounded-full text-zinc-300 hover:text-primary font-semibold text-sm transition-colors">Accueil</a>
+                <a href="services.html" class="px-4 py-2 rounded-full text-zinc-300 hover:text-primary font-semibold text-sm transition-colors">Services</a>
+                <a href="portfolio.html" class="px-4 py-2 rounded-full bg-primary text-obsidian font-montserrat font-extrabold text-sm shadow-md shadow-primary/25">Portfolio</a>
+                <a href="news.html" class="px-4 py-2 rounded-full text-zinc-300 hover:text-primary font-semibold text-sm transition-colors">Actualités</a>
+                <a href="about.html" class="px-4 py-2 rounded-full text-zinc-300 hover:text-primary font-semibold text-sm transition-colors">À Propos</a>
             </nav>
             <div class="flex items-center space-x-3">
                 <div id="auth-buttons" class="hidden md:flex items-center space-x-3">
-                    <a href="auth/login.html" class="px-4 py-2 text-sm font-bold text-gray-700">Connexion</a>
-                    <a href="auth/register.html" class="px-4 py-2 rounded-full bg-gray-900 text-white font-bold text-sm hover:bg-primary transition-all">S'inscrire</a>
+                    <a href="auth/login.html" class="px-4 py-2 text-sm font-bold text-zinc-300 hover:text-primary transition-colors">Connexion</a>
+                    <a href="auth/register.html" class="px-5 py-2 rounded-full btn-brand text-sm">S'inscrire</a>
                 </div>
                 <div id="user-profile" class="hidden items-center space-x-3">
                     <div class="text-right hidden sm:block">
-                        <p class="text-[10px] font-black uppercase text-gray-900" id="user-name">...</p>
-                        <button onclick="logoutUser()" class="text-[8px] font-bold text-red-500 uppercase">Quitter</button>
+                        <p class="text-[10px] font-black uppercase text-white" id="user-name">...</p>
+                        <button onclick="logoutUser()" class="text-[8px] font-bold text-red-400 uppercase">Quitter</button>
                     </div>
-                    <div class="w-10 h-10 bg-gray-900 text-white rounded-full flex items-center justify-center font-bold">U</div>
+                    <div class="w-10 h-10 bg-primary/20 border border-primary/40 text-primary rounded-full flex items-center justify-center font-montserrat font-bold">U</div>
                 </div>
-                <button id="mobileMenuBtn" class="md:hidden w-10 h-10 flex items-center justify-center rounded-full bg-gray-100"><i data-lucide="menu" class="w-5 h-5"></i></button>
+                <button id="mobileMenuBtn" class="md:hidden w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-primary hover:text-obsidian transition-colors"><i data-lucide="menu" class="w-5 h-5"></i></button>
             </div>
         </header>
     </div>
 
     <!-- Mobile Menu Overlay -->
     <div id="mobileMenu" class="fixed inset-0 z-[200] hidden">
-        <div class="absolute inset-0 bg-black/40 backdrop-blur-md" id="menuOverlay"></div>
-        <div class="absolute right-0 top-0 bottom-0 w-[85%] max-w-sm bg-white p-8 flex flex-col shadow-2xl">
-            <div class="flex items-center justify-between mb-12">
-                <span class="text-2xl font-outfit font-black text-gray-900">Menu</span>
-                <button id="closeMenu" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100"><i data-lucide="x" class="w-6 h-6"></i></button>
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-md" id="menuOverlay"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-[85%] max-w-sm bg-[#0F0F0F] border-l border-primary/20 p-8 flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between mb-10">
+                <img src="../assets/logo-dark-bg.png" class="h-7 w-auto object-contain" alt="CVisual Logo">
+                <button id="closeMenu" class="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-primary hover:text-obsidian transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
             </div>
-            <nav class="flex flex-col space-y-4 font-semibold text-gray-600">
-                <a href="../index.html" class="p-4 rounded-2xl hover:bg-gray-50">Accueil</a>
-                <a href="services.html" class="p-4 rounded-2xl hover:bg-gray-50">Services</a>
-                <a href="portfolio.html" class="p-4 rounded-2xl bg-primary/10 text-primary">Portfolio</a>
-                <a href="news.html" class="p-4 rounded-2xl hover:bg-gray-50">Actualités</a>
-                <a href="about.html" class="p-4 rounded-2xl hover:bg-gray-50">À Propos</a>
-                <a href="contact.html" class="p-4 rounded-2xl bg-gray-900 text-white text-center mt-4">Contact</a>
-                
-                <!-- Responsive Connection / Registration Buttons for Mobile Menu -->
-                <div id="mobile-auth-buttons" class="flex flex-col gap-3 mt-6 pt-6 border-t border-gray-100">
-                    <a href="auth/login.html" class="p-4 rounded-2xl border border-gray-200 text-center font-bold text-gray-700 bg-gray-50 hover:bg-gray-100 transition-all">Connexion</a>
-                    <a href="auth/register.html" class="p-4 rounded-2xl bg-primary text-white text-center font-bold hover:bg-primary/95 transition-all">S'inscrire</a>
+            <nav class="flex flex-col space-y-3 font-semibold text-zinc-300">
+                <a href="../index.html" class="p-4 rounded-2xl hover:bg-white/5 hover:text-primary transition-colors">Accueil</a>
+                <a href="services.html" class="p-4 rounded-2xl hover:bg-white/5 hover:text-primary transition-colors">Services</a>
+                <a href="portfolio.html" class="p-4 rounded-2xl bg-primary/15 border border-primary/30 text-primary font-montserrat font-bold">Portfolio</a>
+                <a href="news.html" class="p-4 rounded-2xl hover:bg-white/5 hover:text-primary transition-colors">Actualités</a>
+                <a href="about.html" class="p-4 rounded-2xl hover:bg-white/5 hover:text-primary transition-colors">À Propos</a>
+                <a href="contact.html" class="p-4 rounded-2xl btn-brand text-center mt-4">Contact</a>
+
+                <div id="mobile-auth-buttons" class="flex flex-col gap-3 mt-6 pt-6 border-t border-white/10">
+                    <a href="auth/login.html" class="p-4 rounded-2xl border border-white/15 text-center font-bold text-zinc-200 bg-white/5 hover:border-primary/50 transition-all">Connexion</a>
+                    <a href="auth/register.html" class="p-4 rounded-2xl btn-brand text-center">S'inscrire</a>
                 </div>
-                <div id="mobile-user-profile" class="hidden flex-col gap-3 mt-6 pt-6 border-t border-gray-100">
-                    <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-2xl border border-gray-100">
-                        <div class="w-10 h-10 bg-gray-900 text-white rounded-full flex items-center justify-center font-bold shadow-md">U</div>
+                <div id="mobile-user-profile" class="hidden flex-col gap-3 mt-6 pt-6 border-t border-white/10">
+                    <div class="flex items-center space-x-3 p-3 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="w-10 h-10 bg-primary text-obsidian rounded-full flex items-center justify-center font-bold shadow-md">U</div>
                         <div class="flex flex-col">
-                            <span class="text-xs font-black uppercase text-gray-900" id="mobile-user-name">...</span>
-                            <button onclick="logoutUser()" class="text-[10px] font-bold text-red-500 uppercase text-left hover:underline">Quitter / Déconnexion</button>
+                            <span class="text-xs font-black uppercase text-white" id="mobile-user-name">...</span>
+                            <button onclick="logoutUser()" class="text-[10px] font-bold text-red-400 uppercase text-left hover:underline">Quitter / Déconnexion</button>
                         </div>
                     </div>
                 </div>
@@ -169,41 +99,41 @@
     </div>
 
     <!-- Hero -->
-    <section class="relative pt-48 pb-16 overflow-hidden bg-white">
-        <div class="hero-glow top-0 left-0"></div>
+    <section class="relative pt-44 pb-16 overflow-hidden">
+        <div class="hero-glow -top-10 left-1/2 -translate-x-1/2"></div>
         <div class="container mx-auto px-6 text-center relative z-10">
-            <h1 class="text-5xl md:text-7xl font-outfit font-black text-gray-900 mb-6 leading-tight">
+            <span class="text-xs font-montserrat font-extrabold uppercase tracking-[0.3em] text-primary block mb-4">Réalisations</span>
+            <h1 class="text-5xl md:text-7xl font-montserrat font-black text-white mb-6 leading-tight">
                 Notre <span class="text-gradient">Portfolio</span> <br> Créatif
             </h1>
-            <p class="text-xl text-gray-500 max-w-2xl mx-auto font-medium">
+            <p class="text-xl text-zinc-400 max-w-2xl mx-auto font-medium">
                 Découvrez comment nous transformons les entreprises haïtiennes avec des solutions visuelles exceptionnelles.
             </p>
         </div>
     </section>
 
     <!-- Portfolio Grid -->
-    <section class="py-20">
+    <section class="py-16 pb-28">
         <div class="container mx-auto px-6">
             <div class="flex flex-col md:flex-row items-center justify-between mb-12 space-y-6 md:space-y-0">
-                <div class="text-gray-500 font-medium">
-                    <span id="resultsCount" class="text-primary font-black text-2xl">0</span> projets d'exception
+                <div class="text-zinc-400 font-medium">
+                    <span id="resultsCount" class="text-primary font-montserrat font-black text-2xl">0</span> projets d'exception
                 </div>
                 <div class="flex items-center space-x-4">
-                    <span class="text-sm font-bold text-gray-400 uppercase tracking-widest">Filtrer :</span>
-                    <select id="categoryFilter" class="bg-gray-50 border border-gray-100 rounded-full px-6 py-2.5 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-primary/20">
-                        <option value="all">Tous les Projets</option>
-                        <option value="Site Web">Sites Web</option>
-                        <option value="Photographie">Photographie</option>
-                        <option value="Design Graphique">Design Graphique</option>
-                        <option value="Community Management">Community Management</option>
+                    <span class="text-sm font-bold text-zinc-400 uppercase tracking-widest">Filtrer :</span>
+                    <select id="categoryFilter" class="bg-white/5 border border-white/15 text-white rounded-full px-6 py-2.5 font-semibold text-sm focus:outline-none focus:border-primary">
+                        <option value="all" class="bg-[#141414] text-white">Tous les Projets</option>
+                        <option value="Site Web" class="bg-[#141414] text-white">Sites Web</option>
+                        <option value="Photographie" class="bg-[#141414] text-white">Photographie</option>
+                        <option value="Design Graphique" class="bg-[#141414] text-white">Design Graphique</option>
+                        <option value="Community Management" class="bg-[#141414] text-white">Community Management</option>
                     </select>
                 </div>
             </div>
 
             <div id="portfolioGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
-                <!-- Projects dynamically loaded -->
-                <div class="col-span-full flex flex-col items-center py-20 text-gray-400">
-                    <i data-lucide="loader" class="w-10 h-10 animate-spin mb-4"></i>
+                <div class="col-span-full flex flex-col items-center py-20 text-zinc-400">
+                    <i data-lucide="loader" class="w-10 h-10 animate-spin text-primary mb-4"></i>
                     <p class="font-medium">Chargement de nos réalisations...</p>
                 </div>
             </div>
@@ -212,41 +142,40 @@
 
     <!-- Modal -->
     <div id="projectModal" class="fixed inset-0 z-[1000] hidden">
-        <div class="absolute inset-0 bg-gray-900/90 backdrop-blur-md" id="modalOverlay"></div>
-        <div class="absolute inset-4 md:inset-10 lg:inset-20 bg-white rounded-[2rem] shadow-2xl overflow-hidden flex flex-col">
-            <button onclick="closeModal()" class="absolute top-6 right-6 w-12 h-12 flex items-center justify-center rounded-full bg-white/20 backdrop-blur-md text-white hover:bg-white hover:text-gray-900 transition-all z-10">
+        <div class="absolute inset-0 bg-black/85 backdrop-blur-md" id="modalOverlay"></div>
+        <div class="absolute inset-4 md:inset-10 lg:inset-20 bg-[#121212] border border-primary/25 rounded-[2rem] shadow-2xl overflow-hidden flex flex-col">
+            <button onclick="closeModal()" class="absolute top-6 right-6 w-12 h-12 flex items-center justify-center rounded-full bg-black/60 border border-white/15 backdrop-blur-md text-white hover:bg-primary hover:text-obsidian transition-all z-10">
                 <i data-lucide="x" class="w-6 h-6"></i>
             </button>
             <div id="modalContent" class="overflow-y-auto h-full"></div>
         </div>
     </div>
 
-    <!-- Footer (Consistent) -->
-    <footer class="bg-gray-900 text-white pt-24 pb-12">
+    <!-- Footer -->
+    <footer class="cv-footer text-white pt-24 pb-12">
         <div class="container mx-auto px-6">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-20">
-                <div class="space-y-8">
-                    <div class="flex items-center space-x-3">
-                        <img src="../assets/logo.jpg" width="45" height="45" class="rounded-xl ring-2 ring-white/10" alt="logo">
-                        <span class="text-3xl font-outfit font-black">CVisual</span>
-                    </div>
-                    <p class="text-gray-400 text-lg">L'excellence visuelle au service de votre croissance en Haïti.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-16 mb-16">
+                <div class="space-y-6 lg:col-span-2">
+                    <img src="../assets/logo-dark-bg.png" class="h-10 w-auto object-contain" alt="CVisual Logo">
+                    <p class="text-zinc-400 text-lg max-w-md">L'excellence visuelle au service de votre croissance en Haïti.</p>
                 </div>
-                <div class="space-y-8">
-                    <h4 class="text-xl font-bold font-outfit">Navigation</h4>
-                    <ul class="space-y-4 text-gray-400">
-                        <li><a href="../index.html" class="hover:text-white">Accueil</a></li>
-                        <li><a href="services.html" class="hover:text-white">Services</a></li>
+                <div class="space-y-5">
+                    <h4 class="text-sm font-montserrat font-black uppercase tracking-widest text-primary">Navigation</h4>
+                    <ul class="space-y-3 text-zinc-400">
+                        <li><a href="../index.html" class="hover:text-primary transition-colors">Accueil</a></li>
+                        <li><a href="services.html" class="hover:text-primary transition-colors">Services</a></li>
+                        <li><a href="contact.html" class="hover:text-primary transition-colors">Contact</a></li>
                     </ul>
                 </div>
             </div>
-            <div class="pt-12 border-t border-white/5 text-center text-gray-500 font-medium">
-                © 2025 CVisual Agency. Crafted with passion.
+            <div class="pt-10 border-t border-white/10 text-center text-zinc-500 text-sm font-medium">
+                © 2026 CVisual Agency. Crafted with passion.
             </div>
         </div>
     </footer>
 
-    <script src="../assets/js/public.js"></script>
+    <script src="../assets/js/supabase-config.js"></script>
+    <script src="../assets/js/public.js?v=4.0.0"></script>
     <script src="../assets/js/bottom-nav.js"></script>
     <script>
         lucide.createIcons();
@@ -271,33 +200,33 @@
                 : currentProjects.filter(p => p.category === filterVal);
 
             if (!filtered || filtered.length === 0) {
-                grid.innerHTML = '<div class="col-span-full text-center py-20 text-gray-400 font-medium">Aucun projet trouvé.</div>';
+                grid.innerHTML = '<div class="col-span-full text-center py-20 text-zinc-400 font-medium">Aucun projet trouvé.</div>';
                 count.textContent = 0;
                 return;
             }
 
             count.textContent = filtered.length;
             grid.innerHTML = filtered.map(p => `
-                <article class="portfolio-card bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl group">
-                    <div class="relative aspect-[4/3] overflow-hidden">
+                <article class="portfolio-card cv-card rounded-[2rem] overflow-hidden group">
+                    <div class="relative aspect-[4/3] overflow-hidden bg-zinc-900">
                         <img src="${CVisual.getImageUrl(p.main_image)}" alt="${p.title}" class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110">
-                        <div class="absolute inset-0 bg-gradient-to-t from-gray-900/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-8">
-                            <button onclick="openProjectDetails(${p.id})" class="w-full py-4 bg-white text-gray-900 font-bold rounded-2xl flex items-center justify-center space-x-2 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+                            <button onclick="openProjectDetails(${p.id})" class="w-full py-3.5 btn-brand rounded-2xl flex items-center justify-center space-x-2 transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
                                 <span>Découvrir le Projet</span>
                                 <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
                             </button>
                         </div>
-                        <div class="absolute top-6 left-6 px-4 py-1.5 rounded-full bg-white/90 backdrop-blur-md text-primary font-bold text-xs uppercase tracking-widest shadow-sm">
+                        <div class="absolute top-5 left-5 px-4 py-1.5 rounded-full bg-black/75 border border-primary/40 backdrop-blur-md text-primary font-montserrat font-bold text-xs uppercase tracking-widest shadow-sm">
                             ${p.category}
                         </div>
                     </div>
-                    <div class="p-8">
-                        <h3 class="text-2xl font-outfit font-black mb-3 group-hover:text-primary transition-colors">${p.title}</h3>
-                        <p class="text-gray-500 text-sm line-clamp-2 mb-4">${p.challenge || 'Transformation visuelle d\'exception.'}</p>
+                    <div class="p-7">
+                        <h3 class="text-2xl font-montserrat font-extrabold text-white mb-3 group-hover:text-primary transition-colors">${p.title}</h3>
+                        <p class="text-zinc-400 text-sm line-clamp-2 mb-4">${p.challenge || "Transformation visuelle d'exception."}</p>
                         ${p.live_link ? `
-                            <div class="mt-4 pt-4 border-t border-gray-100 flex justify-between items-center">
-                                <span class="text-[10px] text-gray-400 font-bold uppercase tracking-widest">Projet en ligne</span>
-                                <a href="${p.live_link}" target="_blank" class="text-primary hover:text-accent font-bold text-sm flex items-center space-x-1">
+                            <div class="mt-4 pt-4 border-t border-white/10 flex justify-between items-center">
+                                <span class="text-[10px] text-zinc-500 font-bold uppercase tracking-widest">Projet en ligne</span>
+                                <a href="${p.live_link}" target="_blank" class="text-primary hover:text-amber-300 font-montserrat font-bold text-sm flex items-center space-x-1">
                                     <span>Visiter le site</span>
                                     <i data-lucide="external-link" class="w-4 h-4"></i>
                                 </a>
@@ -317,35 +246,35 @@
 
             const modal = document.getElementById('projectModal');
             const content = document.getElementById('modalContent');
-            
+
             content.innerHTML = `
                 <div class="flex flex-col lg:flex-row h-full">
-                    <div class="lg:w-3/5 bg-gray-50 overflow-y-auto p-4 md:p-12">
-                        <img src="${CVisual.getImageUrl(p.main_image)}" class="w-full rounded-3xl shadow-2xl mb-8" alt="${p.title}">
+                    <div class="lg:w-3/5 bg-[#0A0A0A] overflow-y-auto p-4 md:p-12">
+                        <img src="${CVisual.getImageUrl(p.main_image)}" class="w-full rounded-3xl shadow-2xl border border-white/10 mb-8" alt="${p.title}">
                         ${p.gallery && p.gallery.length > 0 ? `
                             <div class="grid gap-8">
-                                ${p.gallery.map(img => `<img src="${CVisual.getImageUrl(img)}" class="w-full rounded-3xl shadow-xl">`).join('')}
+                                ${p.gallery.map(img => `<img src="${CVisual.getImageUrl(img)}" class="w-full rounded-3xl shadow-xl border border-white/10">`).join('')}
                             </div>
                         ` : ''}
                     </div>
                     <div class="lg:w-2/5 p-8 md:p-12 flex flex-col justify-start space-y-8 overflow-y-auto">
                         <div>
-                            <span class="text-primary font-black uppercase tracking-[0.2em] text-xs mb-4 block">${p.category}</span>
-                            <h2 class="text-4xl md:text-5xl font-outfit font-black text-gray-900 mb-6">${p.title}</h2>
+                            <span class="text-primary font-montserrat font-black uppercase tracking-[0.2em] text-xs mb-4 block">${p.category}</span>
+                            <h2 class="text-3xl md:text-5xl font-montserrat font-black text-white mb-6">${p.title}</h2>
                             <div class="w-20 h-1.5 bg-primary rounded-full"></div>
                         </div>
                         <div class="space-y-8">
                             <div>
-                                <h4 class="text-xs font-black uppercase text-gray-400 tracking-widest mb-3">Description</h4>
-                                <p class="text-gray-600 text-lg leading-relaxed italic whitespace-pre-line">"${p.challenge || 'Non spécifié'}"</p>
+                                <h4 class="text-xs font-montserrat font-black uppercase text-zinc-500 tracking-widest mb-3">Description</h4>
+                                <p class="text-zinc-300 text-lg leading-relaxed italic whitespace-pre-line">"${p.challenge || 'Non spécifié'}"</p>
                             </div>
                             <div>
-                                <h4 class="text-xs font-black uppercase text-gray-400 tracking-widest mb-3">Solution</h4>
-                                <p class="text-gray-600 text-lg leading-relaxed whitespace-pre-line">${p.solution || 'Non spécifié'}</p>
+                                <h4 class="text-xs font-montserrat font-black uppercase text-zinc-500 tracking-widest mb-3">Solution</h4>
+                                <p class="text-zinc-300 text-lg leading-relaxed whitespace-pre-line">${p.solution || 'Non spécifié'}</p>
                             </div>
                         </div>
                         ${p.live_link ? `
-                            <a href="${p.live_link}" target="_blank" class="inline-flex items-center space-x-3 px-8 py-4 bg-primary text-white font-bold rounded-2xl hover:bg-accent shadow-lg shadow-primary/25 hover:shadow-accent/25 transition-all self-start">
+                            <a href="${p.live_link}" target="_blank" class="btn-brand inline-flex items-center space-x-3 px-8 py-4 rounded-2xl self-start">
                                 <span>Visiter le Projet</span>
                                 <i data-lucide="external-link" class="w-5 h-5"></i>
                             </a>
@@ -384,61 +313,48 @@
             checkUserAuth();
         });
 
-        function checkUserAuth() {
-            const token = localStorage.getItem('userToken');
-            const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+        async function checkUserAuth() {
+            const session = await CVisual.checkAuth();
             const authBtns = document.getElementById('auth-buttons');
             const profile = document.getElementById('user-profile');
             const mobileAuthBtns = document.getElementById('mobile-auth-buttons');
             const mobileProfile = document.getElementById('mobile-user-profile');
-            
-            if (token && userData.name) {
-                if (authBtns) authBtns.classList.add('hidden');
-                if (profile) {
-                    profile.classList.remove('hidden');
-                    profile.classList.add('flex');
-                }
+
+            if (session) {
+                const name = session.user.user_metadata?.full_name || session.user.email.split('@')[0];
+                authBtns?.classList.add('hidden');
+                profile?.classList.remove('hidden');
+                profile?.classList.add('flex');
                 const nameEl = document.getElementById('user-name');
-                if (nameEl) nameEl.textContent = userData.name;
-                
-                // Mobile
-                if (mobileAuthBtns) mobileAuthBtns.classList.add('hidden');
-                if (mobileProfile) {
-                    mobileProfile.classList.remove('hidden');
-                    mobileProfile.classList.add('flex');
-                }
+                if (nameEl) nameEl.textContent = name;
+                mobileAuthBtns?.classList.add('hidden');
+                mobileProfile?.classList.remove('hidden');
+                mobileProfile?.classList.add('flex');
                 const mobileNameEl = document.getElementById('mobile-user-name');
-                if (mobileNameEl) mobileNameEl.textContent = userData.name;
+                if (mobileNameEl) mobileNameEl.textContent = name;
             } else {
-                if (authBtns) {
-                    authBtns.classList.remove('hidden');
-                    authBtns.classList.add('flex');
-                }
-                if (profile) profile.classList.add('hidden');
-                
-                // Mobile
-                if (mobileAuthBtns) {
-                    mobileAuthBtns.classList.remove('hidden');
-                    mobileAuthBtns.classList.add('flex');
-                }
-                if (mobileProfile) mobileProfile.classList.add('hidden');
+                authBtns?.classList.remove('hidden');
+                authBtns?.classList.add('flex');
+                profile?.classList.add('hidden');
+                mobileAuthBtns?.classList.remove('hidden');
+                mobileAuthBtns?.classList.add('flex');
+                mobileProfile?.classList.add('hidden');
             }
         }
 
-        window.logoutUser = () => {
-            localStorage.removeItem('userToken');
-            localStorage.removeItem('userData');
+        window.logoutUser = async () => {
+            await CVisual.logout();
             window.location.reload();
         };
-        
+
         window.addEventListener('scroll', () => {
             const header = document.getElementById('mainHeader');
             if (window.scrollY > 50) {
-                header.classList.add('py-2', 'px-4', 'max-w-4xl');
+                header.classList.add('py-2', 'px-5', 'max-w-4xl');
                 header.classList.remove('py-3', 'px-6', 'max-w-5xl');
             } else {
                 header.classList.add('py-3', 'px-6', 'max-w-5xl');
-                header.classList.remove('py-2', 'px-4', 'max-w-4xl');
+                header.classList.remove('py-2', 'px-5', 'max-w-4xl');
             }
         });
     </script>

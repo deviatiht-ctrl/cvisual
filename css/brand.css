@@ -1,0 +1,268 @@
+/* =========================================================
+   CVisual Agency — Global Brand Identity System
+   Palette: #FBB03B (Brand Yellow) | #0A0A0A (Obsidian) | #FFFFFF (White)
+   Typography: Montserrat (Display/Headings) + Inter (Body)
+   ========================================================= */
+
+:root {
+    --primary: #FBB03B;
+    --primary-bright: #FEB145;
+    --primary-light: #FFD166;
+    --primary-dark: #D97706;
+    --accent: #F59E0B;
+    --brand-black: #0A0A0A;
+    --brand-obsidian: #050505;
+    --brand-surface: #141414;
+    --brand-surface-2: #1C1C1E;
+    --brand-white: #FFFFFF;
+    --brand-muted: #A1A1AA;
+    --glass: rgba(10, 10, 10, 0.80);
+    --glass-border: rgba(251, 176, 59, 0.22);
+}
+
+::selection {
+    background: #FBB03B;
+    color: #0A0A0A;
+}
+
+html {
+    scroll-behavior: smooth;
+    background-color: #0A0A0A;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    overflow-x: hidden;
+    background-color: #0A0A0A;
+    background-image:
+        radial-gradient(ellipse 85% 55% at 50% -10%, rgba(251, 176, 59, 0.24) 0%, rgba(251, 176, 59, 0.08) 42%, transparent 72%),
+        radial-gradient(ellipse 55% 45% at 92% 32%, rgba(254, 177, 69, 0.14) 0%, transparent 65%),
+        radial-gradient(ellipse 55% 45% at 8% 72%, rgba(217, 119, 6, 0.14) 0%, transparent 65%),
+        linear-gradient(180deg, #0A0A0A 0%, #130F07 38%, #0A0A0A 72%, #140F06 100%);
+    background-attachment: fixed;
+    color: #FFFFFF;
+}
+
+/* Typography — Montserrat for display/headings, Inter for body */
+h1, h2, h3, h4, h5, h6,
+.font-display,
+.font-montserrat,
+.font-outfit {
+    font-family: 'Montserrat', 'Inter', sans-serif !important;
+}
+
+.font-inter {
+    font-family: 'Inter', sans-serif;
+}
+
+/* Floating Glass Navbar */
+.glass-nav {
+    background: var(--glass);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Brand Gradient Text */
+.text-gradient {
+    background: linear-gradient(135deg, #FFF3D1 0%, #FFD166 28%, #FBB03B 65%, #D97706 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Ambient Hero Glows */
+.hero-glow {
+    position: absolute;
+    width: 620px;
+    height: 620px;
+    background: radial-gradient(circle, rgba(251, 176, 59, 0.22) 0%, rgba(217, 119, 6, 0.08) 40%, rgba(10, 10, 10, 0) 72%);
+    filter: blur(90px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+.hero-glow-secondary {
+    position: absolute;
+    width: 480px;
+    height: 480px;
+    background: radial-gradient(circle, rgba(254, 177, 69, 0.16) 0%, rgba(10, 10, 10, 0) 70%);
+    filter: blur(100px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Brand Buttons */
+.btn-brand {
+    background: linear-gradient(135deg, #FFD166 0%, #FBB03B 50%, #F59E0B 100%);
+    color: #0A0A0A !important;
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 800;
+    box-shadow: 0 10px 30px -6px rgba(251, 176, 59, 0.45);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-brand:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 16px 40px -6px rgba(251, 176, 59, 0.65);
+    filter: brightness(1.05);
+}
+
+.btn-brand-outline {
+    border: 2px solid rgba(251, 176, 59, 0.75);
+    color: #FBB03B !important;
+    background: rgba(251, 176, 59, 0.06);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 700;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.btn-brand-outline:hover {
+    background: #FBB03B;
+    color: #0A0A0A !important;
+    border-color: #FBB03B;
+    box-shadow: 0 12px 28px -6px rgba(251, 176, 59, 0.45);
+    transform: translateY(-2px);
+}
+
+/* Cards & Surfaces */
+.card-premium,
+.cv-card {
+    background: linear-gradient(160deg, rgba(24, 24, 27, 0.92) 0%, rgba(12, 12, 14, 0.96) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.7);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.card-premium:hover,
+.cv-card:hover {
+    transform: translateY(-8px);
+    border-color: rgba(251, 176, 59, 0.55);
+    box-shadow: 0 24px 50px -15px rgba(251, 176, 59, 0.18), 0 12px 30px -10px rgba(0, 0, 0, 0.75);
+}
+
+.cv-section-band {
+    background: linear-gradient(180deg, rgba(251, 176, 59, 0.05) 0%, rgba(10, 10, 10, 0.55) 50%, rgba(251, 176, 59, 0.03) 100%);
+    border-top: 1px solid rgba(251, 176, 59, 0.12);
+    border-bottom: 1px solid rgba(251, 176, 59, 0.12);
+}
+
+.cv-stats-band {
+    background: linear-gradient(135deg, #0D0B07 0%, #1B1408 50%, #0A0A0A 100%);
+    border-top: 1px solid rgba(251, 176, 59, 0.22);
+    border-bottom: 1px solid rgba(251, 176, 59, 0.22);
+}
+
+/* Dark Inputs */
+.contact-input,
+.input-glass,
+.cv-input {
+    width: 100%;
+    padding: 1rem 1.4rem;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 1.25rem;
+    color: #FFFFFF;
+    font-weight: 500;
+    transition: all 0.25s ease;
+}
+
+.contact-input::placeholder,
+.input-glass::placeholder,
+.cv-input::placeholder {
+    color: #71717A;
+}
+
+.contact-input:focus,
+.input-glass:focus,
+.cv-input:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #FBB03B;
+    box-shadow: 0 0 0 4px rgba(251, 176, 59, 0.18);
+}
+
+.contact-input option,
+.input-glass option,
+.cv-input option {
+    background-color: #141414;
+    color: #FFFFFF;
+}
+
+/* Category / Filter Chips */
+.category-chip {
+    background: rgba(255, 255, 255, 0.05);
+    color: #D4D4D8;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.25s ease;
+}
+
+.category-chip:hover {
+    border-color: rgba(251, 176, 59, 0.5);
+    color: #FBB03B;
+}
+
+.category-chip.active {
+    background: linear-gradient(135deg, #FBB03B 0%, #F59E0B 100%);
+    color: #0A0A0A !important;
+    border-color: #FBB03B;
+    box-shadow: 0 10px 24px -6px rgba(251, 176, 59, 0.45);
+}
+
+/* Scroll Reveal */
+.reveal {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: all 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.active {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Marquee Animation */
+@keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+.animate-marquee {
+    display: flex;
+    width: max-content;
+    animation: marquee 30s linear infinite;
+}
+
+.marquee-container:hover .animate-marquee {
+    animation-play-state: paused;
+}
+
+/* Footer Top Accent */
+.cv-footer {
+    background: linear-gradient(180deg, #070604 0%, #050505 100%);
+    border-top: 1px solid rgba(251, 176, 59, 0.2);
+}
+
+/* Subtle dot pattern for special pages */
+.bg-dots-dark {
+    background-image:
+        radial-gradient(rgba(251, 176, 59, 0.12) 1px, transparent 1px),
+        radial-gradient(ellipse 80% 50% at 50% -10%, rgba(251, 176, 59, 0.22) 0%, transparent 70%);
+    background-size: 32px 32px, 100% 100%;
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+}
+::-webkit-scrollbar-track {
+    background: #0A0A0A;
+}
+::-webkit-scrollbar-thumb {
+    background: #27272A;
+    border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+    background: #FBB03B;
+}

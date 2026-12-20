@@ -6,144 +6,84 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
+    <meta name="theme-color" content="#0A0A0A">
     <meta name="description" content="Découvrez l'histoire de CVisual, notre équipe d'experts et nos valeurs pour transformer l'image digitale en Haïti.">
     <title>À Propos | CVisual Agency</title>
-    
-    <!-- Fonts & Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <link rel="icon" type="image/png" href="../assets/brand-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: {
-                        primary: '#1E40AF',
-                        accent: '#F97316',
-                    },
-                    fontFamily: {
-                        outfit: ['Outfit', 'sans-serif'],
-                        inter: ['Inter', 'sans-serif'],
-                    }
+                    colors: { primary: '#FBB03B', accent: '#F59E0B', obsidian: '#0A0A0A' },
+                    fontFamily: { montserrat: ['Montserrat', 'sans-serif'], outfit: ['Montserrat', 'sans-serif'], inter: ['Inter', 'sans-serif'] }
                 }
             }
         }
     </script>
-
-    <style>
-        :root {
-            --primary: #1E40AF;
-            --accent: #F97316;
-            --glass: rgba(255, 255, 255, 0.7);
-            --glass-border: rgba(255, 255, 255, 0.2);
-        }
-        
-        body { 
-            font-family: 'Inter', sans-serif; 
-            overflow-x: hidden;
-            background-color: #fcfcfc;
-        }
-        .font-outfit { font-family: 'Outfit', sans-serif; }
-
-        .glass-nav {
-            background: var(--glass);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
-        }
-
-        .text-gradient {
-            background: linear-gradient(to right, #1B365D, #1F8A9D, #5BC2C3);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s ease-out;
-        }
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .hero-glow {
-            position: absolute;
-            width: 600px;
-            height: 600px;
-            background: radial-gradient(circle, rgba(30, 64, 175, 0.03) 0%, rgba(30, 64, 175, 0) 70%);
-            filter: blur(100px);
-            z-index: -1;
-        }
-    </style>
+    <link rel="stylesheet" href="../css/brand.css">
 </head>
-<body class="text-gray-900">
+<body class="text-white antialiased">
 
     <!-- Navbar -->
-    <div class="fixed top-6 left-0 right-0 z-[100] flex justify-center px-4">
+    <div class="fixed top-5 left-0 right-0 z-[100] flex justify-center px-4">
         <header class="glass-nav w-full max-w-5xl rounded-full px-6 py-3 flex items-center justify-between transition-all duration-300" id="mainHeader">
-            <a href="../index.html" class="flex items-center space-x-3 group">
-                <div class="w-10 h-10 rounded-xl overflow-hidden shadow-lg border-2 border-white">
-                    <img src="../assets/logo.jpg" class="w-full h-full object-cover" alt="Logo">
-                </div>
-                <div class="flex flex-col leading-none">
-                    <span class="text-2xl font-outfit font-black tracking-tight text-gray-900"><span style="color:#1B365D">C</span><span style="color:#5BC2C3">visual</span></span>
-                    <span class="text-[9px] uppercase tracking-widest text-primary font-bold">Creative Agency</span>
-                </div>
+            <a href="../index.html" class="flex items-center group">
+                <img src="../assets/logo-dark-bg.png" class="h-8 md:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105" alt="CVisual Logo">
             </a>
-            <nav class="hidden md:flex items-center space-x-1 bg-gray-900/5 p-1 rounded-full">
-                <a href="../index.html" class="px-4 py-2 rounded-full text-gray-600 font-semibold text-sm hover:text-primary transition-colors">Accueil</a>
-                <a href="services.html" class="px-4 py-2 rounded-full text-gray-600 font-semibold text-sm hover:text-primary transition-colors">Services</a>
-                <a href="portfolio.html" class="px-4 py-2 rounded-full text-gray-600 font-semibold text-sm hover:text-primary transition-colors">Portfolio</a>
-                <a href="about.html" class="px-4 py-2 rounded-full bg-white shadow-sm text-primary font-bold text-sm">À Propos</a>
+            <nav class="hidden md:flex items-center space-x-1 bg-white/5 border border-white/10 p-1 rounded-full">
+                <a href="../index.html" class="px-4 py-2 rounded-full text-zinc-300 hover:text-primary font-semibold text-sm transition-colors">Accueil</a>
+                <a href="services.html" class="px-4 py-2 rounded-full text-zinc-300 hover:text-primary font-semibold text-sm transition-colors">Services</a>
+                <a href="portfolio.html" class="px-4 py-2 rounded-full text-zinc-300 hover:text-primary font-semibold text-sm transition-colors">Portfolio</a>
+                <a href="about.html" class="px-4 py-2 rounded-full bg-primary text-obsidian font-montserrat font-extrabold text-sm shadow-md shadow-primary/25">À Propos</a>
             </nav>
             <div class="flex items-center space-x-3">
                 <div id="auth-buttons" class="hidden md:flex items-center space-x-3">
-                    <a href="auth/login.html" class="px-4 py-2 text-sm font-bold text-gray-700">Connexion</a>
-                    <a href="auth/register.html" class="px-4 py-2 rounded-full bg-gray-900 text-white font-bold text-sm hover:bg-primary transition-all">S'inscrire</a>
+                    <a href="auth/login.html" class="px-4 py-2 text-sm font-bold text-zinc-300 hover:text-primary transition-colors">Connexion</a>
+                    <a href="auth/register.html" class="px-5 py-2 rounded-full btn-brand text-sm">S'inscrire</a>
                 </div>
                 <div id="user-profile" class="hidden items-center space-x-3">
                     <div class="text-right hidden sm:block">
-                        <p class="text-[10px] font-black uppercase text-gray-900" id="user-name">...</p>
-                        <button onclick="logoutUser()" class="text-[8px] font-bold text-red-500 uppercase">Quitter</button>
+                        <p class="text-[10px] font-black uppercase text-white" id="user-name">...</p>
+                        <button onclick="logoutUser()" class="text-[8px] font-bold text-red-400 uppercase">Quitter</button>
                     </div>
-                    <div class="w-10 h-10 bg-gray-900 text-white rounded-full flex items-center justify-center font-bold">U</div>
+                    <div class="w-10 h-10 bg-primary/20 border border-primary/40 text-primary rounded-full flex items-center justify-center font-montserrat font-bold">U</div>
                 </div>
-                <button id="mobileMenuBtn" class="md:hidden w-10 h-10 flex items-center justify-center rounded-full bg-gray-100"><i data-lucide="menu" class="w-5 h-5"></i></button>
+                <button id="mobileMenuBtn" class="md:hidden w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-primary hover:text-obsidian transition-colors"><i data-lucide="menu" class="w-5 h-5"></i></button>
             </div>
         </header>
     </div>
 
     <!-- Mobile Menu -->
     <div id="mobileMenu" class="fixed inset-0 z-[200] hidden">
-        <div class="absolute inset-0 bg-black/40 backdrop-blur-md" id="menuOverlay"></div>
-        <div class="absolute right-0 top-0 bottom-0 w-[85%] max-w-sm bg-white p-8 flex flex-col shadow-2xl">
-            <div class="flex items-center justify-between mb-12">
-                <span class="text-2xl font-outfit font-black text-gray-900">Menu</span>
-                <button id="closeMenu" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100"><i data-lucide="x" class="w-6 h-6"></i></button>
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-md" id="menuOverlay"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-[85%] max-w-sm bg-[#0F0F0F] border-l border-primary/20 p-8 flex flex-col shadow-2xl">
+            <div class="flex items-center justify-between mb-10">
+                <img src="../assets/logo-dark-bg.png" class="h-7 w-auto object-contain" alt="CVisual Logo">
+                <button id="closeMenu" class="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-primary hover:text-obsidian transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
             </div>
-            <nav class="flex flex-col space-y-4 font-semibold text-gray-600">
-                <a href="../index.html" class="p-4 rounded-2xl hover:bg-gray-50">Accueil</a>
-                <a href="services.html" class="p-4 rounded-2xl hover:bg-gray-50">Services</a>
-                <a href="portfolio.html" class="p-4 rounded-2xl hover:bg-gray-50">Portfolio</a>
-                <a href="about.html" class="p-4 rounded-2xl bg-primary/10 text-primary">À Propos</a>
-                <a href="contact.html" class="p-4 rounded-2xl bg-gray-900 text-white text-center mt-4">Contact</a>
-                
-                <!-- Responsive Connection / Registration Buttons for Mobile Menu -->
-                <div id="mobile-auth-buttons" class="flex flex-col gap-3 mt-6 pt-6 border-t border-gray-100">
-                    <a href="auth/login.html" class="p-4 rounded-2xl border border-gray-200 text-center font-bold text-gray-700 bg-gray-50 hover:bg-gray-100 transition-all">Connexion</a>
-                    <a href="auth/register.html" class="p-4 rounded-2xl bg-primary text-white text-center font-bold hover:bg-primary/95 transition-all">S'inscrire</a>
+            <nav class="flex flex-col space-y-3 font-semibold text-zinc-300">
+                <a href="../index.html" class="p-4 rounded-2xl hover:bg-white/5 hover:text-primary transition-colors">Accueil</a>
+                <a href="services.html" class="p-4 rounded-2xl hover:bg-white/5 hover:text-primary transition-colors">Services</a>
+                <a href="portfolio.html" class="p-4 rounded-2xl hover:bg-white/5 hover:text-primary transition-colors">Portfolio</a>
+                <a href="about.html" class="p-4 rounded-2xl bg-primary/15 border border-primary/30 text-primary font-montserrat font-bold">À Propos</a>
+                <a href="contact.html" class="p-4 rounded-2xl btn-brand text-center mt-4">Contact</a>
+
+                <div id="mobile-auth-buttons" class="flex flex-col gap-3 mt-6 pt-6 border-t border-white/10">
+                    <a href="auth/login.html" class="p-4 rounded-2xl border border-white/15 text-center font-bold text-zinc-200 bg-white/5 hover:border-primary/50 transition-all">Connexion</a>
+                    <a href="auth/register.html" class="p-4 rounded-2xl btn-brand text-center">S'inscrire</a>
                 </div>
-                <div id="mobile-user-profile" class="hidden flex-col gap-3 mt-6 pt-6 border-t border-gray-100">
-                    <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-2xl border border-gray-100">
-                        <div class="w-10 h-10 bg-gray-900 text-white rounded-full flex items-center justify-center font-bold shadow-md">U</div>
+                <div id="mobile-user-profile" class="hidden flex-col gap-3 mt-6 pt-6 border-t border-white/10">
+                    <div class="flex items-center space-x-3 p-3 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="w-10 h-10 bg-primary text-obsidian rounded-full flex items-center justify-center font-bold shadow-md">U</div>
                         <div class="flex flex-col">
-                            <span class="text-xs font-black uppercase text-gray-900" id="mobile-user-name">...</span>
-                            <button onclick="logoutUser()" class="text-[10px] font-bold text-red-500 uppercase text-left hover:underline">Quitter / Déconnexion</button>
+                            <span class="text-xs font-black uppercase text-white" id="mobile-user-name">...</span>
+                            <button onclick="logoutUser()" class="text-[10px] font-bold text-red-400 uppercase text-left hover:underline">Quitter / Déconnexion</button>
                         </div>
                     </div>
                 </div>
@@ -152,13 +92,14 @@
     </div>
 
     <!-- Hero -->
-    <section class="relative pt-48 pb-20 overflow-hidden bg-white">
-        <div class="hero-glow top-0 right-0"></div>
+    <section class="relative pt-44 pb-16 overflow-hidden">
+        <div class="hero-glow -top-10 left-1/2 -translate-x-1/2"></div>
         <div class="container mx-auto px-6 text-center relative z-10">
-            <h1 class="text-5xl md:text-7xl font-outfit font-black text-gray-900 mb-6 leading-tight">
+            <span class="text-xs font-montserrat font-extrabold uppercase tracking-[0.3em] text-primary block mb-4">Notre Histoire</span>
+            <h1 class="text-5xl md:text-7xl font-montserrat font-black text-white mb-6 leading-tight">
                 L'Excellence <span class="text-gradient">Visionnaire</span> <br> de CVisual
             </h1>
-            <p class="text-xl text-gray-500 max-w-2xl mx-auto font-medium">
+            <p class="text-xl text-zinc-400 max-w-2xl mx-auto font-medium">
                 Découvrez notre histoire et notre équipe d'experts dévoués.
             </p>
         </div>
@@ -169,64 +110,61 @@
         <div class="container mx-auto px-6">
             <div class="grid lg:grid-cols-2 gap-16 items-center">
                 <div class="space-y-8 reveal">
-                    <h2 class="text-4xl font-outfit font-black text-gray-900">Plus qu'une Agence, un Partenaire</h2>
-                    <p class="text-lg text-gray-600 leading-relaxed">
+                    <h2 class="text-4xl font-montserrat font-black text-white">Plus qu'une Agence, un <span class="text-gradient">Partenaire</span></h2>
+                    <p class="text-lg text-zinc-300 leading-relaxed">
                         Basée à Delmas 33, CVisual transforme le paysage digital haïtien depuis 2020. Nous allions créativité et technologie pour propulser votre entreprise.
                     </p>
-                    <div class="grid grid-cols-2 gap-8">
-                        <div class="bg-gray-50 p-8 rounded-[2rem] border border-gray-100">
-                            <div class="text-4xl font-black text-primary mb-2" data-stat="projects">150+</div>
-                            <div class="text-xs font-bold text-gray-400 uppercase tracking-widest">Projets</div>
+                    <div class="grid grid-cols-2 gap-6">
+                        <div class="cv-card p-8 rounded-[2rem]">
+                            <div class="text-4xl font-montserrat font-black text-gradient mb-2" data-stat="projects">150+</div>
+                            <div class="text-xs font-bold text-zinc-400 uppercase tracking-widest">Projets</div>
                         </div>
-                        <div class="bg-gray-50 p-8 rounded-[2rem] border border-gray-100">
-                            <div class="text-4xl font-black text-accent mb-2" data-stat="satisfaction">98%</div>
-                            <div class="text-xs font-bold text-gray-400 uppercase tracking-widest">Satisfaction</div>
+                        <div class="cv-card p-8 rounded-[2rem]">
+                            <div class="text-4xl font-montserrat font-black text-gradient mb-2" data-stat="satisfaction">99%</div>
+                            <div class="text-xs font-bold text-zinc-400 uppercase tracking-widest">Satisfaction</div>
                         </div>
                     </div>
                 </div>
                 <div class="reveal">
-                    <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&h=600&fit=crop" class="rounded-[3rem] shadow-2xl border-8 border-white" alt="Team Work">
+                    <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?q=80&w=800&h=600&fit=crop" class="rounded-[2.5rem] shadow-2xl border-2 border-primary/30" alt="Team Work">
                 </div>
             </div>
         </div>
     </section>
 
     <!-- Team Container -->
-    <section class="py-24 bg-gray-50" id="team-container">
+    <section class="py-24 cv-section-band" id="team-container">
         <div class="container mx-auto px-6">
             <div class="text-center mb-16 reveal">
-                <h2 class="text-4xl md:text-5xl font-outfit font-black mb-4">Notre Équipe d'Experts</h2>
-                <p class="text-xl text-gray-500">Des talents dévoués à votre succès.</p>
+                <span class="text-xs font-montserrat font-extrabold uppercase tracking-[0.3em] text-primary block mb-3">Équipe</span>
+                <h2 class="text-4xl md:text-5xl font-montserrat font-black text-white mb-4">Notre Équipe d'Experts</h2>
+                <p class="text-xl text-zinc-400">Des talents dévoués à votre succès.</p>
             </div>
             <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-10">
-                <div class="col-span-full text-center py-20 text-gray-400">Chargement de l'équipe...</div>
+                <div class="col-span-full text-center py-20 text-zinc-400">Chargement de l'équipe...</div>
             </div>
         </div>
     </section>
 
-    <footer class="bg-[#050505] text-white pt-32 pb-16 border-t border-white/5">
+    <footer class="cv-footer text-white pt-28 pb-16">
         <div class="container mx-auto px-6">
-            <div class="grid md:grid-cols-4 gap-16 mb-24">
+            <div class="grid md:grid-cols-4 gap-16 mb-20">
                 <div class="col-span-1 md:col-span-2">
-                    <div class="flex items-center space-x-3 mb-8">
-                        <img src="../assets/logo.jpg" class="w-12 h-12 rounded-2xl border border-white/10" alt="Logo">
-                        <div>
-                            <h3 class="text-3xl font-outfit font-black tracking-tighter text-white">CVISUAL</h3>
-                            <p class="text-[10px] uppercase tracking-[0.3em] text-primary font-bold">Creative Digital Agency</p>
-                        </div>
-                    </div>
-                    <p class="text-gray-500 text-lg max-w-sm leading-relaxed mb-8">
-                        Bâtir l'avenir digital des entreprises avec une esthétique minimaliste et une technologie de pointe.
+                    <a href="../index.html" class="inline-block mb-6">
+                        <img src="../assets/logo-dark-bg.png" class="h-11 w-auto object-contain" alt="CVisual Logo">
+                    </a>
+                    <p class="text-zinc-400 text-lg max-w-sm leading-relaxed mb-8">
+                        Bâtir l'avenir digital des entreprises avec une esthétique audacieuse et une technologie de pointe.
                     </p>
-                    <div class="flex space-x-4">
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary transition-all"><i data-lucide="instagram" class="w-5 h-5 text-white"></i></a>
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary transition-all"><i data-lucide="linkedin" class="w-5 h-5 text-white"></i></a>
-                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-primary transition-all"><i data-lucide="twitter" class="w-5 h-5 text-white"></i></a>
+                    <div class="flex space-x-3">
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-primary hover:text-obsidian transition-all"><i data-lucide="instagram" class="w-5 h-5"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-primary hover:text-obsidian transition-all"><i data-lucide="linkedin" class="w-5 h-5"></i></a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-zinc-300 hover:bg-primary hover:text-obsidian transition-all"><i data-lucide="twitter" class="w-5 h-5"></i></a>
                     </div>
                 </div>
                 <div>
-                    <h4 class="text-sm font-black uppercase tracking-widest text-white mb-8">Navigation</h4>
-                    <ul class="space-y-4 text-gray-500 font-medium">
+                    <h4 class="text-sm font-montserrat font-black uppercase tracking-widest text-primary mb-8">Navigation</h4>
+                    <ul class="space-y-4 text-zinc-400 font-medium">
                         <li><a href="../index.html" class="hover:text-primary transition-colors">Accueil</a></li>
                         <li><a href="services.html" class="hover:text-primary transition-colors">Services</a></li>
                         <li><a href="portfolio.html" class="hover:text-primary transition-colors">Portfolio</a></li>
@@ -234,28 +172,29 @@
                     </ul>
                 </div>
                 <div>
-                    <h4 class="text-sm font-black uppercase tracking-widest text-white mb-8">Opportunités</h4>
-                    <ul class="space-y-4 text-gray-500 font-medium">
+                    <h4 class="text-sm font-montserrat font-black uppercase tracking-widest text-primary mb-8">Opportunités</h4>
+                    <ul class="space-y-4 text-zinc-400 font-medium">
                         <li><a href="recrutement.html" class="hover:text-primary transition-colors flex items-center space-x-2">
                             <span>Carrières</span>
-                            <span class="px-2 py-0.5 rounded-full bg-primary/20 text-primary text-[8px] font-black uppercase tracking-tighter">Recrutement</span>
+                            <span class="px-2 py-0.5 rounded-full bg-primary/20 text-primary text-[9px] font-black uppercase tracking-wider">Recrutement</span>
                         </a></li>
                         <li><a href="contact.html" class="hover:text-primary transition-colors">Partenariats</a></li>
                         <li><a href="contact.html" class="hover:text-primary transition-colors">Contact</a></li>
                     </ul>
                 </div>
             </div>
-            <div class="pt-12 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
-                <p class="text-gray-600 text-sm font-medium">© 2025 CVisual Agency. Crafted with passion by CVisual Team.</p>
-                <div class="flex space-x-8 text-xs font-bold uppercase tracking-widest text-gray-600">
-                    <a href="#" class="hover:text-white transition-colors">Politique de confidentialité</a>
-                    <a href="#" class="hover:text-white transition-colors">Mentions légales</a>
+            <div class="pt-10 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-zinc-500 text-sm font-medium">© 2026 CVisual Agency. Crafted with passion by CVisual Team.</p>
+                <div class="flex space-x-8 text-xs font-bold uppercase tracking-widest text-zinc-500">
+                    <a href="#" class="hover:text-primary transition-colors">Politique de confidentialité</a>
+                    <a href="#" class="hover:text-primary transition-colors">Mentions légales</a>
                 </div>
             </div>
         </div>
     </footer>
 
-    <script src="../assets/js/public.js"></script>
+    <script src="../assets/js/supabase-config.js"></script>
+    <script src="../assets/js/public.js?v=4.0.0"></script>
     <script src="../assets/js/bottom-nav.js"></script>
     <script>
         lucide.createIcons();
@@ -276,14 +215,14 @@
         window.addEventListener('scroll', () => {
             const header = document.getElementById('mainHeader');
             if (window.scrollY > 50) {
-                header.classList.add('py-2', 'px-4', 'max-w-4xl');
+                header.classList.add('py-2', 'px-5', 'max-w-4xl');
                 header.classList.remove('py-3', 'px-6', 'max-w-5xl');
             } else {
                 header.classList.add('py-3', 'px-6', 'max-w-5xl');
-                header.classList.remove('py-2', 'px-4', 'max-w-4xl');
+                header.classList.remove('py-2', 'px-5', 'max-w-4xl');
             }
             document.querySelectorAll('.reveal').forEach(el => {
-                if (el.getBoundingClientRect().top < window.innerHeight - 150) el.classList.add('active');
+                if (el.getBoundingClientRect().top < window.innerHeight - 120) el.classList.add('active');
             });
         });
 
@@ -292,28 +231,35 @@
             if (stats) {
                 document.querySelectorAll('[data-stat]').forEach(el => {
                     const key = el.getAttribute('data-stat');
-                    if (stats[key]) el.textContent = stats[key];
+                    if (stats[key] !== undefined && stats[key] !== null) {
+                        el.textContent = key === 'satisfaction' ? `${stats[key]}%` : stats[key];
+                    }
                 });
             }
 
             const team = await CVisual.fetchTeam();
             const container = document.getElementById('team-container');
             if (team && team.length > 0) {
-                container.querySelector('.grid').innerHTML = team.map((m, i) => `
-                    <div class="bg-white p-6 rounded-[2.5rem] border border-gray-100 shadow-sm reveal group" style="transition-delay: ${i * 100}ms">
-                        <div class="relative mb-6 overflow-hidden rounded-[2rem] aspect-[4/5]">
-                            <img src="${m.avatar || 'assets/default-user.jpg'}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                container.querySelector('.grid').innerHTML = team.map((m, i) => {
+                    const initials = (m.name || 'CV').split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase();
+                    const mediaHtml = m.avatar
+                        ? `<img src="${m.avatar}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110" alt="${m.name}">`
+                        : `<div class="w-full h-full bg-gradient-to-br from-[#1C160A] to-[#0A0A0A] flex items-center justify-center"><span class="text-6xl font-montserrat font-black text-gradient">${initials}</span></div>`;
+                    return `
+                    <div class="cv-card p-6 rounded-[2rem] reveal group" style="transition-delay: ${i * 100}ms">
+                        <div class="relative mb-6 overflow-hidden rounded-[1.5rem] aspect-[4/5] border border-white/10">
+                            ${mediaHtml}
                         </div>
                         <div class="px-2">
-                            <h3 class="text-2xl font-bold mb-1">${m.name}</h3>
-                            <p class="text-primary font-bold mb-4">${m.role}</p>
-                            <p class="text-gray-500 text-sm leading-relaxed mb-6">${m.bio || ''}</p>
+                            <h3 class="text-2xl font-montserrat font-extrabold text-white mb-1">${m.name}</h3>
+                            <p class="text-primary font-montserrat font-bold text-sm mb-4">${m.role}</p>
+                            <p class="text-zinc-400 text-sm leading-relaxed mb-4">${m.bio || ''}</p>
                         </div>
                     </div>
-                `).join('');
+                `;
+                }).join('');
             } else {
-                // Keep some default members if no dynamic team found, or clear it
-                container.querySelector('.grid').innerHTML = '<div class="col-span-full text-center py-20 text-gray-400 font-medium">L\'équipe sera bientôt affichée.</div>';
+                container.querySelector('.grid').innerHTML = `<div class="col-span-full text-center py-20 text-zinc-400 font-medium">L'équipe sera bientôt affichée.</div>`;
             }
             lucide.createIcons();
             window.dispatchEvent(new Event('scroll'));
@@ -323,50 +269,37 @@
             checkUserAuth();
         });
 
-        function checkUserAuth() {
-            const token = localStorage.getItem('userToken');
-            const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+        async function checkUserAuth() {
+            const session = await CVisual.checkAuth();
             const authBtns = document.getElementById('auth-buttons');
             const profile = document.getElementById('user-profile');
             const mobileAuthBtns = document.getElementById('mobile-auth-buttons');
             const mobileProfile = document.getElementById('mobile-user-profile');
-            
-            if (token && userData.name) {
-                if (authBtns) authBtns.classList.add('hidden');
-                if (profile) {
-                    profile.classList.remove('hidden');
-                    profile.classList.add('flex');
-                }
+
+            if (session) {
+                const name = session.user.user_metadata?.full_name || session.user.email.split('@')[0];
+                authBtns?.classList.add('hidden');
+                profile?.classList.remove('hidden');
+                profile?.classList.add('flex');
                 const nameEl = document.getElementById('user-name');
-                if (nameEl) nameEl.textContent = userData.name;
-                
-                // Mobile
-                if (mobileAuthBtns) mobileAuthBtns.classList.add('hidden');
-                if (mobileProfile) {
-                    mobileProfile.classList.remove('hidden');
-                    mobileProfile.classList.add('flex');
-                }
+                if (nameEl) nameEl.textContent = name;
+                mobileAuthBtns?.classList.add('hidden');
+                mobileProfile?.classList.remove('hidden');
+                mobileProfile?.classList.add('flex');
                 const mobileNameEl = document.getElementById('mobile-user-name');
-                if (mobileNameEl) mobileNameEl.textContent = userData.name;
+                if (mobileNameEl) mobileNameEl.textContent = name;
             } else {
-                if (authBtns) {
-                    authBtns.classList.remove('hidden');
-                    authBtns.classList.add('flex');
-                }
-                if (profile) profile.classList.add('hidden');
-                
-                // Mobile
-                if (mobileAuthBtns) {
-                    mobileAuthBtns.classList.remove('hidden');
-                    mobileAuthBtns.classList.add('flex');
-                }
-                if (mobileProfile) mobileProfile.classList.add('hidden');
+                authBtns?.classList.remove('hidden');
+                authBtns?.classList.add('flex');
+                profile?.classList.add('hidden');
+                mobileAuthBtns?.classList.remove('hidden');
+                mobileAuthBtns?.classList.add('flex');
+                mobileProfile?.classList.add('hidden');
             }
         }
 
-        window.logoutUser = () => {
-            localStorage.removeItem('userToken');
-            localStorage.removeItem('userData');
+        window.logoutUser = async () => {
+            await CVisual.logout();
             window.location.reload();
         };
     </script>
