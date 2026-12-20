@@ -182,7 +182,7 @@
                                 <span class="text-sm text-zinc-200">${o.trim()}</span>
                             </label>
                         `).join('') : '';
-                        input = `<div class="space-y-2">${opts}</div>`;
+                        input = `<div class="space-y-2" data-checkbox-group="q-${q.id}" data-required="${q.required ? 'true' : 'false'}" data-question-label="${String(q.question || '').replace(/"/g, '&quot;')}">${opts}</div>`;
                     } else {
                         input = `<input type="${q.type}" name="q-${q.id}" ${q.required ? 'required' : ''} class="w-full p-4 rounded-2xl input-glass" placeholder="Votre réponse...">`;
                     }
@@ -200,6 +200,18 @@
 
         document.getElementById('recruitmentForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+
+            const requiredGroups = document.querySelectorAll('#dynamicQuestions [data-checkbox-group][data-required="true"]');
+            for (const group of requiredGroups) {
+                const checked = group.querySelectorAll('input[type="checkbox"]:checked');
+                if (checked.length === 0) {
+                    const label = group.getAttribute('data-question-label') || 'cette question';
+                    alert(`Veuillez sélectionner au moins une option pour : ${label}`);
+                    group.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    return;
+                }
+            }
+
             const btn = document.getElementById('submitBtn');
             const original = btn.innerHTML;
             btn.disabled = true;
