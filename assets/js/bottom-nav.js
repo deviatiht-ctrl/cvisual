@@ -48,7 +48,7 @@
     bottom: 20px;
     left: 20px;
     right: 20px;
-    z-index: 500;
+    z-index: 90;
     pointer-events: none;
     display: flex;
     justify-content: center;
