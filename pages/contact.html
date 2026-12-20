@@ -33,8 +33,8 @@
     <!-- Floating Navbar -->
     <div class="fixed top-5 left-0 right-0 z-[100] flex justify-center px-4">
         <header class="glass-nav w-full max-w-5xl rounded-full px-6 py-3 flex items-center justify-between transition-all duration-300" id="mainHeader">
-            <a href="../index.html" class="flex items-center group">
-                <img src="../assets/logo-dark-bg.png" class="h-8 md:h-9 w-auto object-contain transition-transform duration-300 group-hover:scale-105" alt="CVisual Logo">
+            <a href="../index.html" class="flex items-center shrink-0 group">
+                <img src="../assets/logo-dark-bg.png" class="h-8 md:h-9 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-105" alt="CVisual Logo">
             </a>
             <nav class="hidden md:flex items-center space-x-1 bg-white/5 border border-white/10 p-1 rounded-full">
                 <a href="../index.html" class="px-4 py-2 rounded-full text-zinc-300 hover:text-primary font-semibold text-sm transition-colors">Accueil</a>
@@ -325,6 +325,7 @@
                 if (emailInput) emailInput.value = session.user.email;
 
                 authBtns?.classList.add('hidden');
+                authBtns?.classList.remove('md:flex');
                 profile?.classList.remove('hidden');
                 profile?.classList.add('flex');
                 const name = session.user.user_metadata?.full_name || session.user.email.split('@')[0];
@@ -338,8 +339,8 @@
             } else {
                 authGate?.classList.remove('hidden');
                 form?.classList.add('hidden');
-                authBtns?.classList.remove('hidden');
-                authBtns?.classList.add('flex');
+                authBtns?.classList.add('hidden', 'md:flex');
+                authBtns?.classList.remove('flex');
                 mobileAuth?.classList.remove('hidden');
                 mobileAuth?.classList.add('flex');
                 profile?.classList.add('hidden');
