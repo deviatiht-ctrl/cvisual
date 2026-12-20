@@ -6,153 +6,85 @@
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
-    <meta name="description" content="Découvrez les services créatifs de CVisual. Design web, photographie, et gestion de réseaux sociaux en Haïti.">
+    <meta name="theme-color" content="#0A0A0A">
+    <meta name="description" content="Découvrez les services créatifs de CVisual. Design web, photographie, vidéo et branding en Haïti.">
     <title>Nos Services | CVisual Agency</title>
-    
-    <!-- Fonts & Icons -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+
+    <link rel="icon" type="image/png" href="../assets/brand-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.tailwindcss.com"></script>
-
     <script>
         tailwind.config = {
             theme: {
                 extend: {
-                    colors: {
-                        primary: '#1E40AF',
-                        accent: '#F97316',
-                    },
-                    fontFamily: {
-                        outfit: ['Outfit', 'sans-serif'],
-                        inter: ['Inter', 'sans-serif'],
-                    }
+                    colors: { primary: '#FBB03B', accent: '#F59E0B', obsidian: '#0A0A0A' },
+                    fontFamily: { montserrat: ['Montserrat', 'sans-serif'], outfit: ['Montserrat', 'sans-serif'], inter: ['Inter', 'sans-serif'] }
                 }
             }
         }
     </script>
-
-    <style>
-        :root {
-            --primary: #1E40AF;
-            --accent: #F97316;
-            --glass: rgba(255, 255, 255, 0.7);
-            --glass-border: rgba(255, 255, 255, 0.2);
-        }
-        
-        body { 
-            font-family: 'Inter', sans-serif; 
-            overflow-x: hidden;
-            background-color: #fcfcfc;
-        }
-        .font-outfit { font-family: 'Outfit', sans-serif; }
-
-        .glass-nav {
-            background: var(--glass);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid var(--glass-border);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
-        }
-
-        .text-gradient {
-            background: linear-gradient(to right, #1B365D, #1F8A9D, #5BC2C3);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .hero-glow {
-            position: absolute;
-            width: 500px;
-            height: 500px;
-            background: radial-gradient(circle, rgba(30, 64, 175, 0.05) 0%, rgba(30, 64, 175, 0) 70%);
-            filter: blur(80px);
-            z-index: -1;
-        }
-
-        .reveal {
-            opacity: 0;
-            transform: translateY(30px);
-            transition: all 0.8s ease-out;
-        }
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        .pricing-card {
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .pricing-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 20px 40px -20px rgba(0,0,0,0.1);
-        }
-    </style>
+    <link rel="stylesheet" href="../css/brand.css">
 </head>
-<body class="text-gray-900">
+<body class="text-white antialiased">
 
     <!-- Navbar -->
-    <div class="fixed top-6 left-0 right-0 z-[100] flex justify-center px-4">
+    <div class="fixed top-5 left-0 right-0 z-[100] flex justify-center px-4">
         <header class="glass-nav w-full max-w-5xl rounded-full px-6 py-3 flex items-center justify-between transition-all duration-300" id="mainHeader">
-            <a href="../index.html" class="flex items-center space-x-3 group">
-                <div class="w-10 h-10 rounded-xl overflow-hidden shadow-lg border-2 border-white">
-                    <img src="../assets/logo.jpg" class="w-full h-full object-cover" alt="Logo">
-                </div>
-                <div class="flex flex-col leading-none">
-                    <span class="text-2xl font-outfit font-extrabold tracking-tight"><span style="color:#1B365D">C</span><span style="color:#5BC2C3">visual</span></span>
-                    <span class="text-[9px] uppercase tracking-[0.2em] text-primary font-bold">Creative Agency</span>
-                </div>
+            <a href="../index.html" class="flex items-center shrink-0 group">
+                <img src="../assets/logo-dark-bg.png" class="h-8 md:h-9 w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-105" alt="CVisual Logo">
             </a>
-            <nav class="hidden md:flex items-center space-x-1 bg-gray-900/5 p-1 rounded-full">
-                <a href="../index.html" class="px-4 py-2 rounded-full text-gray-600 font-semibold text-sm transition-colors">Accueil</a>
-                <a href="services.html" class="px-4 py-2 rounded-full bg-white shadow-sm text-primary font-bold text-sm">Services</a>
-                <a href="portfolio.html" class="px-4 py-2 rounded-full text-gray-600 font-semibold text-sm transition-colors">Portfolio</a>
-                <a href="news.html" class="px-4 py-2 rounded-full text-gray-600 font-semibold text-sm transition-colors">Actualités</a>
-                <a href="blog.html" class="px-4 py-2 rounded-full text-gray-600 font-semibold text-sm transition-colors">Blog</a>
+            <nav class="hidden md:flex items-center space-x-1 bg-white/5 border border-white/10 p-1 rounded-full">
+                <a href="../index.html" class="px-4 py-2 rounded-full text-zinc-300 hover:text-primary font-semibold text-sm transition-colors">Accueil</a>
+                <a href="services.html" class="px-4 py-2 rounded-full bg-primary text-obsidian font-montserrat font-extrabold text-sm shadow-md shadow-primary/25">Services</a>
+                <a href="portfolio.html" class="px-4 py-2 rounded-full text-zinc-300 hover:text-primary font-semibold text-sm transition-colors">Portfolio</a>
+                <a href="news.html" class="px-4 py-2 rounded-full text-zinc-300 hover:text-primary font-semibold text-sm transition-colors">Actualités</a>
+                <a href="blog.html" class="px-4 py-2 rounded-full text-zinc-300 hover:text-primary font-semibold text-sm transition-colors">Blog</a>
             </nav>
             <div class="flex items-center space-x-3">
                 <div id="auth-buttons" class="hidden md:flex items-center space-x-3">
-                    <a href="auth/login.html" class="px-4 py-2 text-sm font-bold text-gray-700">Connexion</a>
-                    <a href="auth/register.html" class="px-4 py-2 rounded-full bg-gray-900 text-white font-bold text-sm hover:bg-primary transition-all">S'inscrire</a>
+                    <a href="auth/login.html" class="px-4 py-2 text-sm font-bold text-zinc-300 hover:text-primary transition-colors">Connexion</a>
+                    <a href="auth/register.html" class="px-5 py-2 rounded-full btn-brand text-sm">S'inscrire</a>
                 </div>
                 <div id="user-profile" class="hidden items-center space-x-3">
                     <div class="text-right hidden sm:block">
-                        <p class="text-[10px] font-black uppercase text-gray-900" id="user-name">...</p>
-                        <button onclick="logoutUser()" class="text-[8px] font-bold text-red-500 uppercase">Quitter</button>
+                        <p class="text-[10px] font-black uppercase text-white" id="user-name">...</p>
+                        <button onclick="logoutUser()" class="text-[8px] font-bold text-red-400 uppercase">Quitter</button>
                     </div>
-                    <div class="w-10 h-10 bg-gray-900 text-white rounded-full flex items-center justify-center font-bold">U</div>
+                    <div class="w-10 h-10 bg-primary/20 border border-primary/40 text-primary rounded-full flex items-center justify-center font-montserrat font-bold">U</div>
                 </div>
-                <button id="mobileMenuBtn" class="md:hidden w-10 h-10 flex items-center justify-center rounded-full bg-gray-100"><i data-lucide="menu" class="w-5 h-5"></i></button>
+                <button id="mobileMenuBtn" class="md:hidden w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-primary hover:text-obsidian transition-colors"><i data-lucide="menu" class="w-5 h-5"></i></button>
             </div>
         </header>
     </div>
 
     <!-- Mobile Menu -->
     <div id="mobileMenu" class="fixed inset-0 z-[200] hidden">
-        <div class="absolute inset-0 bg-black/40 backdrop-blur-md" id="menuOverlay"></div>
-        <div class="absolute right-0 top-0 bottom-0 w-[85%] max-w-sm bg-white p-8 flex flex-col shadow-2xl">
-            <div class="flex items-center justify-between mb-12">
-                <span class="text-2xl font-outfit font-black text-gray-900">Menu</span>
-                <button id="closeMenu" class="w-10 h-10 flex items-center justify-center rounded-full bg-gray-100"><i data-lucide="x" class="w-6 h-6"></i></button>
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-md" id="menuOverlay"></div>
+        <div class="absolute right-0 top-0 bottom-0 w-[85%] max-w-sm bg-[#0F0F0F] border-l border-primary/20 p-8 pb-12 flex flex-col overflow-y-auto shadow-2xl">
+            <div class="flex items-center justify-between mb-10">
+                <img src="../assets/logo-dark-bg.png" class="h-7 w-auto object-contain" alt="CVisual Logo">
+                <button id="closeMenu" class="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 text-white hover:bg-primary hover:text-obsidian transition-colors"><i data-lucide="x" class="w-6 h-6"></i></button>
             </div>
-            <nav class="flex flex-col space-y-4">
-                <a href="../index.html" class="p-4 rounded-2xl text-gray-600 font-semibold">Accueil</a>
-                <a href="services.html" class="p-4 rounded-2xl bg-primary/10 text-primary font-bold">Services</a>
-                <a href="portfolio.html" class="p-4 rounded-2xl text-gray-600 font-semibold">Portfolio</a>
-                <a href="news.html" class="p-4 rounded-2xl text-gray-600 font-semibold">Actualités</a>
-                <a href="contact.html" class="p-4 rounded-2xl bg-gray-900 text-white text-center mt-4">Contact</a>
-                
-                <!-- Responsive Connection / Registration Buttons for Mobile Menu -->
-                <div id="mobile-auth-buttons" class="flex flex-col gap-3 mt-6 pt-6 border-t border-gray-100">
-                    <a href="auth/login.html" class="p-4 rounded-2xl border border-gray-200 text-center font-bold text-gray-700 bg-gray-50 hover:bg-gray-100 transition-all">Connexion</a>
-                    <a href="auth/register.html" class="p-4 rounded-2xl bg-primary text-white text-center font-bold hover:bg-primary/95 transition-all">S'inscrire</a>
+            <nav class="flex flex-col space-y-3">
+                <a href="../index.html" class="p-4 rounded-2xl text-zinc-300 hover:bg-white/5 hover:text-primary font-semibold transition-colors">Accueil</a>
+                <a href="services.html" class="p-4 rounded-2xl bg-primary/15 border border-primary/30 text-primary font-montserrat font-bold">Services</a>
+                <a href="portfolio.html" class="p-4 rounded-2xl text-zinc-300 hover:bg-white/5 hover:text-primary font-semibold transition-colors">Portfolio</a>
+                <a href="news.html" class="p-4 rounded-2xl text-zinc-300 hover:bg-white/5 hover:text-primary font-semibold transition-colors">Actualités</a>
+                <a href="contact.html" class="p-4 rounded-2xl btn-brand text-center mt-4">Contact</a>
+
+                <div id="mobile-auth-buttons" class="flex flex-col gap-3 mt-6 pt-6 border-t border-white/10">
+                    <a href="auth/login.html" class="p-4 rounded-2xl border border-white/15 text-center font-bold text-zinc-200 bg-white/5 hover:border-primary/50 transition-all">Connexion</a>
+                    <a href="auth/register.html" class="p-4 rounded-2xl btn-brand text-center">S'inscrire</a>
                 </div>
-                <div id="mobile-user-profile" class="hidden flex-col gap-3 mt-6 pt-6 border-t border-gray-100">
-                    <div class="flex items-center space-x-3 p-3 bg-gray-50 rounded-2xl border border-gray-100">
-                        <div class="w-10 h-10 bg-gray-900 text-white rounded-full flex items-center justify-center font-bold shadow-md">U</div>
+                <div id="mobile-user-profile" class="hidden flex-col gap-3 mt-6 pt-6 border-t border-white/10">
+                    <div class="flex items-center space-x-3 p-3 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="w-10 h-10 bg-primary text-obsidian rounded-full flex items-center justify-center font-bold shadow-md">U</div>
                         <div class="flex flex-col">
-                            <span class="text-xs font-black uppercase text-gray-900" id="mobile-user-name">...</span>
-                            <button onclick="logoutUser()" class="text-[10px] font-bold text-red-500 uppercase text-left hover:underline">Quitter / Déconnexion</button>
+                            <span class="text-xs font-black uppercase text-white" id="mobile-user-name">...</span>
+                            <button onclick="logoutUser()" class="text-[10px] font-bold text-red-400 uppercase text-left hover:underline">Quitter / Déconnexion</button>
                         </div>
                     </div>
                 </div>
@@ -161,33 +93,36 @@
     </div>
 
     <!-- Hero -->
-    <section class="relative pt-48 pb-20 bg-white">
-        <div class="hero-glow top-0 left-0"></div>
+    <section class="relative pt-44 pb-16 overflow-hidden">
+        <div class="hero-glow -top-10 left-1/2 -translate-x-1/2"></div>
         <div class="container mx-auto px-6 text-center relative z-10">
-            <h1 class="text-5xl md:text-7xl font-outfit font-black text-gray-900 mb-6 leading-tight">
+            <span class="text-xs font-montserrat font-extrabold uppercase tracking-[0.3em] text-primary block mb-4">CVisual Agency</span>
+            <h1 class="text-5xl md:text-7xl font-montserrat font-black text-white mb-6 leading-tight">
                 Solutions <span class="text-gradient">Créatives</span> <br> sur Mesure
             </h1>
-            <p class="text-xl text-gray-500 max-w-2xl mx-auto font-medium">
-                Propulsez votre marque avec nos services experts. Tout le contenu ci-dessous est géré dynamiquement par notre équipe.
+            <p class="text-xl text-zinc-400 max-w-2xl mx-auto font-medium">
+                Propulsez votre marque avec nos services experts en web, design, photographie et production vidéo.
             </p>
         </div>
     </section>
 
     <!-- Dynamic Services Container -->
-    <section class="py-12" id="services-container">
+    <section class="py-12 pb-28" id="services-container">
         <div class="container mx-auto px-6">
-            <div class="text-center py-16 text-gray-400 font-medium">Chargement des services...</div>
+            <div class="text-center py-16 text-zinc-400 font-medium">Chargement des services...</div>
         </div>
     </section>
 
     <!-- Footer -->
-    <footer class="bg-gray-900 text-white pt-24 pb-12">
-        <div class="container mx-auto px-6 text-center">
-            <p class="text-gray-500">© 2025 CVisual Agency. Crafted with passion.</p>
+    <footer class="cv-footer text-white pt-20 pb-12">
+        <div class="container mx-auto px-6 flex flex-col items-center gap-6 text-center">
+            <img src="../assets/logo-dark-bg.png" class="h-9 w-auto object-contain" alt="CVisual Logo">
+            <p class="text-zinc-500 text-sm">© 2026 CVisual Agency. Crafted with passion.</p>
         </div>
     </footer>
 
-    <script src="../assets/js/public.js?v=2.0.0"></script>
+    <script src="../assets/js/supabase-config.js"></script>
+    <script src="../assets/js/public.js?v=4.0.0"></script>
     <script src="../assets/js/bottom-nav.js"></script>
     <script>
         lucide.createIcons();
@@ -208,14 +143,14 @@
         window.addEventListener('scroll', () => {
             const header = document.getElementById('mainHeader');
             if (window.scrollY > 50) {
-                header.classList.add('py-2', 'px-4', 'max-w-4xl');
+                header.classList.add('py-2', 'px-5', 'max-w-4xl');
                 header.classList.remove('py-3', 'px-6', 'max-w-5xl');
             } else {
                 header.classList.add('py-3', 'px-6', 'max-w-5xl');
-                header.classList.remove('py-2', 'px-4', 'max-w-4xl');
+                header.classList.remove('py-2', 'px-5', 'max-w-4xl');
             }
             document.querySelectorAll('.reveal').forEach(el => {
-                if (el.getBoundingClientRect().top < window.innerHeight - 150) el.classList.add('active');
+                if (el.getBoundingClientRect().top < window.innerHeight - 120) el.classList.add('active');
             });
         });
 
@@ -224,28 +159,28 @@
             const container = document.getElementById('services-container');
             if (services && services.length > 0) {
                 container.innerHTML = `<div class="container mx-auto px-6">
-                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-7">
                     ${services.map((s, i) => {
                         const imgUrl = CVisual.getImageUrl(s.image) || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=600&h=400&fit=crop';
                         const features = s.features ? s.features.split(',').slice(0, 3) : [];
                         return `
-                            <div class="bg-white rounded-3xl border border-gray-100 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 reveal flex flex-col" style="transition-delay:${i*60}ms">
-                                <div class="h-44 overflow-hidden relative">
-                                    <img src="${imgUrl}" class="w-full h-full object-cover" alt="${s.title}">
-                                    <div class="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent"></div>
-                                    <div class="absolute bottom-3 left-3 w-10 h-10 rounded-xl bg-white/90 backdrop-blur flex items-center justify-center shadow">
-                                        <i data-lucide="${s.icon || 'star'}" style="width:18px;height:18px;color:#1B365D"></i>
+                            <div class="cv-card rounded-3xl overflow-hidden reveal flex flex-col" style="transition-delay:${i*60}ms">
+                                <div class="h-48 overflow-hidden relative bg-zinc-900">
+                                    <img src="${imgUrl}" class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" alt="${s.title}">
+                                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent"></div>
+                                    <div class="absolute bottom-3 left-3 w-11 h-11 rounded-xl bg-primary text-obsidian flex items-center justify-center shadow-lg">
+                                        <i data-lucide="${s.icon || 'star'}" style="width:19px;height:19px;"></i>
                                     </div>
                                 </div>
-                                <div class="p-5 flex flex-col flex-1 gap-3">
-                                    <h3 class="text-lg font-outfit font-black text-gray-900 leading-snug">${s.title}</h3>
-                                    <p class="text-sm text-gray-500 leading-relaxed line-clamp-3">${(s.description || '').slice(0,120)}${s.description && s.description.length > 120 ? '…' : ''}</p>
+                                <div class="p-6 flex flex-col flex-1 gap-3.5">
+                                    <h3 class="text-xl font-montserrat font-extrabold text-white leading-snug">${s.title}</h3>
+                                    <p class="text-sm text-zinc-400 leading-relaxed line-clamp-3">${(s.description || '').slice(0,120)}${s.description && s.description.length > 120 ? '…' : ''}</p>
                                     <div class="flex gap-2 flex-wrap">
-                                        ${s.price ? `<span class="px-3 py-1 rounded-full bg-[#1B365D]/8 text-[#1B365D] text-[11px] font-bold">💰 ${s.price}</span>` : ''}
-                                        ${s.delay ? `<span class="px-3 py-1 rounded-full bg-[#5BC2C3]/10 text-[#1F8A9D] text-[11px] font-bold">⏱ ${s.delay}</span>` : ''}
+                                        ${s.price ? `<span class="px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary text-[11px] font-bold">${s.price}</span>` : ''}
+                                        ${s.delay ? `<span class="px-3 py-1 rounded-full bg-white/5 border border-white/10 text-zinc-300 text-[11px] font-bold">${s.delay}</span>` : ''}
                                     </div>
-                                    ${features.length ? `<ul class="space-y-1.5">${features.map(f => `<li class="flex items-start gap-2 text-xs text-gray-600"><i data-lucide="check-circle" style="width:13px;height:13px;color:#5BC2C3;flex-shrink:0;margin-top:1px"></i><span>${f.trim()}</span></li>`).join('')}</ul>` : ''}
-                                    <a href="contact.html" class="mt-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-white text-sm font-bold transition-all hover:scale-105" style="background:linear-gradient(to right,#1B365D,#1F8A9D,#5BC2C3)">
+                                    ${features.length ? `<ul class="space-y-1.5 pt-1">${features.map(f => `<li class="flex items-start gap-2 text-xs text-zinc-300"><i data-lucide="check-circle" style="width:14px;height:14px;color:#FBB03B;flex-shrink:0;margin-top:1px"></i><span>${f.trim()}</span></li>`).join('')}</ul>` : ''}
+                                    <a href="contact.html" class="mt-auto btn-brand inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full text-sm">
                                         Demander un devis <i data-lucide="arrow-right" style="width:14px;height:14px"></i>
                                     </a>
                                 </div>
@@ -255,7 +190,7 @@
                     </div>
                 </div>`;
             } else {
-                container.innerHTML = `<div class="container mx-auto px-6 text-center py-20 text-gray-400">Aucun service disponible pour le moment.</div>`;
+                container.innerHTML = `<div class="container mx-auto px-6 text-center py-20 text-zinc-400">Aucun service disponible pour le moment.</div>`;
             }
             lucide.createIcons();
             window.dispatchEvent(new Event('scroll'));
@@ -265,50 +200,38 @@
             checkUserAuth();
         });
 
-        function checkUserAuth() {
-            const token = localStorage.getItem('userToken');
-            const userData = JSON.parse(localStorage.getItem('userData') || '{}');
+        async function checkUserAuth() {
+            const session = await CVisual.checkAuth();
             const authBtns = document.getElementById('auth-buttons');
             const profile = document.getElementById('user-profile');
             const mobileAuthBtns = document.getElementById('mobile-auth-buttons');
             const mobileProfile = document.getElementById('mobile-user-profile');
-            
-            if (token && userData.name) {
-                if (authBtns) authBtns.classList.add('hidden');
-                if (profile) {
-                    profile.classList.remove('hidden');
-                    profile.classList.add('flex');
-                }
+
+            if (session) {
+                const name = session.user.user_metadata?.full_name || session.user.email.split('@')[0];
+                authBtns?.classList.add('hidden');
+                authBtns?.classList.remove('md:flex');
+                profile?.classList.remove('hidden');
+                profile?.classList.add('flex');
                 const nameEl = document.getElementById('user-name');
-                if (nameEl) nameEl.textContent = userData.name;
-                
-                // Mobile
-                if (mobileAuthBtns) mobileAuthBtns.classList.add('hidden');
-                if (mobileProfile) {
-                    mobileProfile.classList.remove('hidden');
-                    mobileProfile.classList.add('flex');
-                }
+                if (nameEl) nameEl.textContent = name;
+                mobileAuthBtns?.classList.add('hidden');
+                mobileProfile?.classList.remove('hidden');
+                mobileProfile?.classList.add('flex');
                 const mobileNameEl = document.getElementById('mobile-user-name');
-                if (mobileNameEl) mobileNameEl.textContent = userData.name;
+                if (mobileNameEl) mobileNameEl.textContent = name;
             } else {
-                if (authBtns) {
-                    authBtns.classList.remove('hidden');
-                    authBtns.classList.add('flex');
-                }
-                if (profile) profile.classList.add('hidden');
-                
-                // Mobile
-                if (mobileAuthBtns) {
-                    mobileAuthBtns.classList.remove('hidden');
-                    mobileAuthBtns.classList.add('flex');
-                }
-                if (mobileProfile) mobileProfile.classList.add('hidden');
+                authBtns?.classList.add('hidden', 'md:flex');
+                authBtns?.classList.remove('flex');
+                profile?.classList.add('hidden');
+                mobileAuthBtns?.classList.remove('hidden');
+                mobileAuthBtns?.classList.add('flex');
+                mobileProfile?.classList.add('hidden');
             }
         }
 
-        window.logoutUser = () => {
-            localStorage.removeItem('userToken');
-            localStorage.removeItem('userData');
+        window.logoutUser = async () => {
+            await CVisual.logout();
             window.location.reload();
         };
     </script>

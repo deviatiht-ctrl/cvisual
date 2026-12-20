@@ -284,7 +284,7 @@ const CVisual = {
             if (!document.getElementById('loader-styles')) {
                 const style = document.createElement('style');
                 style.id = 'loader-styles';
-                style.textContent = `.loader-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;transition:opacity .3s ease}.loader-spinner{width:48px;height:48px;border:5px solid #3b82f6;border-bottom-color:transparent;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}`;
+                style.textContent = `.loader-overlay{position:fixed;inset:0;background:rgba(10,10,10,.72);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;transition:opacity .3s ease}.loader-spinner{width:48px;height:48px;border:5px solid #FBB03B;border-bottom-color:transparent;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}`;
                 document.head.appendChild(style);
             }
         }

@@ -9,12 +9,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const header = document.createElement('div');
         header.className = 'mobile-admin-header';
         header.innerHTML = `
-            <button id="sidebarToggle" class="p-2 text-gray-600 hover:bg-gray-100 rounded-xl">
+            <button id="sidebarToggle" class="p-2 text-zinc-200 hover:bg-white/10 rounded-xl">
                 <i data-lucide="menu" class="w-6 h-6"></i>
             </button>
             <div class="flex items-center space-x-2 ml-4">
-                <img src="../../assets/logo.jpg" class="w-8 h-8 rounded-lg" alt="Logo">
-                <span class="font-outfit font-black text-sm tracking-tighter text-gray-900">CVISUAL</span>
+                <img src="../../assets/logo-dark-bg.png" class="h-7 w-auto object-contain" alt="CVisual Logo">
             </div>
         `;
         document.body.prepend(header);

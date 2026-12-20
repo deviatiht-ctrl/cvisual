@@ -1,18 +1,30 @@
-/* Admin Dashboard Styles */
+/* Admin Dashboard Styles — CVisual Rebrand (#0A0A0A & #FBB03B) */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700;800;900&display=swap');
+
 :root {
-    --primary: #2563eb;
-    --primary-dark: #1d4ed8;
-    --secondary: #64748b;
+    --primary: #FBB03B;
+    --primary-dark: #D97706;
+    --secondary: #A1A1AA;
     --success: #10b981;
     --danger: #ef4444;
-    --warning: #f59e0b;
-    --background: #f8fafc;
-    --sidebar-bg: #1e293b;
-    --sidebar-hover: #334155;
-    --card-bg: #ffffff;
-    --text-main: #1e293b;
-    --text-muted: #64748b;
-    --border: #e2e8f0;
+    --warning: #FBB03B;
+    --background: #0F0F10;
+    --sidebar-bg: #0A0A0A;
+    --sidebar-hover: rgba(251, 176, 59, 0.14);
+    --card-bg: #161618;
+    --text-main: #FFFFFF;
+    --text-muted: #A1A1AA;
+    --border: rgba(255, 255, 255, 0.08);
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--background);
+    color: var(--text-main);
+}
+
+h1, h2, h3, h4, .sidebar-logo {
+    font-family: 'Montserrat', sans-serif;
 }
 
 .admin-layout {
@@ -20,13 +32,14 @@
     grid-template-columns: 260px 1fr;
     min-height: 100vh;
     background-color: var(--background);
+    background-image: radial-gradient(ellipse 65% 45% at 85% 0%, rgba(251, 176, 59, 0.1) 0%, transparent 70%);
 }
 
 @media (max-width: 1024px) {
     .admin-layout {
         display: block;
     }
-    
+
     .sidebar {
         position: fixed;
         left: 0;
@@ -37,11 +50,11 @@
         transition: transform 0.3s ease;
         z-index: 50;
     }
-    
+
     .sidebar.active {
         transform: translateX(0);
     }
-    
+
     .main-content {
         margin-left: 0 !important;
         padding: 1.5rem;
@@ -55,8 +68,9 @@
         left: 0;
         right: 0;
         height: 4rem;
-        background: white;
-        border-bottom: 1px solid var(--border);
+        background: #0A0A0A;
+        color: #FFFFFF;
+        border-bottom: 1px solid rgba(251, 176, 59, 0.22);
         padding: 0 1.5rem;
         align-items: center;
         justify-content: space-between;
@@ -71,7 +85,7 @@
 #sidebarOverlay {
     position: fixed;
     inset: 0;
-    background: rgba(0,0,0,0.5);
+    background: rgba(0, 0, 0, 0.65);
     backdrop-filter: blur(4px);
     z-index: 45;
     display: none;
@@ -83,6 +97,7 @@
 
 .sidebar {
     background-color: var(--sidebar-bg);
+    border-right: 1px solid rgba(251, 176, 59, 0.18);
     color: white;
     padding: 1.5rem;
     display: flex;
@@ -94,8 +109,9 @@
     align-items: center;
     gap: 0.75rem;
     font-size: 1.5rem;
-    font-weight: 700;
+    font-weight: 800;
     margin-bottom: 2rem;
+    cursor: pointer;
 }
 
 .sidebar-nav {
@@ -107,21 +123,29 @@
     align-items: center;
     gap: 0.75rem;
     padding: 0.75rem 1rem;
-    border-radius: 0.5rem;
-    color: #cbd5e1;
+    border-radius: 0.75rem;
+    color: #A1A1AA;
     text-decoration: none;
     transition: all 0.2s;
-    margin-bottom: 0.5rem;
+    margin-bottom: 0.35rem;
+    font-weight: 500;
 }
 
-.nav-item:hover,
-.nav-item.active {
+.nav-item:hover {
     background-color: var(--sidebar-hover);
-    color: white;
+    color: #FBB03B;
+}
+
+.nav-item.active {
+    background: linear-gradient(135deg, #FFD166 0%, #FBB03B 100%);
+    color: #0A0A0A !important;
+    font-weight: 700;
 }
 
 .main-content {
     padding: 2rem;
+    background: #F8FAFC;
+    color: #0A0A0A;
 }
 
 .header-admin {
@@ -137,14 +161,15 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    background: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(251, 176, 59, 0.22) 0%, transparent 70%), #0A0A0A;
 }
 
 .login-card {
-    background: white;
+    background: #141414;
+    border: 1px solid rgba(251, 176, 59, 0.25);
     padding: 2.5rem;
-    border-radius: 1rem;
-    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    border-radius: 1.5rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.65);
     width: 100%;
     max-width: 400px;
 }

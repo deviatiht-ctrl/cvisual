@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Candidatures - CVisual Admin</title>
+    <link rel="icon" type="image/png" href="../../assets/brand-icon.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
@@ -27,7 +28,7 @@
     <aside class="sidebar">
         <div class="p-8 mb-4">
             <div class="flex items-center space-x-3">
-                <img src="../../assets/logo.jpg" class="w-10 h-10 rounded-xl" alt="Logo">
+                <img src="../../assets/logo-dark-bg.png" class="w-10 h-10 rounded-xl" alt="Logo">
                 <span class="text-xl font-bold font-outfit tracking-tighter">CVISUAL</span>
             </div>
         </div>
@@ -130,6 +131,24 @@
     <script>
         lucide.createIcons();
 
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function safeUrl(url) {
+            try {
+                const parsed = new URL(String(url || '').trim());
+                return (parsed.protocol === 'http:' || parsed.protocol === 'https:') ? parsed.href : null;
+            } catch {
+                return null;
+            }
+        }
+
         async function loadApps() {
             const list = document.getElementById('appsList');
             const data = await AdminApp.request('/admin/applications');
@@ -142,15 +161,15 @@
             list.innerHTML = data.map(a => `
                 <tr class="border-b border-gray-50 hover:bg-gray-50 transition-colors">
                     <td class="p-6">
-                        <div class="font-bold text-gray-900">${a.full_name}</div>
-                        <div class="text-xs text-gray-400">${a.email}</div>
+                        <div class="font-bold text-gray-900">${escapeHtml(a.full_name)}</div>
+                        <div class="text-xs text-gray-400">${escapeHtml(a.email)}</div>
                     </td>
-                    <td class="p-6 text-gray-500 text-sm">${a.date}</td>
+                    <td class="p-6 text-gray-500 text-sm">${escapeHtml(a.date)}</td>
                     <td class="p-6">
-                        <span class="status-pill status-${a.status}">${a.status}</span>
+                        <span class="status-pill status-${escapeHtml(a.status)}">${escapeHtml(a.status)}</span>
                     </td>
                     <td class="p-6">
-                        <button onclick="viewDetails(${a.id})" class="p-3 bg-blue-50 text-blue-600 rounded-xl hover:bg-blue-600 hover:text-white transition-all">
+                        <button onclick="viewDetails(${Number(a.id)})" class="p-3 bg-blue-50 text-blue-600 rounded-xl hover:bg-blue-600 hover:text-white transition-all">
                             <i data-lucide="eye" class="w-4 h-4"></i>
                         </button>
                     </td>
@@ -163,33 +182,35 @@
             const a = await AdminApp.request(`/admin/applications/${id}`);
             const content = document.getElementById('detailsContent');
             const answers = JSON.parse(a.answers || '{}');
-            
+            const safeCvLink = safeUrl(a.cv_link);
+            const safeCvFile = a.cv_filename ? encodeURIComponent(String(a.cv_filename)) : null;
+
             content.innerHTML = `
                 <div class="flex items-center space-x-4 mb-8">
                     <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl font-black">
-                        ${a.full_name[0]}
+                        ${escapeHtml((a.full_name || '?')[0])}
                     </div>
                     <div>
-                        <h2 class="text-2xl font-black text-gray-900">${a.full_name}</h2>
-                        <p class="text-gray-500">${a.email} • ${a.whatsapp}</p>
+                        <h2 class="text-2xl font-black text-gray-900">${escapeHtml(a.full_name)}</h2>
+                        <p class="text-gray-500">${escapeHtml(a.email)} • ${escapeHtml(a.whatsapp)}</p>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-6 mb-8">
                     <div class="p-4 bg-gray-50 rounded-2xl">
                         <p class="text-[10px] font-black uppercase text-gray-400 mb-1">TikTok</p>
-                        <p class="font-bold text-gray-800">${a.tiktok || 'N/A'}</p>
+                        <p class="font-bold text-gray-800">${escapeHtml(a.tiktok || 'N/A')}</p>
                     </div>
                     <div class="p-4 bg-gray-50 rounded-2xl">
                         <p class="text-[10px] font-black uppercase text-gray-400 mb-1">Date</p>
-                        <p class="font-bold text-gray-800">${a.date}</p>
+                        <p class="font-bold text-gray-800">${escapeHtml(a.date)}</p>
                     </div>
                 </div>
 
                 <div class="mb-8">
                     <p class="text-[10px] font-black uppercase text-gray-400 mb-2 px-2">Motivation</p>
                     <div class="bg-gray-50 p-6 rounded-3xl text-gray-700 leading-relaxed text-sm italic">
-                        "${a.motivation || 'Pas de lettre de motivation.'}"
+                        "${escapeHtml(a.motivation || 'Pas de lettre de motivation.')}"
                     </div>
                 </div>
 
@@ -198,21 +219,21 @@
                     <div class="space-y-4">
                         ${Object.keys(answers).length > 0 ? Object.entries(answers).map(([q, ans]) => `
                             <div class="p-4 bg-white border border-gray-100 rounded-2xl">
-                                <p class="text-[8px] text-gray-400 font-bold mb-1 uppercase tracking-widest">Question ID: ${q}</p>
-                                <p class="font-medium text-gray-800">${ans}</p>
+                                <p class="text-[8px] text-gray-400 font-bold mb-1 uppercase tracking-widest">Question ID: ${escapeHtml(q)}</p>
+                                <p class="font-medium text-gray-800">${escapeHtml(Array.isArray(ans) ? ans.join(', ') : ans)}</p>
                             </div>
                         `).join('') : '<p class="text-gray-400 italic text-center py-4 text-xs">Aucune question personnalisée.</p>'}
                     </div>
                 </div>
 
                 <div class="flex flex-col sm:flex-row gap-4 pt-6 border-t border-gray-100">
-                    ${a.cv_link ? `
-                        <a href="${a.cv_link}" target="_blank" class="flex-1 p-4 bg-gray-900 text-white rounded-2xl font-bold flex items-center justify-center space-x-2">
+                    ${safeCvLink ? `
+                        <a href="${escapeHtml(safeCvLink)}" target="_blank" rel="noopener noreferrer" class="flex-1 p-4 bg-gray-900 text-white rounded-2xl font-bold flex items-center justify-center space-x-2">
                             <i data-lucide="link" class="w-5 h-5"></i><span>Lien Portfolio</span>
                         </a>
                     ` : ''}
-                    ${a.cv_filename ? `
-                        <a href="https://cvisual-backend.onrender.com/api/uploads/${a.cv_filename}" target="_blank" class="flex-1 p-4 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-2xl font-bold flex items-center justify-center space-x-2">
+                    ${safeCvFile ? `
+                        <a href="https://cvisual-backend.onrender.com/api/uploads/${safeCvFile}" target="_blank" rel="noopener noreferrer" class="flex-1 p-4 bg-emerald-50 text-emerald-600 border border-emerald-100 rounded-2xl font-bold flex items-center justify-center space-x-2">
                             <i data-lucide="download" class="w-5 h-5"></i><span>Télécharger CV</span>
                         </a>
                     ` : ''}
