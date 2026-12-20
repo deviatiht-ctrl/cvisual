@@ -206,8 +206,30 @@
             btn.innerHTML = `<i data-lucide="loader-2" class="w-6 h-6 animate-spin"></i><span>Traitement...</span>`;
             lucide.createIcons();
 
+            let cvFilename = null;
             const fileInput = document.getElementById('cvFile');
-            const cvFilename = fileInput.files.length > 0 ? fileInput.files[0].name : null;
+            if (fileInput.files.length > 0) {
+                const formData = new FormData();
+                formData.append('file', fileInput.files[0]);
+                try {
+                    const uploadRes = await fetch('https://cvisual-backend.onrender.com/api/apply/upload', {
+                        method: 'POST',
+                        body: formData
+                    });
+                    const uploadData = await uploadRes.json();
+                    if (!uploadRes.ok || !uploadData.success || !uploadData.filename) {
+                        throw new Error(uploadData.error || 'Upload failed');
+                    }
+                    cvFilename = uploadData.filename;
+                } catch (err) {
+                    console.error('Upload error', err);
+                    btn.disabled = false;
+                    btn.innerHTML = original;
+                    alert("Échec de l'envoi du fichier CV. Veuillez réessayer ou fournir un lien vers votre portfolio/CV.");
+                    lucide.createIcons();
+                    return;
+                }
+            }
 
             const customAnswers = {};
             document.querySelectorAll('#dynamicQuestions [name^="q-"]').forEach(input => {
