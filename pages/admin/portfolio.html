@@ -14,7 +14,7 @@
     <!-- Sidebar (Same as dashboard) -->
     <aside class="sidebar">
         <!-- ... navigation items ... -->
-        <div class="sidebar-logo" onclick="window.location.href='../index.html'">
+        <div class="sidebar-logo" onclick="window.location.href='../../index.html'">
             <img src="../../assets/logo-dark-bg.png" alt="CVisual Logo" class="h-8 w-auto object-contain">
         </div>
         <nav class="sidebar-nav">
@@ -78,7 +78,7 @@
     <main class="main-content">
         <header class="header-admin">
             <h2 class="text-3xl font-bold text-gray-800">Portfolio</h2>
-            <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium shadow-sm transition">
+            <button onclick="openModal()" class="bg-[#FBB03B] hover:bg-[#F59E0B] text-[#0A0A0A] px-5 py-2.5 rounded-xl font-extrabold shadow-md shadow-amber-500/20 transition">
                 + Nouveau Projet
             </button>
         </header>
@@ -147,7 +147,7 @@
                     <!-- Gallery, Metrics, etc. would go here -->
 
                     <div class="pt-4">
-                        <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">
+                        <button type="submit" id="submitBtn" class="w-full bg-[#FBB03B] text-[#0A0A0A] py-3 rounded-xl font-extrabold hover:bg-[#F59E0B] transition">
                             Publier le projet
                         </button>
                     </div>
@@ -160,18 +160,24 @@
 
     <script src="../../assets/js/admin.js"></script>
     <script>
+        let projectsCache = [];
+
         document.getElementById('formMainImageFile').addEventListener('change', e => {
             const name = e.target.files[0] ? e.target.files[0].name : 'Choisir une image';
             document.getElementById('mainImageFileName').textContent = name;
         });
 
         async function loadProjects() {
+            const list = document.getElementById('projectList');
             const projects = await AdminApp.request('/admin/portfolio');
-            if (projects && !projects.error) {
+            if (projects && !projects.error && Array.isArray(projects)) {
                 projectsCache = projects;
-                const list = document.getElementById('projectList');
+                if (projectsCache.length === 0) {
+                    list.innerHTML = `<div class="col-span-full py-16 text-center bg-white rounded-2xl border-2 border-dashed border-gray-200 text-gray-400">Aucun projet dans le portfolio pour le moment. Cliquez sur "+ Nouveau Projet" pour en ajouter.</div>`;
+                    return;
+                }
                 list.innerHTML = projectsCache.map(p => {
-                    const imgUrl = p.main_image || '../../assets/placeholder-portfolio.jpg';
+                    const imgUrl = p.main_image || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800';
                     return `
                         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden group">
                             <div class="relative h-48 overflow-hidden">
@@ -181,14 +187,16 @@
                             <div class="p-4">
                                 <h4 class="font-bold text-lg">${p.title}</h4>
                                 <p class="text-sm text-gray-500">${p.category}</p>
-                                <div class="mt-4 flex space-x-2">
-                                    <button onclick="editProject(${p.id})" class="text-blue-600 text-sm font-medium">Modifier</button>
-                                    <button onclick="deleteProject(${p.id})" class="text-red-600 text-sm font-medium">Supprimer</button>
+                                <div class="mt-4 flex space-x-3">
+                                    <button onclick="editProject(${p.id})" class="text-amber-600 hover:text-amber-700 text-sm font-bold">Modifier</button>
+                                    <button onclick="deleteProject(${p.id})" class="text-red-600 hover:text-red-700 text-sm font-bold">Supprimer</button>
                                 </div>
                             </div>
                         </div>
                     `;
                 }).join('');
+            } else {
+                list.innerHTML = `<div class="col-span-full py-12 text-center bg-red-50 rounded-2xl border border-red-200 text-red-600 font-medium">Erreur lors du chargement du portfolio : ${projects?.error || 'Vérifiez votre connexion.'}</div>`;
             }
         }
 
