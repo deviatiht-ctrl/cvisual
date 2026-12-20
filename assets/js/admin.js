@@ -184,7 +184,7 @@ const AdminApp = {
         }
         if ((m = ep.match(/^\/admin\/inquiries\/(\d+)$/))) {
             const id = m[1];
-            if (method === 'GET')    { const { data, e } = await sb.from('cvisual_inquiries').select('*').eq('id', id).single(); return e ? { error: e.message } : { ...data, date: _fmtDT(data?.created_at) }; }
+            if (method === 'GET')    { const { data, error } = await sb.from('cvisual_inquiries').select('*').eq('id', id).single(); return error ? { error: error.message } : { ...data, date: _fmtDT(data?.created_at) }; }
             if (method === 'PUT')    { const { error } = await sb.from('cvisual_inquiries').update({ status: body?.status }).eq('id', id); return error ? { error: error.message } : { success: true }; }
             if (method === 'DELETE') { const { error } = await sb.from('cvisual_inquiries').delete().eq('id', id); return error ? { error: error.message } : { success: true }; }
         }
@@ -224,13 +224,20 @@ const AdminApp = {
         // ── Recruitment toggle ────────────────────────────────────────────────
         if (ep === '/admin/recruitment/toggle' && method === 'POST') {
             const { data: ex } = await sb.from('cvisual_recruitment_info').select('id, is_active').limit(1).single();
-            if (ex) { const { error } = await sb.from('cvisual_recruitment_info').update({ is_active: !ex.is_active }).eq('id', ex.id); return error ? { error: error.message } : { success: true }; }
-            return { success: true };
+            if (ex) {
+                const nextActive = typeof body?.is_active === 'boolean' ? body.is_active : !ex.is_active;
+                const { error } = await sb.from('cvisual_recruitment_info').update({ is_active: nextActive }).eq('id', ex.id);
+                return error ? { error: error.message } : { success: true, is_active: nextActive };
+            }
+            const nextActive = typeof body?.is_active === 'boolean' ? body.is_active : true;
+            const { error } = await sb.from('cvisual_recruitment_info').insert({ job_title: 'Poste à pourvoir', job_details: '', is_active: nextActive });
+            return error ? { error: error.message } : { success: true, is_active: nextActive };
         }
 
         // ── Recruitment questions ─────────────────────────────────────────────
         if ((m = ep.match(/^\/admin\/recruitment\/questions(?:\/(\d+))?$/))) {
             const id = m[1];
+            if (method === 'GET')    { const { data, error } = await sb.from('cvisual_recruitment_questions').select('*').order('sort_order').order('id'); return error ? { error: error.message } : (data || []); }
             if (method === 'POST')   { const { error } = await sb.from('cvisual_recruitment_questions').insert(body); return error ? { error: error.message } : { success: true }; }
             if (method === 'PUT')    { const { error } = await sb.from('cvisual_recruitment_questions').update(body).eq('id', id); return error ? { error: error.message } : { success: true }; }
             if (method === 'DELETE') { const { error } = await sb.from('cvisual_recruitment_questions').delete().eq('id', id); return error ? { error: error.message } : { success: true }; }
@@ -301,7 +308,7 @@ const AdminApp = {
             const { data } = await sb.from('cvisual_chat_messages').select('visitor_id');
             return [...new Set((data || []).map(r => r.visitor_id))];
         }
-        if ((m = ep.match(/^\/(?:admin\/)?chat\/messages$/))) {
+        if ((m = ep.match(/^\/(?:admin\/)?chat\/messages(?:\?.*)?$/))) {
             const visitorId = new URLSearchParams(ep.includes('?') ? ep.split('?')[1] : '').get('visitor_id');
             if (method === 'GET') {
                 let q = sb.from('cvisual_chat_messages').select('sender, message, created_at').order('created_at', { ascending: true });
@@ -354,7 +361,7 @@ const AdminApp = {
         if (!document.getElementById('loader-styles')) {
             const style = document.createElement('style');
             style.id = 'loader-styles';
-            style.textContent = '.loader-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;transition:opacity .3s ease}.loader-spinner{width:48px;height:48px;border:5px solid #3b82f6;border-bottom-color:transparent;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}';
+            style.textContent = '.loader-overlay{position:fixed;inset:0;background:rgba(10,10,10,.65);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;transition:opacity .3s ease}.loader-spinner{width:48px;height:48px;border:5px solid #FBB03B;border-bottom-color:transparent;border-radius:50%;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}';
             document.head.appendChild(style);
         }
         setTimeout(() => { const o = document.querySelector('.loader-overlay'); if (o) o.style.opacity = '1'; }, 10);

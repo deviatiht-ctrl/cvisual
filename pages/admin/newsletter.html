@@ -7,28 +7,18 @@
     <link rel="icon" type="image/png" href="../../assets/brand-icon.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/admin.css">
     <link rel="stylesheet" href="../../assets/admin-responsive.css">
-    <style>
-        body { font-family: 'Inter', sans-serif; background: #f8fafc; }
-        .sidebar { background: #0f172a; color: white; height: 100vh; position: fixed; width: 260px; z-index: 10; }
-        .nav-link { display: flex; items-center: center; padding: 0.75rem 1.5rem; color: #94a3b8; transition: all 0.2s; border-radius: 0.75rem; margin: 0.25rem 1rem; }
-        .nav-link:hover, .nav-link.active { background: rgba(255,255,255,0.05); color: white; }
-        .main-content { margin-left: 260px; padding: 2rem; min-height: 100vh; }
-        .card { background: white; border-radius: 1.5rem; border: 1px solid #e2e8f0; }
-    </style>
 </head>
 <body class="admin-layout">
     <script src="../../assets/js/admin-responsive.js"></script>
     <aside class="sidebar">
-        <div class="p-8 mb-4">
-            <div class="flex items-center space-x-3">
-                <img src="../../assets/logo-dark-bg.png" class="w-10 h-10 rounded-xl" alt="Logo">
-                <span class="text-xl font-bold font-outfit tracking-tighter">CVISUAL</span>
-            </div>
+        <div class="sidebar-logo" onclick="window.location.href='../../index.html'">
+            <img src="../../assets/logo-dark-bg.png" class="h-8 w-auto object-contain" alt="Visual. Logo">
         </div>
         <nav class="sidebar-nav">
-            <a href="../../index.html" class="nav-link text-blue-400 font-bold mb-4 border-b border-white/10 pb-4">
+            <a href="../../index.html" class="nav-link text-amber-400 font-bold mb-4 border-b border-white/10 pb-4">
                 <i data-lucide="external-link" class="w-5 h-5 mr-3"></i>
                 Retour au Site
             </a>
@@ -77,8 +67,8 @@
                 Paramètres
             </a>
         </nav>
-        <div class="absolute bottom-8 w-full px-4">
-            <button onclick="AdminApp.logout()" class="flex items-center w-full p-4 text-red-400 hover:bg-red-500/10 rounded-2xl transition">
+        <div class="mt-auto pt-4 border-t border-white/10">
+            <button onclick="AdminApp.logout()" class="flex items-center w-full p-3 text-red-400 hover:bg-red-500/10 rounded-xl transition font-semibold">
                 <i data-lucide="log-out" class="w-5 h-5 mr-3"></i>Déconnexion
             </button>
         </div>
@@ -90,7 +80,7 @@
                 <h1 class="text-3xl font-black text-gray-900 tracking-tight">Newsletter Subscribers</h1>
                 <p class="text-gray-500 mt-1">Gérez la liste de diffusion de votre agence.</p>
             </div>
-            <button onclick="exportCSV()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-bold flex items-center shadow-lg shadow-blue-600/20 transition-all">
+            <button onclick="exportCSV()" class="bg-[#FBB03B] hover:bg-[#F59E0B] text-[#0A0A0A] font-extrabold px-6 py-3 rounded-2xl font-bold flex items-center shadow-lg shadow-amber-500/20 transition-all">
                 <i data-lucide="download" class="w-5 h-5 mr-2"></i>Exporter CSV
             </button>
         </div>

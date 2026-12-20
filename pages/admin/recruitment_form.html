@@ -7,28 +7,18 @@
     <link rel="icon" type="image/png" href="../../assets/brand-icon.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/admin.css">
     <link rel="stylesheet" href="../../assets/admin-responsive.css">
-    <style>
-        body { font-family: 'Inter', sans-serif; background: #f8fafc; }
-        .sidebar { background: #0f172a; color: white; height: 100vh; position: fixed; width: 260px; z-index: 10; }
-        .nav-link { display: flex; items-center: center; padding: 0.75rem 1.5rem; color: #94a3b8; transition: all 0.2s; border-radius: 0.75rem; margin: 0.25rem 1rem; }
-        .nav-link:hover, .nav-link.active { background: rgba(255,255,255,0.05); color: white; }
-        .main-content { margin-left: 260px; padding: 2rem; min-height: 100vh; }
-        .card { background: white; border-radius: 1.5rem; border: 1px solid #e2e8f0; }
-    </style>
 </head>
 <body class="admin-layout">
     <script src="../../assets/js/admin-responsive.js"></script>
     <aside class="sidebar">
-        <div class="p-8 mb-4">
-            <div class="flex items-center space-x-3">
-                <img src="../../assets/logo-dark-bg.png" class="w-10 h-10 rounded-xl" alt="Logo">
-                <span class="text-xl font-bold font-outfit tracking-tighter">CVISUAL</span>
-            </div>
+        <div class="sidebar-logo" onclick="window.location.href='../../index.html'">
+            <img src="../../assets/logo-dark-bg.png" class="h-8 w-auto object-contain" alt="Visual. Logo">
         </div>
         <nav class="sidebar-nav">
-            <a href="../../index.html" class="nav-link text-blue-400 font-bold mb-4 border-b border-white/10 pb-4">
+            <a href="../../index.html" class="nav-link text-amber-400 font-bold mb-4 border-b border-white/10 pb-4">
                 <i data-lucide="external-link" class="w-5 h-5 mr-3"></i>
                 Retour au Site
             </a>
@@ -77,8 +67,8 @@
                 Paramètres
             </a>
         </nav>
-        <div class="absolute bottom-8 w-full px-4">
-            <button onclick="AdminApp.logout()" class="flex items-center w-full p-4 text-red-400 hover:bg-red-500/10 rounded-2xl transition">
+        <div class="mt-auto pt-4 border-t border-white/10">
+            <button onclick="AdminApp.logout()" class="flex items-center w-full p-3 text-red-400 hover:bg-red-500/10 rounded-xl transition font-semibold">
                 <i data-lucide="log-out" class="w-5 h-5 mr-3"></i>Déconnexion
             </button>
         </div>
@@ -96,29 +86,29 @@
                     </label>
                 </div>
             </div>
-            <div class="flex space-x-3">
-                <button onclick="saveJobInfo()" class="bg-primary text-white px-6 py-3 rounded-2xl font-bold flex items-center shadow-lg shadow-primary/20 transition-all">
+            <div class="flex flex-wrap gap-3">
+                <button onclick="saveJobInfo()" class="bg-[#0A0A0A] hover:bg-[#1a1a1a] text-[#FBB03B] border border-[#FBB03B]/40 px-6 py-3 rounded-2xl font-bold flex items-center shadow-lg transition-all">
                     <i data-lucide="save" class="w-5 h-5 mr-2"></i>Enregistrer le poste
                 </button>
-                <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-2xl font-bold flex items-center shadow-lg shadow-blue-600/20 transition-all">
+                <button onclick="openModal()" class="bg-[#FBB03B] hover:bg-[#F59E0B] text-[#0A0A0A] px-6 py-3 rounded-2xl font-extrabold flex items-center shadow-lg shadow-amber-500/20 transition-all">
                     <i data-lucide="plus" class="w-5 h-5 mr-2"></i>Ajouter une question
                 </button>
             </div>
         </div>
 
         <!-- Section: Job Information -->
-        <div class="card p-8 mb-12 border-primary/20 bg-primary/5">
-            <h2 class="text-sm font-black uppercase tracking-widest text-primary mb-6 flex items-center">
+        <div class="card p-8 mb-12 border-amber-400/40 bg-amber-50/40">
+            <h2 class="text-sm font-black uppercase tracking-widest text-amber-700 mb-6 flex items-center">
                 <i data-lucide="briefcase" class="w-4 h-4 mr-2"></i>Informations sur l'offre d'emploi
             </h2>
             <div class="grid grid-cols-1 gap-6">
                 <div>
-                    <label class="block text-xs font-black uppercase text-gray-400 tracking-widest mb-2">Titre du poste</label>
-                    <input type="text" id="jobTitle" class="w-full p-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 outline-none font-bold" placeholder="Ex: Agent Commercial Mobile">
+                    <label class="block text-xs font-black uppercase text-gray-500 tracking-widest mb-2">Titre du poste</label>
+                    <input type="text" id="jobTitle" class="w-full p-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-amber-400/40 outline-none font-bold bg-white" placeholder="Ex: Agent Commercial Mobile">
                 </div>
                 <div>
-                    <label class="block text-xs font-black uppercase text-gray-400 tracking-widest mb-2">Détails et Responsabilités</label>
-                    <textarea id="jobDetails" rows="4" class="w-full p-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary/20 outline-none" placeholder="Décrivez le poste, les avantages, les prérequis..."></textarea>
+                    <label class="block text-xs font-black uppercase text-gray-500 tracking-widest mb-2">Détails et Responsabilités</label>
+                    <textarea id="jobDetails" rows="4" class="w-full p-4 rounded-xl border border-gray-200 focus:ring-2 focus:ring-amber-400/40 outline-none bg-white" placeholder="Décrivez le poste, les avantages, les prérequis..."></textarea>
                 </div>
             </div>
         </div>
@@ -205,7 +195,7 @@
 
                 <div class="flex space-x-4 pt-4">
                     <button type="button" onclick="closeModal()" class="flex-1 py-4 bg-gray-100 text-gray-600 font-bold rounded-2xl hover:bg-gray-200 transition">Annuler</button>
-                    <button type="submit" class="flex-1 py-4 bg-blue-600 text-white font-bold rounded-2xl hover:bg-blue-700 shadow-lg shadow-blue-600/20 transition">Enregistrer</button>
+                    <button type="submit" class="flex-1 py-4 bg-[#FBB03B] text-[#0A0A0A] font-extrabold rounded-2xl hover:bg-[#F59E0B] shadow-lg shadow-amber-500/20 transition">Enregistrer</button>
                 </div>
             </form>
         </div>
@@ -218,42 +208,53 @@
         lucide.createIcons();
         let questionsCache = [];
 
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
         async function loadQuestions() {
             const list = document.getElementById('questionsList');
-            const data = await AdminApp.request('/admin/recruitment/questions') || [];
-            const jobInfo = await AdminApp.request('/admin/recruitment/info');
-            
+            const [data, jobInfo] = await Promise.all([
+                AdminApp.request('/admin/recruitment/questions'),
+                AdminApp.request('/admin/recruitment/info')
+            ]);
+
             // Load Job Info
-            if (jobInfo) {
+            if (jobInfo && !jobInfo.error) {
                 document.getElementById('jobTitle').value = jobInfo.job_title || '';
                 document.getElementById('jobDetails').value = jobInfo.job_details || '';
                 document.getElementById('recruitmentStatus').checked = jobInfo.is_active !== false;
             }
 
-            questionsCache = data; 
-            
+            if (!Array.isArray(data)) {
+                list.innerHTML = `<div class="py-12 text-center bg-red-50 border border-red-200 rounded-2xl text-red-600 font-medium">Erreur lors du chargement des questions : ${escapeHtml(data?.error || 'Vérifiez votre session.')}</div>`;
+                return;
+            }
+
+            questionsCache = data;
+
             if (data.length === 0) {
-                list.innerHTML = `<div class="py-20 text-center border-2 border-dashed border-gray-200 rounded-[3rem] text-gray-400">Aucune question personnalisée. Le formulaire utilise les champs par défaut.</div>`;
+                list.innerHTML = `<div class="py-20 text-center border-2 border-dashed border-gray-200 rounded-[2rem] text-gray-400">Aucune question personnalisée. Le formulaire utilise les champs par défaut.</div>`;
                 return;
             }
 
             list.innerHTML = data.map(q => `
                 <div class="card p-6 flex items-center justify-between group">
                     <div class="flex items-center space-x-4">
-                        <div class="p-3 bg-blue-50 text-blue-600 rounded-xl">
+                        <div class="p-3 bg-amber-50 text-amber-600 rounded-xl">
                             <i data-lucide="${q.type === 'text' || q.type === 'textarea' ? 'type' : 'list'}" class="w-5 h-5"></i>
                         </div>
                         <div>
-                            <h3 class="font-bold text-gray-800">${q.question}</h3>
+                            <h3 class="font-bold text-gray-800">${escapeHtml(q.question)}</h3>
                             <div class="flex items-center space-x-2 text-xs text-gray-400 mt-1">
-                                <span class="capitalize">${q.type}</span>
+                                <span class="capitalize">${escapeHtml(q.type)}</span>
                                 <span>•</span>
                                 <span>${q.required ? 'Obligatoire' : 'Optionnel'}</span>
                             </div>
                         </div>
                     </div>
                     <div class="flex items-center space-x-2">
-                        <button onclick="editQuestion(${q.id})" class="p-2 text-gray-400 hover:text-blue-500 hover:bg-blue-50 rounded-xl transition-all">
+                        <button onclick="editQuestion(${q.id})" class="p-2 text-gray-400 hover:text-amber-600 hover:bg-amber-50 rounded-xl transition-all">
                             <i data-lucide="edit-2" class="w-5 h-5"></i>
                         </button>
                         <button onclick="deleteQuestion(${q.id})" class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-xl transition-all">

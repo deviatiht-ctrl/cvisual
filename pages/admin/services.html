@@ -12,7 +12,7 @@
 <body class="admin-layout">
     <script src="../../assets/js/admin-responsive.js"></script>
     <aside class="sidebar">
-        <div class="sidebar-logo" onclick="window.location.href='../index.html'">
+        <div class="sidebar-logo" onclick="window.location.href='../../index.html'">
             <img src="../../assets/logo-dark-bg.png" alt="CVisual Logo" class="h-8 w-auto object-contain">
         </div>
         <nav class="sidebar-nav">
@@ -76,7 +76,7 @@
     <main class="main-content">
         <header class="header-admin">
             <h2 class="text-3xl font-bold text-gray-800">Gestion des Services</h2>
-            <button onclick="openModal()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg font-medium shadow-sm transition">
+            <button onclick="openModal()" class="bg-[#FBB03B] hover:bg-[#F59E0B] text-[#0A0A0A] px-5 py-2.5 rounded-xl font-extrabold shadow-md shadow-amber-500/20 transition">
                 + Nouveau Service
             </button>
         </header>
@@ -142,7 +142,7 @@
                     </div>
 
                     <div class="pt-4">
-                        <button type="submit" id="submitBtn" class="w-full bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">
+                        <button type="submit" id="submitBtn" class="w-full bg-[#FBB03B] text-[#0A0A0A] py-3 rounded-xl font-extrabold hover:bg-[#F59E0B] transition">
                             Enregistrer
                         </button>
                     </div>
@@ -164,12 +164,16 @@
         });
 
         async function loadServices() {
+            const list = document.getElementById('servicesList');
             const services = await AdminApp.request('/admin/services');
-            if (services && !services.error) {
+            if (services && !services.error && Array.isArray(services)) {
                 servicesCache = services;
-                const list = document.getElementById('servicesList');
+                if (servicesCache.length === 0) {
+                    list.innerHTML = `<div class="col-span-full py-16 text-center bg-white rounded-2xl border-2 border-dashed border-gray-200 text-gray-400">Aucun service enregistré. Cliquez sur "+ Nouveau Service" pour en ajouter.</div>`;
+                    return;
+                }
                 list.innerHTML = servicesCache.map(s => {
-                    const imgUrl = s.image || '../../assets/placeholder-service.jpg';
+                    const imgUrl = s.image || 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800';
                     return `
                         <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden group">
                             <div class="h-32 bg-gray-100 relative overflow-hidden">
@@ -179,14 +183,14 @@
                             <div class="p-6">
                                 <div class="flex items-center justify-between mb-4">
                                     <h4 class="font-bold text-lg">${s.title}</h4>
-                                    <div class="flex space-x-2">
-                                        <button onclick="editService(${s.id})" class="text-blue-600 hover:text-blue-700 font-medium text-sm">Modifier</button>
-                                        <button onclick="deleteService(${s.id})" class="text-red-600 hover:text-red-700 font-medium text-sm">Supprimer</button>
+                                    <div class="flex space-x-3">
+                                        <button onclick="editService(${s.id})" class="text-amber-600 hover:text-amber-700 font-bold text-sm">Modifier</button>
+                                        <button onclick="deleteService(${s.id})" class="text-red-600 hover:text-red-700 font-bold text-sm">Supprimer</button>
                                     </div>
                                 </div>
                                 <p class="text-sm text-gray-500 line-clamp-2">${s.description || ''}</p>
                                 <div class="mt-4 pt-4 border-t flex justify-between text-xs font-semibold text-gray-500">
-                                    <span>Prix: <strong class="text-blue-600">${s.price || 'Non spécifié'}</strong></span>
+                                    <span>Prix: <strong class="text-amber-600">${s.price || 'Non spécifié'}</strong></span>
                                     <span>Délai: <strong class="text-gray-800">${s.delay || 'Non spécifié'}</strong></span>
                                 </div>
                             </div>
@@ -194,6 +198,8 @@
                     `;
                 }).join('');
                 lucide.createIcons();
+            } else {
+                list.innerHTML = `<div class="col-span-full py-12 text-center bg-red-50 rounded-2xl border border-red-200 text-red-600 font-medium">Erreur lors du chargement des services : ${services?.error || 'Vérifiez votre connexion.'}</div>`;
             }
         }
 

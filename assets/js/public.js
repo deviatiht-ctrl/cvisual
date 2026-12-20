@@ -57,7 +57,7 @@ const CVisual = {
             const { data, error } = await sb.from('cvisual_services').select('*').order('sort_order');
             this.hideLoader();
             if (error) throw error;
-            return data.length ? data : this._fallbackServices();
+            return data || [];
         } catch (e) {
             this.hideLoader();
             console.error('fetchServices:', e);
@@ -69,10 +69,10 @@ const CVisual = {
         try {
             this.showLoader();
             const sb = await _sbReady;
-            const { data, error } = await sb.from('cvisual_projects').select('*').order('sort_order');
+            const { data, error } = await sb.from('cvisual_projects').select('*').order('id', { ascending: false });
             this.hideLoader();
             if (error) throw error;
-            return data.length ? data : this._fallbackPortfolio();
+            return data || [];
         } catch (e) {
             this.hideLoader();
             console.error('fetchPortfolio:', e);
@@ -97,7 +97,7 @@ const CVisual = {
             const sb = await _sbReady;
             const { data, error } = await sb.from('cvisual_clients').select('*').order('sort_order');
             if (error) throw error;
-            return data.length ? data : this._fallbackClients();
+            return data || [];
         } catch (e) {
             console.error('fetchClients:', e);
             return this._fallbackClients();
@@ -264,7 +264,7 @@ const CVisual = {
     async trackVisit() {
         try {
             const sb = await _sbReady;
-            await sb.from('cvisual_visitors').insert({ user_agent: navigator.userAgent, page: window.location.pathname });
+            await sb.from('cvisual_visitors').insert({ user_agent: navigator.userAgent });
         } catch (_) {}
     },
 
