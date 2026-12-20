@@ -83,7 +83,7 @@
                 </div>
                 <div class="p-6 bg-white border-t border-gray-100 flex items-center space-x-4">
                     <input type="text" id="adminChatInput" class="flex-1 bg-gray-100 p-4 rounded-2xl outline-none focus:ring-2 focus:ring-primary/20" placeholder="Écrivez votre réponse...">
-                    <button id="adminSendBtn" class="bg-primary text-white p-4 rounded-2xl shadow-lg shadow-primary/20 hover:bg-primary-dark transition"><i data-lucide="send" class="w-6 h-6"></i></button>
+                    <button id="adminSendBtn" class="bg-[#FBB03B] text-[#0A0A0A] p-4 rounded-2xl shadow-lg shadow-amber-500/20 hover:bg-[#F59E0B] transition"><i data-lucide="send" class="w-6 h-6"></i></button>
                 </div>
             </div>
         </div>
@@ -120,7 +120,7 @@
             const box = document.getElementById('adminChatMessages');
             box.innerHTML = msgs.map(m => `
                 <div class="flex ${m.sender === 'admin' ? 'justify-end' : 'justify-start'}">
-                    <div class="p-4 rounded-2xl max-w-[70%] ${m.sender === 'admin' ? 'bg-primary text-white rounded-tr-none' : 'bg-white text-gray-800 rounded-tl-none shadow-sm'}">
+                    <div class="p-4 rounded-2xl max-w-[70%] ${m.sender === 'admin' ? 'bg-[#FBB03B] text-[#0A0A0A] font-medium rounded-tr-none' : 'bg-white text-gray-800 rounded-tl-none shadow-sm'}">
                         <p class="text-sm">${m.message}</p>
                         <span class="text-[10px] opacity-60 mt-1 block">${m.time}</span>
                     </div>
