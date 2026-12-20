@@ -23,6 +23,34 @@ body {
     color: var(--text-main);
 }
 
+body.admin-layout {
+    background-color: #F8FAFC;
+    color: #0A0A0A;
+}
+
+.bg-primary {
+    background-color: #FBB03B !important;
+}
+
+.text-primary {
+    color: #D97706 !important;
+}
+
+.border-primary {
+    border-color: #FBB03B !important;
+}
+
+.card,
+.admin-layout .bg-white {
+    color: #0A0A0A;
+}
+
+.admin-layout input,
+.admin-layout textarea,
+.admin-layout select {
+    color: #0A0A0A;
+}
+
 h1, h2, h3, h4, .sidebar-logo {
     font-family: 'Montserrat', sans-serif;
 }
