@@ -85,7 +85,7 @@
         <header class="flex flex-wrap justify-between items-center gap-4 mb-8">
             <div>
                 <h1 class="text-3xl font-black text-gray-900 tracking-tight">Sélection Photos Clients</h1>
-                <p class="text-gray-500 mt-1">Créez un code d'accès, fixez la limite de photos selon le forfait, et reliez votre dossier local.</p>
+                <p class="text-gray-500 mt-1">Envoyez des aperçus légers avec filigrane en 1 clic — galeries accessibles 24h/24 sans laisser votre laptop ouvert.</p>
             </div>
             <div class="flex flex-wrap gap-3">
                 <a href="../selection.html" target="_blank" class="bg-gray-900 hover:bg-black text-amber-400 px-5 py-3 rounded-xl font-bold flex items-center gap-2 transition">
@@ -97,18 +97,28 @@
             </div>
         </header>
 
-        <!-- Quick Guide Banner -->
-        <div class="bg-[#0A0A0A] text-white rounded-2xl p-6 mb-8 border border-amber-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <!-- Cloud Mode + Storage Usage Banner -->
+        <div class="bg-[#0A0A0A] text-white rounded-2xl p-6 mb-8 border border-amber-500/30 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6">
             <div class="flex items-start gap-4">
                 <div class="p-3 rounded-xl bg-amber-500/15 text-amber-400 shrink-0">
-                    <i data-lucide="laptop" class="w-6 h-6"></i>
+                    <i data-lucide="cloud" class="w-6 h-6"></i>
                 </div>
                 <div>
-                    <h2 class="font-bold text-amber-400 text-sm uppercase tracking-wider">Mode Dossier Local (Zéro Espace Serveur)</h2>
+                    <h2 class="font-bold text-amber-400 text-sm uppercase tracking-wider">Mode Cloud 24h/24 — Vos Originaux Restent sur Votre Laptop</h2>
                     <p class="text-sm text-zinc-300 mt-1">
-                        Lancez <code class="bg-white/10 px-2 py-0.5 rounded text-amber-300">tools/cvisual-photo-bridge/start-bridge.bat</code> sur votre laptop, collez le lien <code class="bg-white/10 px-2 py-0.5 rounded">https://...trycloudflare.com</code> dans la galerie. Vos photos restent sur votre ordinateur avec aperçu léger + filigrane automatique.
+                        Votre navigateur réduit chaque photo en aperçu ~50 Ko avec filigrane <strong class="text-white">VISUAL.</strong> avant l'envoi (500 photos ≈ 25 Mo sur 1 Go gratuit). Après livraison, cliquez sur <strong class="text-amber-300">Libérer l'espace</strong> pour nettoyer en 1 clic.
                     </p>
                 </div>
+            </div>
+            <div class="w-full lg:w-64 shrink-0 bg-white/5 border border-white/10 rounded-xl p-4">
+                <div class="flex justify-between text-xs font-bold mb-1.5">
+                    <span class="text-zinc-400">Espace Cloud utilisé</span>
+                    <span id="totalStorageText" class="text-amber-400">0.0 Mo / 1000 Mo</span>
+                </div>
+                <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                    <div id="totalStorageBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-amber-500 rounded-full transition-all" style="width:0%"></div>
+                </div>
+                <p id="totalPhotosCount" class="text-[11px] text-zinc-400 mt-1.5">0 photo(s) en ligne</p>
             </div>
         </div>
 
@@ -153,34 +163,18 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Lien Bridge Laptop (Tunnel HTTPS)</label>
-                    <div class="flex gap-2">
-                        <input type="url" id="gBridgeUrl" placeholder="https://xxxx.trycloudflare.com" class="flex-1 p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-400">
-                        <button type="button" onclick="testBridgeUrl()" class="px-4 bg-gray-900 text-amber-400 hover:bg-black rounded-xl text-xs font-bold">Tester</button>
-                    </div>
-                    <p id="bridgeTestStatus" class="text-xs mt-1 text-gray-500"></p>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Sous-dossier (optionnel)</label>
-                        <input type="text" id="gFolderName" list="detectedFolders" placeholder="Laissez vide si dossier unique" class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-400">
-                        <datalist id="detectedFolders"></datalist>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Statut</label>
-                        <select id="gStatus" class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-400">
-                            <option value="selecting">En sélection</option>
-                            <option value="submitted">Sélection soumise</option>
-                            <option value="ready">Retouché & Prêt</option>
-                        </select>
-                    </div>
+                    <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Statut</label>
+                    <select id="gStatus" class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-400">
+                        <option value="selecting">En sélection</option>
+                        <option value="submitted">Sélection soumise</option>
+                        <option value="ready">Retouché & Prêt</option>
+                    </select>
                 </div>
 
                 <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
                     <div>
-                        <p class="font-bold text-sm text-gray-900">Autoriser le téléchargement des photos finales</p>
-                        <p class="text-xs text-gray-600">Activez uniquement après avoir placé les photos retouchées dans le sous-dossier <code>final/</code>.</p>
+                        <p class="font-bold text-sm text-gray-900">Autoriser le téléchargement des photos finales HD</p>
+                        <p class="text-xs text-gray-600">Activez uniquement après avoir envoyé les photos retouchées via <strong>+ Finales HD</strong>.</p>
                     </div>
                     <input type="checkbox" id="gDownloadEnabled" class="w-5 h-5 accent-amber-500 cursor-pointer">
                 </div>
@@ -190,11 +184,79 @@
                     <textarea id="gNotes" rows="2" placeholder="Forfait Gold, livraison prévue vendredi..." class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-400"></textarea>
                 </div>
 
+                <details class="rounded-xl border border-gray-200 p-3 bg-gray-50">
+                    <summary class="text-xs font-bold uppercase text-gray-600 cursor-pointer select-none">Option avancée : Mode Bridge Laptop local (optionnel)</summary>
+                    <div class="mt-3 space-y-3">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Lien Bridge Laptop (Tunnel HTTPS)</label>
+                            <div class="flex gap-2">
+                                <input type="url" id="gBridgeUrl" placeholder="Laissez vide en mode Cloud 24h/24" class="flex-1 p-2.5 border border-gray-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-amber-400 text-sm">
+                                <button type="button" onclick="testBridgeUrl()" class="px-3 bg-gray-900 text-amber-400 hover:bg-black rounded-xl text-xs font-bold">Tester</button>
+                            </div>
+                            <p id="bridgeTestStatus" class="text-xs mt-1 text-gray-500"></p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Sous-dossier Bridge (optionnel)</label>
+                            <input type="text" id="gFolderName" list="detectedFolders" placeholder="Laissez vide si dossier unique" class="w-full p-2.5 border border-gray-200 rounded-xl bg-white outline-none focus:ring-2 focus:ring-amber-400 text-sm">
+                            <datalist id="detectedFolders"></datalist>
+                        </div>
+                    </div>
+                </details>
+
                 <div class="flex gap-3 pt-2">
                     <button type="button" onclick="closeGalleryModal()" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition">Annuler</button>
                     <button type="submit" class="flex-1 py-3 bg-[#FBB03B] hover:bg-[#F59E0B] text-[#0A0A0A] font-extrabold rounded-xl shadow-lg shadow-amber-500/20 transition">Enregistrer</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- Cloud Upload Modal (Proofs or Finals) -->
+    <div id="uploadModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-xl p-8 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex justify-between items-start gap-4 mb-5">
+                <div>
+                    <h2 id="uploadModalTitle" class="text-2xl font-black text-gray-900">Envoyer des Aperçus</h2>
+                    <p id="uploadModalSubtitle" class="text-sm text-gray-500 mt-1"></p>
+                </div>
+                <button id="uploadCloseBtn" onclick="closeUploadModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+            </div>
+
+            <div id="uploadInfoBox" class="mb-5 p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs text-gray-700 leading-relaxed"></div>
+
+            <!-- File / Folder Pickers -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+                <label class="cursor-pointer flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-dashed border-amber-400 bg-amber-50/50 hover:bg-amber-50 transition text-center">
+                    <i data-lucide="folder-open" class="w-7 h-7 text-amber-600 mb-2"></i>
+                    <span class="text-sm font-extrabold text-gray-900">Choisir un Dossier</span>
+                    <span class="text-[11px] text-gray-500 mt-0.5">Toutes les photos du shoot d'un coup</span>
+                    <input type="file" id="uploadFolderInput" webkitdirectory directory multiple accept="image/*" class="hidden" onchange="handleFilesPicked(this.files)">
+                </label>
+                <label class="cursor-pointer flex flex-col items-center justify-center p-5 rounded-2xl border-2 border-dashed border-gray-300 bg-gray-50 hover:bg-gray-100 transition text-center">
+                    <i data-lucide="images" class="w-7 h-7 text-gray-700 mb-2"></i>
+                    <span class="text-sm font-extrabold text-gray-900">Choisir des Photos</span>
+                    <span class="text-[11px] text-gray-500 mt-0.5">Sélection multiple (JPG, PNG, WEBP)</span>
+                    <input type="file" id="uploadFilesInput" multiple accept="image/*" class="hidden" onchange="handleFilesPicked(this.files)">
+                </label>
+            </div>
+
+            <!-- Progress Area -->
+            <div id="uploadProgressArea" class="hidden space-y-3 mb-5">
+                <div class="flex justify-between text-xs font-bold">
+                    <span id="uploadProgressLabel" class="text-gray-700">Préparation...</span>
+                    <span id="uploadProgressPct" class="text-amber-700">0%</span>
+                </div>
+                <div class="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
+                    <div id="uploadProgressBar" class="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full transition-all duration-200" style="width:0%"></div>
+                </div>
+                <p id="uploadProgressStats" class="text-xs text-gray-500"></p>
+                <div id="uploadSkippedBox" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900"></div>
+                <div id="uploadErrorBox" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700"></div>
+            </div>
+
+            <div class="flex justify-end gap-3">
+                <button type="button" id="uploadDoneBtn" onclick="closeUploadModal()" class="px-5 py-2.5 bg-gray-900 hover:bg-black text-amber-400 font-bold rounded-xl text-sm transition">Fermer</button>
+            </div>
         </div>
     </div>
 
@@ -230,9 +292,23 @@
         lucide.createIcons();
         let galleriesCache = [];
         let activeGalleryForSel = null;
+        let uploadContext = { gallery: null, kind: 'proof', busy: false };
+
+        const PROOF_BUCKET = 'photo-proofs';
+        const FINAL_BUCKET = 'photo-finals';
+        const STORAGE_LIMIT_MB = 1000;
+        const RAW_EXTS = new Set(['.raw', '.cr2', '.cr3', '.nef', '.nrw', '.arw', '.srf', '.sr2', '.dng', '.raf', '.orf', '.rw2', '.pef', '.srw', '.3fr', '.rwl', '.kdc', '.dcr', '.mrw', '.iiq', '.erf', '.mef', '.x3f']);
 
         function escapeHtml(str) {
             return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function formatMb(bytes) {
+            return (Number(bytes || 0) / (1024 * 1024)).toFixed(1);
+        }
+
+        function publicProofUrl(storagePath) {
+            return `${window.SUPABASE_URL}/storage/v1/object/public/${PROOF_BUCKET}/${storagePath.split('/').map(encodeURIComponent).join('/')}`;
         }
 
         function generateCode() {
@@ -242,7 +318,7 @@
 
         function statusBadge(g) {
             if (g.download_enabled || g.status === 'ready') {
-                return '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">Prêt • Téléchargement actif</span>';
+                return '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">Prêt • DL Final actif</span>';
             }
             if (g.status === 'submitted') {
                 return '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">Sélection soumise</span>';
@@ -259,6 +335,21 @@
             }
             galleriesCache = data;
 
+            // Update global storage meter
+            let totalBytes = 0;
+            let totalPhotos = 0;
+            data.forEach(g => {
+                (g.items || []).forEach(it => {
+                    totalBytes += Number(it.size_bytes || 0);
+                    totalPhotos += 1;
+                });
+            });
+            const totalMb = totalBytes / (1024 * 1024);
+            const storagePct = Math.min(100, Math.round((totalMb / STORAGE_LIMIT_MB) * 100));
+            document.getElementById('totalStorageText').textContent = `${totalMb.toFixed(1)} Mo / ${STORAGE_LIMIT_MB} Mo`;
+            document.getElementById('totalStorageBar').style.width = `${storagePct}%`;
+            document.getElementById('totalPhotosCount').textContent = `${totalPhotos} photo(s) stockée(s) en ligne`;
+
             if (data.length === 0) {
                 list.innerHTML = `<div class="col-span-full py-20 text-center bg-white rounded-2xl border-2 border-dashed border-gray-200 text-gray-400">Aucune galerie photo créée. Cliquez sur "+ Nouvelle Galerie" pour générer un code client.</div>`;
                 return;
@@ -267,13 +358,22 @@
             list.innerHTML = data.map(g => {
                 const count = (g.selections || []).length;
                 const pct = Math.min(100, Math.round((count / Math.max(1, g.max_selections)) * 100));
-                const clientUrl = `${window.location.origin}${window.location.pathname.replace(/\/pages\/admin\/[^/]+$/, '/pages/selection.html')}?code=${encodeURIComponent(g.access_code)}`;
+                const items = g.items || [];
+                const proofs = items.filter(it => it.kind === 'proof');
+                const finals = items.filter(it => it.kind === 'final');
+                const proofBytes = proofs.reduce((s, it) => s + Number(it.size_bytes || 0), 0);
+                const finalBytes = finals.reduce((s, it) => s + Number(it.size_bytes || 0), 0);
+                const hasCloud = proofs.length > 0 || finals.length > 0;
+
                 return `
                     <div class="card p-6 flex flex-col justify-between gap-5">
                         <div>
                             <div class="flex items-start justify-between gap-3">
                                 <div>
-                                    <span class="inline-block font-mono text-xs font-black tracking-widest bg-[#0A0A0A] text-[#FBB03B] px-3 py-1 rounded-lg mb-2">${escapeHtml(g.access_code)}</span>
+                                    <div class="flex flex-wrap items-center gap-2 mb-2">
+                                        <span class="inline-block font-mono text-xs font-black tracking-widest bg-[#0A0A0A] text-[#FBB03B] px-3 py-1 rounded-lg">${escapeHtml(g.access_code)}</span>
+                                        ${proofs.length > 0 ? '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-100 text-emerald-700"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>24/24 En ligne</span>' : ''}
+                                    </div>
                                     <h3 class="text-xl font-black text-gray-900">${escapeHtml(g.shoot_title)}</h3>
                                     <p class="text-sm text-gray-500 font-medium">${escapeHtml(g.client_name)}</p>
                                 </div>
@@ -291,34 +391,332 @@
                                 </div>
                             </div>
 
-                            <!-- Bridge Info -->
-                            <div class="mt-4 text-xs text-gray-500 space-y-1 bg-gray-50 p-3 rounded-xl border border-gray-100">
-                                <div class="truncate"><strong class="text-gray-700">Bridge:</strong> ${g.bridge_url ? escapeHtml(g.bridge_url) : '<span class="text-red-500">Non connecté</span>'}</div>
-                                ${g.folder_name ? `<div><strong class="text-gray-700">Dossier:</strong> ${escapeHtml(g.folder_name)}</div>` : ''}
+                            <!-- Cloud & Storage Info -->
+                            <div class="mt-4 text-xs text-gray-600 space-y-1.5 bg-gray-50 p-3.5 rounded-xl border border-gray-100">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span><strong class="text-gray-800">Aperçus Cloud :</strong> ${proofs.length} photo(s)</span>
+                                    <span class="font-mono text-gray-500">${formatMb(proofBytes)} Mo</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2">
+                                    <span><strong class="text-gray-800">Finales HD :</strong> ${finals.length} photo(s)</span>
+                                    <span class="font-mono text-gray-500">${formatMb(finalBytes)} Mo</span>
+                                </div>
+                                ${g.bridge_url && proofs.length === 0 ? `<div class="truncate text-[11px] text-gray-400 pt-1 border-t border-gray-200/70">Bridge : ${escapeHtml(g.bridge_url)}</div>` : ''}
                             </div>
                         </div>
 
-                        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-gray-100">
-                            <button onclick="openSelectionsModal(${g.id})" class="px-4 py-2 bg-[#FBB03B] hover:bg-[#F59E0B] text-[#0A0A0A] rounded-xl text-xs font-extrabold transition">
-                                Voir sélections (${count})
-                            </button>
-                            <button onclick="copyClientLinkById(${g.id})" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-xs font-bold transition">
-                                Copier lien
-                            </button>
-                            <button onclick="toggleDownload(${g.id}, ${!g.download_enabled})" class="px-3 py-2 ${g.download_enabled ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-gray-900 text-amber-400 hover:bg-black'} rounded-xl text-xs font-bold transition">
-                                ${g.download_enabled ? 'Verrouiller DL' : 'Autoriser DL Final'}
-                            </button>
-                            <button onclick="editGallery(${g.id})" class="px-3 py-2 text-amber-700 hover:bg-amber-50 rounded-xl text-xs font-bold transition ml-auto">
-                                Modifier
-                            </button>
-                            <button onclick="deleteGallery(${g.id})" class="px-3 py-2 text-red-600 hover:bg-red-50 rounded-xl text-xs font-bold transition">
-                                Supprimer
-                            </button>
+                        <div class="space-y-2.5 pt-3 border-t border-gray-100">
+                            <!-- Cloud Upload Actions -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="openUploadModal(${g.id}, 'proof')" class="px-3.5 py-2 bg-gray-900 hover:bg-black text-amber-400 rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition">
+                                    <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i>+ Aperçus (24/24)
+                                </button>
+                                <button onclick="openUploadModal(${g.id}, 'final')" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold flex items-center gap-1.5 transition">
+                                    <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>+ Finales HD
+                                </button>
+                                ${hasCloud ? `<button onclick="cleanupGalleryStorage(${g.id})" class="px-3 py-2 bg-red-50 hover:bg-red-100 text-red-700 rounded-xl text-xs font-bold flex items-center gap-1 transition ml-auto" title="Supprimer les fichiers cloud pour libérer l'espace">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>Libérer l'espace
+                                </button>` : ''}
+                            </div>
+
+                            <!-- Gallery Management Actions -->
+                            <div class="flex flex-wrap items-center gap-2">
+                                <button onclick="openSelectionsModal(${g.id})" class="px-4 py-2 bg-[#FBB03B] hover:bg-[#F59E0B] text-[#0A0A0A] rounded-xl text-xs font-extrabold transition">
+                                    Voir sélections (${count})
+                                </button>
+                                <button onclick="copyClientLinkById(${g.id})" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-xs font-bold transition">
+                                    Copier lien
+                                </button>
+                                <button onclick="toggleDownload(${g.id}, ${!g.download_enabled})" class="px-3 py-2 ${g.download_enabled ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'} rounded-xl text-xs font-bold transition">
+                                    ${g.download_enabled ? 'Verrouiller DL' : 'Autoriser DL Final'}
+                                </button>
+                                <button onclick="editGallery(${g.id})" class="px-3 py-2 text-amber-700 hover:bg-amber-50 rounded-xl text-xs font-bold transition ml-auto">
+                                    Modifier
+                                </button>
+                                <button onclick="deleteGallery(${g.id})" class="px-3 py-2 text-red-600 hover:bg-red-50 rounded-xl text-xs font-bold transition">
+                                    Supprimer
+                                </button>
+                            </div>
                         </div>
                     </div>
                 `;
             }).join('');
             lucide.createIcons();
+        }
+
+        // ── Cloud Compression + Watermark + Upload ───────────────────────────
+
+        function openUploadModal(galleryId, kind) {
+            const g = galleriesCache.find(x => x.id === galleryId);
+            if (!g) return;
+            uploadContext = { gallery: g, kind, busy: false };
+            document.getElementById('uploadFolderInput').value = '';
+            document.getElementById('uploadFilesInput').value = '';
+            document.getElementById('uploadProgressArea').classList.add('hidden');
+            document.getElementById('uploadSkippedBox').classList.add('hidden');
+            document.getElementById('uploadErrorBox').classList.add('hidden');
+
+            if (kind === 'proof') {
+                document.getElementById('uploadModalTitle').textContent = `Envoyer des Aperçus — ${g.shoot_title}`;
+                document.getElementById('uploadModalSubtitle').textContent = `Code ${g.access_code} • ${g.client_name}`;
+                document.getElementById('uploadInfoBox').innerHTML =
+                    '<strong>Compression automatique :</strong> chaque photo est réduite (~960px, ~50 Ko) avec filigrane <strong>VISUAL. • APERCU</strong> directement dans votre navigateur. Vos originaux haute définition restent sur votre laptop.';
+            } else {
+                document.getElementById('uploadModalTitle').textContent = `Envoyer les Photos Finales HD — ${g.shoot_title}`;
+                document.getElementById('uploadModalSubtitle').textContent = `Code ${g.access_code} • ${g.client_name}`;
+                document.getElementById('uploadInfoBox').innerHTML =
+                    '<strong>Livraison HD protégée :</strong> les photos retouchées sont envoyées en haute qualité sans filigrane dans un espace privé. Le client ne pourra les télécharger qu’après avoir cliqué sur <strong>Autoriser DL Final</strong>.';
+            }
+
+            document.getElementById('uploadModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeUploadModal() {
+            if (uploadContext.busy) {
+                if (!confirm('Un envoi est en cours. Voulez-vous vraiment fermer cette fenêtre ?')) return;
+            }
+            document.getElementById('uploadModal').classList.add('hidden');
+            loadGalleries();
+        }
+
+        function sanitizeStorageKey(name) {
+            const raw = String(name || 'photo.jpg');
+            let hash = 2166136261;
+            for (let i = 0; i < raw.length; i++) {
+                hash ^= raw.charCodeAt(i);
+                hash = Math.imul(hash, 16777619);
+            }
+            const tag = (hash >>> 0).toString(36).slice(0, 6);
+            const base = raw
+                .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^a-zA-Z0-9._-]+/g, '_')
+                .replace(/^_+|_+$/g, '') || 'photo.jpg';
+            return `${tag}_${base}`;
+        }
+
+        function relativeDisplayName(file) {
+            const rel = (file.webkitRelativePath || '').replace(/\\/g, '/').replace(/^\/+/, '');
+            if (rel && rel.includes('/')) {
+                const stripped = rel.split('/').slice(1).join('/');
+                if (stripped) return stripped;
+            }
+            return file.name;
+        }
+
+        function compressAndWatermark(file, maxDim = 960, quality = 0.68) {
+            return new Promise((resolve, reject) => {
+                const url = URL.createObjectURL(file);
+                const img = new Image();
+                img.onload = () => {
+                    try {
+                        URL.revokeObjectURL(url);
+                        let w = img.naturalWidth || img.width;
+                        let h = img.naturalHeight || img.height;
+                        if (!w || !h) { reject(new Error('Image vide')); return; }
+                        if (w > maxDim || h > maxDim) {
+                            const ratio = Math.min(maxDim / w, maxDim / h);
+                            w = Math.max(1, Math.round(w * ratio));
+                            h = Math.max(1, Math.round(h * ratio));
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+
+                        // Diagonal repeated VISUAL. • APERCU watermark
+                        ctx.save();
+                        const fontSize = Math.max(16, Math.round(Math.min(w, h) * 0.048));
+                        ctx.font = `800 ${fontSize}px Montserrat, Arial, sans-serif`;
+                        ctx.fillStyle = 'rgba(255, 255, 255, 0.34)';
+                        ctx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
+                        ctx.lineWidth = Math.max(1, Math.round(fontSize * 0.06));
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.translate(w / 2, h / 2);
+                        ctx.rotate(-Math.PI / 6);
+
+                        const stepX = Math.max(200, fontSize * 10);
+                        const stepY = Math.max(110, fontSize * 5);
+                        const diag = Math.hypot(w, h);
+                        for (let y = -diag; y <= diag; y += stepY) {
+                            for (let x = -diag; x <= diag; x += stepX) {
+                                ctx.strokeText('VISUAL.  •  APERÇU', x, y);
+                                ctx.fillText('VISUAL.  •  APERÇU', x, y);
+                            }
+                        }
+                        ctx.restore();
+
+                        // Corner badge
+                        ctx.fillStyle = 'rgba(10, 10, 10, 0.55)';
+                        const pad = 10;
+                        const bw = Math.min(w - 20, 195);
+                        ctx.fillRect(w - bw - pad, h - 30 - pad, bw, 28);
+                        ctx.fillStyle = '#FBB03B';
+                        ctx.font = '700 12px Inter, Arial, sans-serif';
+                        ctx.textAlign = 'right';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText('VISUAL. • SÉLECTION UNIQUEMENT', w - pad - 8, h - pad - 16);
+
+                        canvas.toBlob(blob => {
+                            if (!blob) reject(new Error('Compression impossible'));
+                            else resolve(blob);
+                        }, 'image/jpeg', quality);
+                    } catch (err) {
+                        reject(err);
+                    }
+                };
+                img.onerror = () => {
+                    URL.revokeObjectURL(url);
+                    reject(new Error('Format non supporté par le navigateur'));
+                };
+                img.src = url;
+            });
+        }
+
+        async function handleFilesPicked(fileList) {
+            if (uploadContext.busy) return;
+            const g = uploadContext.gallery;
+            const kind = uploadContext.kind;
+            if (!g || !fileList || fileList.length === 0) return;
+
+            const allFiles = Array.from(fileList);
+            const rawSkipped = [];
+            const validFiles = [];
+
+            for (const f of allFiles) {
+                const relName = relativeDisplayName(f);
+                const lower = relName.toLowerCase();
+                if (lower.split('/').some(seg => seg.startsWith('.') || ['final', 'finals', 'retouche', 'retouches', 'a_retoucher'].includes(seg))) {
+                    if (kind === 'proof') continue;
+                }
+                const dot = lower.lastIndexOf('.');
+                const ext = dot >= 0 ? lower.slice(dot) : '';
+                if (RAW_EXTS.has(ext)) {
+                    rawSkipped.push(f.name);
+                    continue;
+                }
+                if (f.type.startsWith('image/') || ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp'].includes(ext)) {
+                    validFiles.push({ file: f, displayName: relName });
+                }
+            }
+
+            const area = document.getElementById('uploadProgressArea');
+            const label = document.getElementById('uploadProgressLabel');
+            const pctEl = document.getElementById('uploadProgressPct');
+            const bar = document.getElementById('uploadProgressBar');
+            const stats = document.getElementById('uploadProgressStats');
+            const skipBox = document.getElementById('uploadSkippedBox');
+            const errBox = document.getElementById('uploadErrorBox');
+
+            area.classList.remove('hidden');
+            skipBox.classList.add('hidden');
+            errBox.classList.add('hidden');
+
+            if (rawSkipped.length > 0) {
+                skipBox.textContent = `${rawSkipped.length} fichier(s) RAW ignoré(s) (${rawSkipped.slice(0, 3).join(', ')}${rawSkipped.length > 3 ? '...' : ''}) — les navigateurs ne décodent pas le RAW directement. Exportez vos aperçus en JPG depuis Lightroom (ou choisissez des JPG).`;
+                skipBox.classList.remove('hidden');
+            }
+
+            if (validFiles.length === 0) {
+                label.textContent = 'Aucune photo JPG/PNG/WEBP trouvée.';
+                pctEl.textContent = '0%';
+                bar.style.width = '0%';
+                return;
+            }
+
+            uploadContext.busy = true;
+            const sb = await AdminApp.getSupabase();
+            const bucket = kind === 'final' ? FINAL_BUCKET : PROOF_BUCKET;
+            let done = 0;
+            let uploaded = 0;
+            let bytesSent = 0;
+            const errors = [];
+
+            const updateProgress = () => {
+                const pct = Math.round((done / validFiles.length) * 100);
+                label.textContent = done < validFiles.length
+                    ? `Envoi en cours (${done} / ${validFiles.length})...`
+                    : `Terminé ! ${uploaded} photo(s) en ligne.`;
+                pctEl.textContent = `${pct}%`;
+                bar.style.width = `${pct}%`;
+                stats.textContent = `${uploaded} envoyée(s) • ${formatMb(bytesSent)} Mo utilisés`;
+            };
+            updateProgress();
+
+            let cursor = 0;
+            const CONCURRENCY = 4;
+
+            async function worker() {
+                while (cursor < validFiles.length) {
+                    const idx = cursor++;
+                    const { file, displayName } = validFiles[idx];
+                    try {
+                        let blob = file;
+                        let contentType = file.type || 'image/jpeg';
+                        let storageName = sanitizeStorageKey(displayName);
+
+                        if (kind === 'proof') {
+                            blob = await compressAndWatermark(file, 960, 0.68);
+                            contentType = 'image/jpeg';
+                            storageName = storageName.replace(/\.[^.]+$/, '') + '.jpg';
+                        } else if (file.size > 24 * 1024 * 1024) {
+                            throw new Error('Fichier > 24 Mo (limite Supabase)');
+                        }
+
+                        const storagePath = `g_${g.id}/${storageName}`;
+                        const { error: upErr } = await sb.storage
+                            .from(bucket)
+                            .upload(storagePath, blob, { contentType, upsert: true, cacheControl: '3600' });
+                        if (upErr) throw upErr;
+
+                        const { error: dbErr } = await sb
+                            .from('cvisual_photo_items')
+                            .upsert({
+                                gallery_id: g.id,
+                                kind,
+                                filename: displayName,
+                                storage_path: storagePath,
+                                size_bytes: blob.size || 0
+                            }, { onConflict: 'gallery_id,kind,filename' });
+                        if (dbErr) throw dbErr;
+
+                        uploaded++;
+                        bytesSent += blob.size || 0;
+                    } catch (e) {
+                        errors.push(`${displayName}: ${e?.message || e}`);
+                    } finally {
+                        done++;
+                        updateProgress();
+                    }
+                }
+            }
+
+            await Promise.all(Array.from({ length: Math.min(CONCURRENCY, validFiles.length) }, () => worker()));
+            uploadContext.busy = false;
+
+            if (errors.length > 0) {
+                errBox.textContent = `${errors.length} erreur(s) : ${errors.slice(0, 3).join(' | ')}`;
+                errBox.classList.remove('hidden');
+            } else {
+                AdminApp.showToast(`${uploaded} photo(s) envoyée(s) (${formatMb(bytesSent)} Mo) !`, 'success');
+            }
+            loadGalleries();
+        }
+
+        async function cleanupGalleryStorage(id) {
+            const g = galleriesCache.find(x => x.id === id);
+            if (!g) return;
+            const totalBytes = (g.items || []).reduce((s, it) => s + Number(it.size_bytes || 0), 0);
+            if (!confirm(`Supprimer tous les aperçus & finales Cloud de "${g.shoot_title}" pour libérer ${formatMb(totalBytes)} Mo ?\n\n(Les noms des photos choisies par le client restent conservés dans la galerie.)`)) return;
+            const res = await AdminApp.request(`/admin/photo-galleries/${id}/storage?kind=all`, { method: 'DELETE' });
+            if (res && !res.error) {
+                AdminApp.showToast(`Espace libéré (${res.removed || 0} fichiers supprimés) !`, 'success');
+                loadGalleries();
+            } else {
+                alert('Erreur: ' + (res?.error || 'Impossible de nettoyer'));
+            }
         }
 
         function openGalleryModal(isEdit = false) {
@@ -375,7 +773,7 @@
                     throw new Error('Réponse invalide');
                 }
             } catch (e) {
-                status.textContent = 'Bridge hors ligne ou URL inaccessible. Vérifiez que start-bridge.bat tourne sur votre laptop.';
+                status.textContent = 'Bridge hors ligne ou URL inaccessible.';
                 status.className = 'text-xs mt-1 text-red-600 font-medium';
             }
         }
@@ -417,9 +815,10 @@
         }
 
         async function deleteGallery(id) {
-            if (!confirm('Supprimer cette galerie et toutes ses sélections ?')) return;
+            if (!confirm('Supprimer cette galerie, ses sélections et ses fichiers cloud ?')) return;
             const res = await AdminApp.request(`/admin/photo-galleries/${id}`, { method: 'DELETE' });
             if (res && !res.error) loadGalleries();
+            else alert('Erreur: ' + (res?.error || 'Suppression impossible'));
         }
 
         function copyClientLinkById(id) {
@@ -441,14 +840,20 @@
             if (sels.length === 0) {
                 grid.innerHTML = `<div class="col-span-full py-12 text-center text-gray-400">Le client n'a pas encore sélectionné de photos.</div>`;
             } else {
+                const proofMap = {};
+                (g.items || []).filter(it => it.kind === 'proof').forEach(it => { proofMap[it.filename] = it.storage_path; });
                 const base = g.bridge_url ? g.bridge_url.replace(/\/+$/, '') : '';
                 const folder = encodeURIComponent(g.folder_name || '');
                 const code = encodeURIComponent(g.access_code || '');
+
                 grid.innerHTML = sels.map((s, idx) => {
-                    const thumb = base ? `${base}/api/preview?code=${code}&folder=${folder}&file=${encodeURIComponent(s.filename)}&w=400` : '';
+                    const cloudPath = proofMap[s.filename];
+                    const thumb = cloudPath
+                        ? publicProofUrl(cloudPath)
+                        : (base ? `${base}/api/preview?code=${code}&folder=${folder}&file=${encodeURIComponent(s.filename)}&w=400` : '');
                     return `
                         <div class="rounded-xl border border-gray-200 overflow-hidden bg-gray-50">
-                            ${thumb ? `<div class="aspect-square bg-gray-900 overflow-hidden"><img src="${thumb}" alt="${escapeHtml(s.filename)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center text-xs text-gray-400 p-2 text-center\\'>Laptop hors ligne</div>'"></div>` : `<div class="aspect-square bg-gray-900 flex items-center justify-center text-xs text-gray-400 p-2 text-center">Bridge non relié</div>`}
+                            ${thumb ? `<div class="aspect-square bg-gray-900 overflow-hidden"><img src="${thumb}" alt="${escapeHtml(s.filename)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center text-xs text-gray-400 p-2 text-center\\'>Aperçu indisponible</div>'"></div>` : `<div class="aspect-square bg-gray-900 flex items-center justify-center text-xs text-gray-400 p-2 text-center">Aperçu nettoyé</div>`}
                             <div class="p-2.5 flex items-center justify-between gap-2">
                                 <span class="text-xs font-mono font-bold text-gray-800 truncate" title="${escapeHtml(s.filename)}">#${idx + 1} ${escapeHtml(s.filename)}</span>
                             </div>

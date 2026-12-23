@@ -83,6 +83,10 @@ const AdminApp = {
         window.location.href = 'login.html';
     },
 
+    getSupabase() {
+        return _sbReady;
+    },
+
     getImageUrl(path) {
         if (!path) return '';
         return path;
@@ -244,21 +248,60 @@ const AdminApp = {
         }
 
         // ── Photo Proofing / Client Selection Galleries ───────────────────────
+        if ((m = ep.match(/^\/admin\/photo-galleries\/(\d+)\/storage(?:\?kind=(proof|final|all))?$/)) && method === 'DELETE') {
+            const id = m[1];
+            const kind = m[2] || 'all';
+            let q = sb.from('cvisual_photo_items').select('id, kind, storage_path').eq('gallery_id', id);
+            if (kind !== 'all') q = q.eq('kind', kind);
+            const { data: items, error: qErr } = await q;
+            if (qErr) return { error: qErr.message };
+            const byBucket = { 'photo-proofs': [], 'photo-finals': [] };
+            (items || []).forEach(it => {
+                const b = it.kind === 'final' ? 'photo-finals' : 'photo-proofs';
+                if (it.storage_path) byBucket[b].push(it.storage_path);
+            });
+            for (const [bucket, paths] of Object.entries(byBucket)) {
+                for (let i = 0; i < paths.length; i += 100) {
+                    const { error: rmErr } = await sb.storage.from(bucket).remove(paths.slice(i, i + 100));
+                    if (rmErr) return { error: rmErr.message };
+                }
+            }
+            let dq = sb.from('cvisual_photo_items').delete().eq('gallery_id', id);
+            if (kind !== 'all') dq = dq.eq('kind', kind);
+            const { error: dErr } = await dq;
+            return dErr ? { error: dErr.message } : { success: true, removed: (items || []).length };
+        }
+
         if ((m = ep.match(/^\/admin\/photo-galleries(?:\/(\d+))?$/))) {
             const id = m[1];
             if (method === 'GET') {
-                const [{ data: galleries, error: gErr }, { data: selections, error: sErr }] = await Promise.all([
+                const [
+                    { data: galleries, error: gErr },
+                    { data: selections, error: sErr },
+                    { data: items, error: iErr }
+                ] = await Promise.all([
                     sb.from('cvisual_photo_galleries').select('*').order('created_at', { ascending: false }),
-                    sb.from('cvisual_photo_selections').select('*').order('selected_at', { ascending: true })
+                    sb.from('cvisual_photo_selections').select('*').order('selected_at', { ascending: true }),
+                    sb.from('cvisual_photo_items').select('id, gallery_id, kind, filename, storage_path, size_bytes, created_at').order('filename', { ascending: true })
                 ]);
                 if (gErr) return { error: gErr.message };
                 if (sErr) return { error: sErr.message };
+                if (iErr) return { error: iErr.message };
                 const byGallery = {};
                 (selections || []).forEach(s => {
                     if (!byGallery[s.gallery_id]) byGallery[s.gallery_id] = [];
                     byGallery[s.gallery_id].push(s);
                 });
-                return (galleries || []).map(g => ({ ...g, selections: byGallery[g.id] || [] }));
+                const itemsByGallery = {};
+                (items || []).forEach(it => {
+                    if (!itemsByGallery[it.gallery_id]) itemsByGallery[it.gallery_id] = [];
+                    itemsByGallery[it.gallery_id].push(it);
+                });
+                return (galleries || []).map(g => ({
+                    ...g,
+                    selections: byGallery[g.id] || [],
+                    items: itemsByGallery[g.id] || []
+                }));
             }
             if (method === 'POST') {
                 const payload = {
@@ -290,6 +333,18 @@ const AdminApp = {
                 return error ? { error: error.message } : { success: true };
             }
             if (method === 'DELETE' && id) {
+                // Clean up Supabase Storage objects before deleting gallery row
+                const { data: items } = await sb.from('cvisual_photo_items').select('kind, storage_path').eq('gallery_id', id);
+                const proofs = (items || []).filter(it => it.kind === 'proof' && it.storage_path).map(it => it.storage_path);
+                const finals = (items || []).filter(it => it.kind === 'final' && it.storage_path).map(it => it.storage_path);
+                for (let i = 0; i < proofs.length; i += 100) {
+                    const { error: rmErr } = await sb.storage.from('photo-proofs').remove(proofs.slice(i, i + 100));
+                    if (rmErr) return { error: rmErr.message };
+                }
+                for (let i = 0; i < finals.length; i += 100) {
+                    const { error: rmErr } = await sb.storage.from('photo-finals').remove(finals.slice(i, i + 100));
+                    if (rmErr) return { error: rmErr.message };
+                }
                 const { error } = await sb.from('cvisual_photo_galleries').delete().eq('id', id);
                 return error ? { error: error.message } : { success: true };
             }
