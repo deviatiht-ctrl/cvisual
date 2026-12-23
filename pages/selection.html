@@ -145,6 +145,10 @@
                     Le serveur local du studio est actuellement fermé. Vos photos enregistrées restent sauvegardées en toute sécurité — réessayez dès que le studio vous confirme l'ouverture.
                 </p>
                 <div id="offlineSavedList" class="mt-5 text-xs text-amber-400 font-mono"></div>
+                <button onclick="retryGalleryConnection()" class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>Réessayer la connexion
+                </button>
+                <p class="mt-2 text-[11px] text-zinc-500">Vérification automatique toutes les 10 secondes…</p>
             </div>
 
             <!-- Proofing Photo Grid -->
@@ -307,19 +311,47 @@
             document.getElementById('filterAllBtn').textContent = `Toutes (${allPhotos.length})`;
         }
 
-        async function fetchBridgePhotos() {
+        let offlineRetryTimer = null;
+
+        function clearOfflineRetry() {
+            if (offlineRetryTimer) {
+                clearInterval(offlineRetryTimer);
+                offlineRetryTimer = null;
+            }
+        }
+
+        async function retryGalleryConnection(silent = false) {
+            if (!gallery || !gallery.access_code) return;
+            try {
+                const { data: fresh } = await sb
+                    .from('cvisual_photo_galleries')
+                    .select('*')
+                    .ilike('access_code', gallery.access_code)
+                    .maybeSingle();
+                if (fresh) {
+                    gallery = fresh;
+                }
+            } catch (_) {}
+            await fetchBridgePhotos(silent);
+        }
+
+        async function fetchBridgePhotos(silent = false) {
             const grid = document.getElementById('photosGrid');
             const offline = document.getElementById('offlineBanner');
             const finalSec = document.getElementById('finalDownloadsSection');
-            offline.classList.add('hidden');
-            finalSec.classList.add('hidden');
+            if (!silent) {
+                offline.classList.add('hidden');
+                finalSec.classList.add('hidden');
+            }
 
             if (!gallery.bridge_url) {
                 showOfflineState();
                 return;
             }
 
-            grid.innerHTML = `<div class="col-span-full py-16 text-center text-zinc-400 text-sm">Connexion au dossier du studio...</div>`;
+            if (!silent) {
+                grid.innerHTML = `<div class="col-span-full py-16 text-center text-zinc-400 text-sm">Connexion au dossier du studio...</div>`;
+            }
             try {
                 const base = gallery.bridge_url.replace(/\/+$/, '');
                 const folder = encodeURIComponent(gallery.folder_name || '');
@@ -327,6 +359,8 @@
                 const res = await fetch(`${base}/api/photos?code=${code}&folder=${folder}`);
                 if (!res.ok) throw new Error('Bridge HTTP ' + res.status);
                 const data = await res.json();
+                clearOfflineRetry();
+                offline.classList.add('hidden');
                 allPhotos = data.photos || [];
                 finalPhotos = data.finals || [];
 
@@ -346,6 +380,9 @@
                 ? `Sélection enregistrée (${saved.length} / ${gallery.max_selections}) : ${saved.join(', ')}`
                 : 'Aucune photo sélectionnée pour le moment.';
             lucide.createIcons();
+            if (!offlineRetryTimer) {
+                offlineRetryTimer = setInterval(() => retryGalleryConnection(true), 10000);
+            }
         }
 
         function renderFinalDownloads() {
@@ -508,6 +545,7 @@
         }
 
         function resetToGate() {
+            clearOfflineRetry();
             gallery = null;
             allPhotos = [];
             finalPhotos = [];

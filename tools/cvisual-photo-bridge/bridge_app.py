@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """
 VISUAL. Photo Bridge — Application graphique 1-clic (Windows / Mac / Linux)
-Aucune commande PowerShell, aucune fenetre noire, copie automatique du lien HTTPS.
+- Aucune commande PowerShell, aucune fenetre noire
+- Auto-reconnexion automatique du tunnel HTTPS + surveillance sante
+- Auto-mise a jour automatique du lien bridge_url dans Supabase Admin (optionnel)
+- Empeche la mise en veille Windows pendant le partage
 """
 
+import ctypes
 import json
 import os
 import re
@@ -12,6 +16,8 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import ThreadingHTTPServer
 from pathlib import Path
@@ -29,6 +35,8 @@ if str(SCRIPT_DIR) not in sys.path:
 
 CONFIG_PATH = Path.home() / '.visual_photo_bridge.json'
 CREATE_NO_WINDOW = 0x08000000 if os.name == 'nt' else 0
+ES_CONTINUOUS = 0x80000000
+ES_SYSTEM_REQUIRED = 0x00000001
 
 BG_DARK = '#0A0A0A'
 BG_CARD = '#141414'
@@ -42,26 +50,152 @@ GREEN = '#22C55E'
 RED = '#EF4444'
 
 
-def load_saved_folder() -> str:
+def set_prevent_sleep(enable: bool) -> None:
+    """Prevent Windows from entering sleep while the bridge is actively sharing."""
+    if os.name != 'nt':
+        return
+    try:
+        flags = (ES_CONTINUOUS | ES_SYSTEM_REQUIRED) if enable else ES_CONTINUOUS
+        ctypes.windll.kernel32.SetThreadExecutionState(flags)
+    except Exception:
+        pass
+
+
+def load_config() -> dict:
     try:
         if CONFIG_PATH.is_file():
             data = json.loads(CONFIG_PATH.read_text(encoding='utf-8'))
-            folder = str(data.get('last_folder') or '')
-            if folder and Path(folder).is_dir():
-                return folder
+            if isinstance(data, dict):
+                return data
     except Exception:
         pass
-    return ''
+    return {}
 
 
-def save_folder(folder: str) -> None:
+def save_config(updates: dict) -> dict:
+    cfg = load_config()
+    cfg.update(updates)
     try:
         CONFIG_PATH.write_text(
-            json.dumps({'last_folder': folder}, ensure_ascii=False, indent=2),
+            json.dumps(cfg, ensure_ascii=False, indent=2),
             encoding='utf-8',
         )
+        if os.name != 'nt':
+            os.chmod(CONFIG_PATH, 0o600)
     except Exception:
         pass
+    return cfg
+
+
+def load_saved_folder() -> str:
+    folder = str(load_config().get('last_folder') or '')
+    return folder if (folder and Path(folder).is_dir()) else ''
+
+
+def load_supabase_config() -> tuple[str, str]:
+    cfg = SCRIPT_DIR.parents[1] / 'assets' / 'js' / 'supabase-config.js'
+    if not cfg.is_file():
+        return '', ''
+    txt = cfg.read_text(encoding='utf-8', errors='ignore')
+    m_url = re.search(r"SUPABASE_URL\s*=\s*['\"]([^'\"]+)['\"]", txt)
+    m_key = re.search(r"SUPABASE_ANON_KEY\s*=\s*['\"]([^'\"]+)['\"]", txt)
+    return (m_url.group(1).rstrip('/') if m_url else ''), (m_key.group(1) if m_key else '')
+
+
+def supabase_auth_password(sb_url: str, sb_key: str, email: str, password: str) -> tuple[dict | None, str]:
+    """Authenticate an admin user via Supabase Auth and return tokens (never stores password)."""
+    body = json.dumps({'email': email.strip(), 'password': password}).encode('utf-8')
+    req = urllib.request.Request(
+        f"{sb_url}/auth/v1/token?grant_type=password",
+        data=body,
+        method='POST',
+        headers={
+            'apikey': sb_key,
+            'Content-Type': 'application/json',
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return json.loads(resp.read().decode('utf-8')), ''
+    except urllib.error.HTTPError as exc:
+        try:
+            err_body = json.loads(exc.read().decode('utf-8', errors='replace'))
+            msg = err_body.get('error_description') or err_body.get('msg') or f'HTTP {exc.code}'
+        except Exception:
+            msg = f'HTTP {exc.code}'
+        return None, msg
+    except Exception as exc:
+        return None, str(exc)
+
+
+def supabase_refresh_session(sb_url: str, sb_key: str, refresh_token: str) -> tuple[dict | None, str]:
+    body = json.dumps({'refresh_token': refresh_token}).encode('utf-8')
+    req = urllib.request.Request(
+        f"{sb_url}/auth/v1/token?grant_type=refresh_token",
+        data=body,
+        method='POST',
+        headers={
+            'apikey': sb_key,
+            'Content-Type': 'application/json',
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            return json.loads(resp.read().decode('utf-8')), ''
+    except Exception as exc:
+        return None, str(exc)
+
+
+def sync_bridge_url_to_supabase(
+    sb_url: str,
+    sb_key: str,
+    bridge_url: str,
+    code_filter: str = '',
+) -> tuple[bool, str]:
+    """Update bridge_url in cvisual_photo_galleries using the saved admin refresh token."""
+    cfg = load_config()
+    refresh_token = str(cfg.get('refresh_token') or '').strip()
+    if not (sb_url and sb_key and refresh_token):
+        return False, 'Non connecté'
+
+    session, err = supabase_refresh_session(sb_url, sb_key, refresh_token)
+    if not session or not session.get('access_token'):
+        return False, f'Session expirée ({err})'
+
+    # Rotate refresh_token immediately
+    if session.get('refresh_token'):
+        save_config({'refresh_token': session['refresh_token']})
+
+    access_token = session['access_token']
+    clean_code = code_filter.strip().upper()
+    if clean_code:
+        query = urllib.parse.urlencode({'access_code': f'ilike.{clean_code}'})
+    else:
+        query = urllib.parse.urlencode({'id': 'gt.0'})
+
+    payload = json.dumps({
+        'bridge_url': bridge_url.rstrip('/'),
+        'updated_at': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()),
+    }).encode('utf-8')
+
+    req = urllib.request.Request(
+        f"{sb_url}/rest/v1/cvisual_photo_galleries?{query}",
+        data=payload,
+        method='PATCH',
+        headers={
+            'apikey': sb_key,
+            'Authorization': f'Bearer {access_token}',
+            'Content-Type': 'application/json',
+            'Prefer': 'return=representation',
+        },
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=10) as resp:
+            rows = json.loads(resp.read().decode('utf-8') or '[]')
+            count = len(rows) if isinstance(rows, list) else 0
+            return True, f'{count} galerie(s) mise(s) à jour'
+    except Exception as exc:
+        return False, str(exc)
 
 
 def verify_health(url: str, timeout: float = 10.0) -> tuple[bool, str]:
@@ -100,12 +234,24 @@ class VisualBridgeApp:
     def __init__(self, root: tk.Tk):
         self.root = root
         self.root.title('VISUAL. — Pont Photo Local')
-        self.root.geometry('540x430')
+        self.root.geometry('560x585')
         self.root.resizable(False, False)
         self.root.configure(bg=BG_DARK)
 
+        cfg = load_config()
+        self.sb_url, self.sb_key = load_supabase_config()
         self.folder_var = tk.StringVar(value=load_saved_folder())
         self.url_var = tk.StringVar(value='')
+        self.code_var = tk.StringVar(value=str(cfg.get('code_filter') or ''))
+        self.email_var = tk.StringVar(value=str(cfg.get('admin_email') or ''))
+        self.pass_var = tk.StringVar(value='')
+        self.sync_status_var = tk.StringVar(
+            value=(
+                f"Auto-sync connecté ({cfg.get('admin_email')})"
+                if cfg.get('refresh_token')
+                else 'Optionnel : connectez votre compte Admin pour mettre à jour le lien automatiquement.'
+            )
+        )
         self.status_var = tk.StringVar(value='Prêt — choisissez un dossier puis cliquez sur Démarrer.')
 
         self.http_server = None
@@ -120,25 +266,13 @@ class VisualBridgeApp:
 
     def _build_ui(self):
         # Header
-        header = tk.Frame(self.root, bg=BG_DARK, pady=18, padx=24)
+        header = tk.Frame(self.root, bg=BG_DARK, pady=14, padx=24)
         header.pack(fill='x')
 
         title_row = tk.Frame(header, bg=BG_DARK)
         title_row.pack(fill='x')
-        tk.Label(
-            title_row,
-            text='VISUAL',
-            font=('Segoe UI', 20, 'bold'),
-            fg=TEXT_MAIN,
-            bg=BG_DARK,
-        ).pack(side='left')
-        tk.Label(
-            title_row,
-            text='.',
-            font=('Segoe UI', 22, 'bold'),
-            fg=GOLD,
-            bg=BG_DARK,
-        ).pack(side='left')
+        tk.Label(title_row, text='VISUAL', font=('Segoe UI', 20, 'bold'), fg=TEXT_MAIN, bg=BG_DARK).pack(side='left')
+        tk.Label(title_row, text='.', font=('Segoe UI', 22, 'bold'), fg=GOLD, bg=BG_DARK).pack(side='left')
 
         self.badge = tk.Label(
             title_row,
@@ -153,26 +287,19 @@ class VisualBridgeApp:
 
         tk.Label(
             header,
-            text='Pont Photo Local — Partage sécurisé avec filigrane (0 espace serveur)',
+            text='Pont Photo Local — Auto-reconnexion + Filigrane + Anti-veille Windows',
             font=('Segoe UI', 9),
             fg=TEXT_MUTED,
             bg=BG_DARK,
         ).pack(anchor='w', pady=(2, 0))
 
         # Step 1: Folder card
-        card1 = tk.Frame(self.root, bg=BG_CARD, highlightbackground=BORDER, highlightthickness=1, padx=16, pady=14)
-        card1.pack(fill='x', padx=24, pady=(0, 12))
+        card1 = tk.Frame(self.root, bg=BG_CARD, highlightbackground=BORDER, highlightthickness=1, padx=16, pady=12)
+        card1.pack(fill='x', padx=24, pady=(0, 10))
 
-        tk.Label(
-            card1,
-            text='1. DOSSIER PHOTOS DU SHOOT',
-            font=('Segoe UI', 8, 'bold'),
-            fg=GOLD,
-            bg=BG_CARD,
-        ).pack(anchor='w')
-
+        tk.Label(card1, text='1. DOSSIER PHOTOS DU SHOOT', font=('Segoe UI', 8, 'bold'), fg=GOLD, bg=BG_CARD).pack(anchor='w')
         row1 = tk.Frame(card1, bg=BG_CARD)
-        row1.pack(fill='x', pady=(8, 0))
+        row1.pack(fill='x', pady=(6, 0))
 
         self.folder_entry = tk.Entry(
             row1,
@@ -185,7 +312,7 @@ class VisualBridgeApp:
             state='readonly',
             readonlybackground=BG_INPUT,
         )
-        self.folder_entry.pack(side='left', fill='x', expand=True, ipady=7, padx=(0, 8))
+        self.folder_entry.pack(side='left', fill='x', expand=True, ipady=6, padx=(0, 8))
 
         self.pick_btn = tk.Button(
             row1,
@@ -199,7 +326,7 @@ class VisualBridgeApp:
             relief='flat',
             cursor='hand2',
             padx=14,
-            pady=6,
+            pady=5,
         )
         self.pick_btn.pack(side='right')
 
@@ -215,24 +342,17 @@ class VisualBridgeApp:
             activeforeground='#0A0A0A',
             relief='flat',
             cursor='hand2',
-            pady=11,
+            pady=10,
         )
-        self.action_btn.pack(fill='x', padx=24, pady=(0, 12))
+        self.action_btn.pack(fill='x', padx=24, pady=(0, 10))
 
         # Step 3: Live URL card
-        card2 = tk.Frame(self.root, bg=BG_CARD, highlightbackground=BORDER, highlightthickness=1, padx=16, pady=14)
-        card2.pack(fill='x', padx=24, pady=(0, 12))
+        card2 = tk.Frame(self.root, bg=BG_CARD, highlightbackground=BORDER, highlightthickness=1, padx=16, pady=12)
+        card2.pack(fill='x', padx=24, pady=(0, 10))
 
-        tk.Label(
-            card2,
-            text='2. LIEN À COLLER DANS ADMIN → SÉLECTION PHOTOS',
-            font=('Segoe UI', 8, 'bold'),
-            fg=GOLD,
-            bg=BG_CARD,
-        ).pack(anchor='w')
-
+        tk.Label(card2, text='2. LIEN ACTIF (COPIÉ AUTOMATIQUEMENT)', font=('Segoe UI', 8, 'bold'), fg=GOLD, bg=BG_CARD).pack(anchor='w')
         row2 = tk.Frame(card2, bg=BG_CARD)
-        row2.pack(fill='x', pady=(8, 0))
+        row2.pack(fill='x', pady=(6, 0))
 
         self.url_entry = tk.Entry(
             row2,
@@ -244,7 +364,7 @@ class VisualBridgeApp:
             state='readonly',
             readonlybackground=BG_INPUT,
         )
-        self.url_entry.pack(side='left', fill='x', expand=True, ipady=7, padx=(0, 8))
+        self.url_entry.pack(side='left', fill='x', expand=True, ipady=6, padx=(0, 8))
 
         self.copy_btn = tk.Button(
             row2,
@@ -258,10 +378,70 @@ class VisualBridgeApp:
             relief='flat',
             cursor='hand2',
             padx=14,
-            pady=6,
+            pady=5,
             state='disabled',
         )
         self.copy_btn.pack(side='right')
+
+        # Step 4: Admin Auto-Sync Card
+        card3 = tk.Frame(self.root, bg=BG_CARD, highlightbackground=BORDER, highlightthickness=1, padx=16, pady=12)
+        card3.pack(fill='x', padx=24, pady=(0, 10))
+
+        tk.Label(
+            card3,
+            text='3. AUTO-SYNC ADMIN (NE PLUS JAMAIS COPIER LE LIEN)',
+            font=('Segoe UI', 8, 'bold'),
+            fg=GOLD,
+            bg=BG_CARD,
+        ).pack(anchor='w')
+
+        row3a = tk.Frame(card3, bg=BG_CARD)
+        row3a.pack(fill='x', pady=(6, 4))
+        tk.Label(row3a, text='Email Admin', font=('Segoe UI', 8), fg=TEXT_MUTED, bg=BG_CARD, width=12, anchor='w').pack(side='left')
+        tk.Entry(
+            row3a, textvariable=self.email_var, font=('Segoe UI', 9), bg=BG_INPUT, fg=TEXT_MAIN,
+            insertbackground=GOLD, relief='flat',
+        ).pack(side='left', fill='x', expand=True, ipady=4, padx=(0, 8))
+        tk.Label(row3a, text='Code (opt.)', font=('Segoe UI', 8), fg=TEXT_MUTED, bg=BG_CARD).pack(side='left', padx=(0, 4))
+        tk.Entry(
+            row3a, textvariable=self.code_var, font=('Consolas', 9), bg=BG_INPUT, fg=GOLD,
+            insertbackground=GOLD, relief='flat', width=11,
+        ).pack(side='right', ipady=4)
+
+        row3b = tk.Frame(card3, bg=BG_CARD)
+        row3b.pack(fill='x', pady=(2, 4))
+        tk.Label(row3b, text='Mot de passe', font=('Segoe UI', 8), fg=TEXT_MUTED, bg=BG_CARD, width=12, anchor='w').pack(side='left')
+        tk.Entry(
+            row3b, textvariable=self.pass_var, show='*', font=('Segoe UI', 9), bg=BG_INPUT, fg=TEXT_MAIN,
+            insertbackground=GOLD, relief='flat',
+        ).pack(side='left', fill='x', expand=True, ipady=4, padx=(0, 8))
+        self.login_btn = tk.Button(
+            row3b,
+            text='Connecter Admin',
+            command=self._connect_admin,
+            font=('Segoe UI', 8, 'bold'),
+            bg='#262626',
+            fg=TEXT_MAIN,
+            activebackground='#333333',
+            activeforeground=TEXT_MAIN,
+            relief='flat',
+            cursor='hand2',
+            padx=10,
+            pady=4,
+        )
+        self.login_btn.pack(side='right')
+
+        self.sync_lbl = tk.Label(
+            card3,
+            textvariable=self.sync_status_var,
+            font=('Segoe UI', 8),
+            fg=GREEN if load_config().get('refresh_token') else TEXT_MUTED,
+            bg=BG_CARD,
+            anchor='w',
+            justify='left',
+            wraplength=475,
+        )
+        self.sync_lbl.pack(fill='x', pady=(2, 0))
 
         # Status bar
         self.status_lbl = tk.Label(
@@ -270,7 +450,7 @@ class VisualBridgeApp:
             font=('Segoe UI', 9),
             fg=TEXT_MUTED,
             bg=BG_DARK,
-            wraplength=490,
+            wraplength=510,
             justify='left',
         )
         self.status_lbl.pack(fill='x', padx=24, pady=(2, 10))
@@ -287,8 +467,54 @@ class VisualBridgeApp:
             self.status_lbl.configure(fg=color)
         self._ui(_apply)
 
+    def _set_sync_status(self, text: str, color: str = TEXT_MUTED):
+        def _apply():
+            self.sync_status_var.set(text)
+            self.sync_lbl.configure(fg=color)
+        self._ui(_apply)
+
     def _set_badge(self, text: str, fg: str):
         self._ui(lambda: self.badge.configure(text=text, fg=fg))
+
+    def _connect_admin(self):
+        email = self.email_var.get().strip()
+        password = self.pass_var.get()
+        code_filter = self.code_var.get().strip().upper()
+        save_config({'code_filter': code_filter})
+
+        if not (self.sb_url and self.sb_key):
+            self._set_sync_status('Configuration Supabase introuvable (supabase-config.js).', RED)
+            return
+        if not email or not password:
+            self._set_sync_status('Entrez votre email et mot de passe Admin CVisual.', GOLD)
+            return
+
+        self.login_btn.configure(state='disabled')
+        self._set_sync_status('Connexion Admin Supabase...', GOLD)
+
+        def _do_login():
+            session, err = supabase_auth_password(self.sb_url, self.sb_key, email, password)
+            self._ui(lambda: self.login_btn.configure(state='normal'))
+            if not session or not session.get('refresh_token'):
+                self._set_sync_status(f'Échec connexion Admin : {err}', RED)
+                return
+            save_config({
+                'admin_email': email,
+                'refresh_token': session['refresh_token'],
+                'code_filter': code_filter,
+            })
+            self._ui(lambda: self.pass_var.set(''))
+            self._set_sync_status(f'Auto-sync activé ({email}) ! Le lien sera mis à jour automatiquement.', GREEN)
+            # If already online, sync immediately
+            cur_url = self.url_var.get().strip()
+            if cur_url and self.running:
+                ok, msg = sync_bridge_url_to_supabase(self.sb_url, self.sb_key, cur_url, code_filter)
+                self._set_sync_status(
+                    f'Sync Admin ✓ ({msg})' if ok else f'Erreur Sync Admin : {msg}',
+                    GREEN if ok else GOLD,
+                )
+
+        threading.Thread(target=_do_login, daemon=True).start()
 
     def _pick_folder(self):
         if self.running:
@@ -300,7 +526,7 @@ class VisualBridgeApp:
         )
         if selected:
             self.folder_var.set(selected)
-            save_folder(selected)
+            save_config({'last_folder': selected})
             self._set_status(f'Dossier prêt : {selected}')
 
     def _copy_url(self):
@@ -327,12 +553,15 @@ class VisualBridgeApp:
                 messagebox.showwarning('Dossier requis', 'Veuillez choisir le dossier contenant vos photos.')
                 return
 
+        save_config({'last_folder': folder, 'code_filter': self.code_var.get().strip().upper()})
+
         with self._lock:
             self._session_id += 1
             session_id = self._session_id
             stop_event = threading.Event()
             self.stop_event = stop_event
         self.running = True
+        set_prevent_sleep(True)
         self.url_var.set('')
         self.copy_btn.configure(state='disabled')
         self.pick_btn.configure(state='disabled')
@@ -358,7 +587,6 @@ class VisualBridgeApp:
         if not self._is_active_session(session_id, stop_event):
             return
 
-        # Import bridge server module after Pillow is verified
         import importlib
         import server as bridge_server
         importlib.reload(bridge_server)
@@ -371,7 +599,6 @@ class VisualBridgeApp:
         authorizer = bridge_server.GalleryAuthorizer(sb_url, sb_key, enabled=True)
         handler_cls = bridge_server.create_handler(root_dir, authorizer)
 
-        # Bind 127.0.0.1:8787 (or free port if 8787 is already occupied)
         port = 8787
         try:
             srv = ThreadingHTTPServer(('127.0.0.1', port), handler_cls)
@@ -386,13 +613,11 @@ class VisualBridgeApp:
             self.http_server = srv
         threading.Thread(target=srv.serve_forever, daemon=True).start()
 
-        # Verify local server responds before opening tunnel
         ok_local, err_local = verify_health(f'http://127.0.0.1:{port}', timeout=5.0)
         if not ok_local:
             self._fail(f'Le serveur local ne répond pas ({err_local}).', session_id, stop_event)
             return
 
-        # Try tunnels in order and self-verify each one before displaying it
         candidates = []
         known_hosts = SCRIPT_DIR / 'localhost_run_known_hosts'
         if shutil.which('ssh') and known_hosts.is_file():
@@ -405,6 +630,7 @@ class VisualBridgeApp:
                     '-o', f'UserKnownHostsFile="{known_hosts_arg}"',
                     '-o', 'GlobalKnownHostsFile=none',
                     '-o', 'ServerAliveInterval=30',
+                    '-o', 'ServerAliveCountMax=3',
                     '-o', 'ExitOnForwardFailure=yes',
                     '-R', f'80:127.0.0.1:{port}',
                     'nokey@localhost.run',
@@ -422,25 +648,65 @@ class VisualBridgeApp:
             self._fail("Aucun outil tunnel trouvé (ssh ou cloudflared requis).", session_id, stop_event)
             return
 
-        last_err = ''
-        for name, cmd, pattern in candidates:
-            if not self._is_active_session(session_id, stop_event):
-                return
-            self._set_status(f'Ouverture du tunnel HTTPS ({name})...', GOLD)
-            url, proc, err = self._launch_and_verify_tunnel(cmd, pattern, session_id, stop_event)
-            if url and proc:
+        # Persistent auto-reconnect loop while the user keeps sharing active
+        reconnect_attempt = 0
+        while self._is_active_session(session_id, stop_event):
+            connected = False
+            last_err = ''
+            for name, cmd, pattern in candidates:
                 if not self._is_active_session(session_id, stop_event):
-                    self._kill_proc(proc)
                     return
-                self._on_tunnel_ready(url, session_id, stop_event)
-                # Keep monitoring process until stopped
-                proc.wait()
-                if self._is_active_session(session_id, stop_event):
-                    self._fail(f'Le tunnel {name} a été interrompu. Cliquez sur Démarrer pour reconnecter.', session_id, stop_event)
-                return
-            last_err = f'{name}: {err}'
+                prefix = 'Reconnexion' if reconnect_attempt > 0 else 'Ouverture'
+                self._set_badge('● RECONNEXION...' if reconnect_attempt > 0 else '● CONNEXION...', GOLD)
+                self._set_status(f'{prefix} du tunnel HTTPS ({name})...', GOLD)
+                url, proc, err = self._launch_and_verify_tunnel(cmd, pattern, session_id, stop_event)
+                if url and proc:
+                    if not self._is_active_session(session_id, stop_event):
+                        self._kill_proc(proc)
+                        return
+                    connected = True
+                    reconnect_attempt = 0
+                    self._on_tunnel_ready(url, session_id, stop_event, sb_url, sb_key)
+                    self._watch_tunnel(url, proc, session_id, stop_event)
+                    self._kill_proc(proc)
+                    if not self._is_active_session(session_id, stop_event):
+                        return
+                    reconnect_attempt += 1
+                    self._set_badge('● RECONNEXION...', GOLD)
+                    self._set_status('Tunnel interrompu — reconnexion automatique dans 3s...', GOLD)
+                    if stop_event.wait(timeout=3.0):
+                        return
+                    break
+                last_err = f'{name}: {err}'
 
-        self._fail(f'Impossible de créer un tunnel HTTPS actif ({last_err}). Vérifiez votre connexion Internet.', session_id, stop_event)
+            if not connected:
+                reconnect_attempt += 1
+                wait_sec = min(30.0, 5.0 * reconnect_attempt)
+                self._set_badge('● RECONNEXION...', GOLD)
+                self._set_status(
+                    f'Connexion indisponible ({last_err}). Nouvelle tentative automatique dans {int(wait_sec)}s...',
+                    GOLD,
+                )
+                if stop_event.wait(timeout=wait_sec):
+                    return
+
+    def _watch_tunnel(self, url: str, proc, session_id: int, stop_event: threading.Event):
+        """Monitor active tunnel health every 45s and return as soon as it drops."""
+        consecutive_failures = 0
+        next_check = time.monotonic() + 45.0
+        while self._is_active_session(session_id, stop_event):
+            if proc.poll() is not None:
+                return
+            if time.monotonic() >= next_check:
+                ok, _ = verify_health(url, timeout=8.0)
+                if ok:
+                    consecutive_failures = 0
+                else:
+                    consecutive_failures += 1
+                    if consecutive_failures >= 2:
+                        return
+                next_check = time.monotonic() + 45.0
+            stop_event.wait(timeout=1.0)
 
     def _launch_and_verify_tunnel(self, cmd: list[str], pattern: re.Pattern, session_id: int, stop_event: threading.Event):
         try:
@@ -480,7 +746,6 @@ class VisualBridgeApp:
 
         threading.Thread(target=_reader, daemon=True).start()
 
-        # Poll url_event in short intervals so Stop/Close aborts immediately
         deadline = time.monotonic() + 18.0
         while not url_event.is_set() and time.monotonic() < deadline:
             if not self._is_active_session(session_id, stop_event):
@@ -494,7 +759,6 @@ class VisualBridgeApp:
             self._kill_proc(proc)
             return None, None, 'délai dépassé pour obtenir un lien'
 
-        # Self-verify that the public HTTPS tunnel actually reaches /api/health
         if self._is_active_session(session_id, stop_event):
             self._set_status(f'Vérification du lien {found_url} ...', GOLD)
         err = ''
@@ -512,19 +776,36 @@ class VisualBridgeApp:
         self._kill_proc(proc)
         return None, None, f'le lien ne répond pas ({err})'
 
-    def _on_tunnel_ready(self, url: str, session_id: int, stop_event: threading.Event):
+    def _on_tunnel_ready(self, url: str, session_id: int, stop_event: threading.Event, sb_url: str, sb_key: str):
+        # Attempt automatic Supabase Admin sync if logged in
+        code_filter = self.code_var.get().strip().upper()
+        synced_ok, sync_msg = (False, '')
+        if load_config().get('refresh_token'):
+            synced_ok, sync_msg = sync_bridge_url_to_supabase(sb_url, sb_key, url, code_filter)
+
         def _apply():
             if not self._is_active_session(session_id, stop_event):
                 return
             self.url_var.set(url)
             self.copy_btn.configure(state='normal', bg=GOLD, fg='#0A0A0A', activebackground=GOLD_HOVER)
-            self.badge.configure(text='● EN LIGNE', fg=GREEN)
             self.root.clipboard_clear()
             self.root.clipboard_append(url)
             self.root.update()
-            self.status_var.set(
-                'Lien vérifié et COPIÉ automatiquement ! Collez-le (Ctrl+V) dans Admin → Sélection Photos, et laissez cette fenêtre ouverte.'
-            )
+            if synced_ok:
+                self.badge.configure(text='● EN LIGNE • SYNC ✓', fg=GREEN)
+                self.sync_status_var.set(f'Lien mis à jour automatiquement dans Admin ({sync_msg}).')
+                self.sync_lbl.configure(fg=GREEN)
+                self.status_var.set(
+                    'En ligne et synchronisé ! Vos clients peuvent sélectionner leurs photos. Laissez cette fenêtre ouverte.'
+                )
+            else:
+                self.badge.configure(text='● EN LIGNE', fg=GREEN)
+                if sync_msg and sync_msg != 'Non connecté':
+                    self.sync_status_var.set(f'Auto-sync Admin : {sync_msg}')
+                    self.sync_lbl.configure(fg=GOLD)
+                self.status_var.set(
+                    'Lien vérifié et COPIÉ ! Collez-le (Ctrl+V) dans Admin → Sélection Photos, ou connectez Admin ci-dessus pour l’auto-sync.'
+                )
             self.status_lbl.configure(fg=GREEN)
         self._ui(_apply)
 
@@ -532,6 +813,7 @@ class VisualBridgeApp:
         if not self._is_active_session(session_id, stop_event):
             return
         self._cleanup_runtime()
+        set_prevent_sleep(False)
         def _apply():
             if not self._is_active_session(session_id, stop_event):
                 return
@@ -549,6 +831,7 @@ class VisualBridgeApp:
             self._session_id += 1
             self.stop_event.set()
         self._cleanup_runtime()
+        set_prevent_sleep(False)
         self.running = False
         self.url_var.set('')
         self.pick_btn.configure(state='normal')
@@ -588,6 +871,7 @@ class VisualBridgeApp:
             self._session_id += 1
             self.stop_event.set()
         self._cleanup_runtime()
+        set_prevent_sleep(False)
         self.root.destroy()
 
 
