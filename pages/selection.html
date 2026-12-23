@@ -145,6 +145,10 @@
                     Le serveur local du studio est actuellement fermé. Vos photos enregistrées restent sauvegardées en toute sécurité — réessayez dès que le studio vous confirme l'ouverture.
                 </p>
                 <div id="offlineSavedList" class="mt-5 text-xs text-amber-400 font-mono"></div>
+                <button onclick="retryGalleryConnection()" class="mt-5 inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold text-xs transition">
+                    <i data-lucide="refresh-cw" class="w-4 h-4"></i>Réessayer la connexion
+                </button>
+                <p class="mt-2 text-[11px] text-zinc-500">Vérification automatique toutes les 10 secondes…</p>
             </div>
 
             <!-- Proofing Photo Grid -->
@@ -194,6 +198,7 @@
         let currentFilter = 'all';
         let visibleList = [];
         let lbIdx = -1;
+        let activeGalleryToken = 0;
 
         function escapeHtml(str) {
             return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -228,6 +233,9 @@
             errEl.classList.add('hidden');
             if (!code) return;
 
+            clearOfflineRetry();
+            const openToken = ++activeGalleryToken;
+
             const btn = document.getElementById('unlockBtn');
             btn.disabled = true;
             btn.innerHTML = '<span>Chargement...</span>';
@@ -245,11 +253,13 @@
                     return;
                 }
 
+                if (openToken !== activeGalleryToken) return;
                 gallery = g;
                 const { data: sels } = await sb
                     .from('cvisual_photo_selections')
                     .select('filename')
                     .eq('gallery_id', g.id);
+                if (openToken !== activeGalleryToken) return;
 
                 selectedSet = new Set((sels || []).map(s => s.filename));
 
@@ -307,26 +317,63 @@
             document.getElementById('filterAllBtn').textContent = `Toutes (${allPhotos.length})`;
         }
 
-        async function fetchBridgePhotos() {
+        let offlineRetryTimer = null;
+
+        function clearOfflineRetry() {
+            if (offlineRetryTimer) {
+                clearInterval(offlineRetryTimer);
+                offlineRetryTimer = null;
+            }
+        }
+
+        async function retryGalleryConnection(silent = false) {
+            if (!gallery || !gallery.access_code) return;
+            const token = activeGalleryToken;
+            const expectedCode = gallery.access_code;
+            try {
+                const { data: fresh } = await sb
+                    .from('cvisual_photo_galleries')
+                    .select('*')
+                    .ilike('access_code', expectedCode)
+                    .maybeSingle();
+                if (token !== activeGalleryToken || !gallery) return;
+                if (fresh && fresh.id === gallery.id) {
+                    gallery = fresh;
+                }
+            } catch (_) {}
+            if (token !== activeGalleryToken || !gallery) return;
+            await fetchBridgePhotos(silent, token);
+        }
+
+        async function fetchBridgePhotos(silent = false, reqToken = activeGalleryToken) {
+            if (reqToken !== activeGalleryToken || !gallery) return;
             const grid = document.getElementById('photosGrid');
             const offline = document.getElementById('offlineBanner');
             const finalSec = document.getElementById('finalDownloadsSection');
-            offline.classList.add('hidden');
-            finalSec.classList.add('hidden');
+            if (!silent) {
+                offline.classList.add('hidden');
+                finalSec.classList.add('hidden');
+            }
 
             if (!gallery.bridge_url) {
                 showOfflineState();
                 return;
             }
 
-            grid.innerHTML = `<div class="col-span-full py-16 text-center text-zinc-400 text-sm">Connexion au dossier du studio...</div>`;
+            if (!silent) {
+                grid.innerHTML = `<div class="col-span-full py-16 text-center text-zinc-400 text-sm">Connexion au dossier du studio...</div>`;
+            }
             try {
                 const base = gallery.bridge_url.replace(/\/+$/, '');
                 const folder = encodeURIComponent(gallery.folder_name || '');
                 const code = encodeURIComponent(gallery.access_code || '');
                 const res = await fetch(`${base}/api/photos?code=${code}&folder=${folder}`);
+                if (reqToken !== activeGalleryToken || !gallery) return;
                 if (!res.ok) throw new Error('Bridge HTTP ' + res.status);
                 const data = await res.json();
+                if (reqToken !== activeGalleryToken || !gallery) return;
+                clearOfflineRetry();
+                offline.classList.add('hidden');
                 allPhotos = data.photos || [];
                 finalPhotos = data.finals || [];
 
@@ -334,6 +381,7 @@
                 renderFinalDownloads();
                 renderGrid();
             } catch (e) {
+                if (reqToken !== activeGalleryToken || !gallery) return;
                 showOfflineState();
             }
         }
@@ -346,6 +394,9 @@
                 ? `Sélection enregistrée (${saved.length} / ${gallery.max_selections}) : ${saved.join(', ')}`
                 : 'Aucune photo sélectionnée pour le moment.';
             lucide.createIcons();
+            if (!offlineRetryTimer) {
+                offlineRetryTimer = setInterval(() => retryGalleryConnection(true), 10000);
+            }
         }
 
         function renderFinalDownloads() {
@@ -508,6 +559,8 @@
         }
 
         function resetToGate() {
+            activeGalleryToken++;
+            clearOfflineRetry();
             gallery = null;
             allPhotos = [];
             finalPhotos = [];
