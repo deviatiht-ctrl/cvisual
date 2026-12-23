@@ -490,7 +490,7 @@
                 'set /a COPIED=0',
                 'set /a MISSING=0',
                 ...sels.flatMap(s => {
-                    const safe = s.filename.replace(/["%&|^<>]/g, '');
+                    const safe = s.filename.replace(/\//g, '\\').replace(/["%&|^<>]/g, '');
                     return [
                         `if exist "!SRC_DIR!\\${safe}" (`,
                         `    copy /Y "!SRC_DIR!\\${safe}" "!SRC_DIR!\\A_Retoucher\\" >nul && set /a COPIED+=1`,
