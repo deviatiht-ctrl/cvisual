@@ -258,6 +258,9 @@ class VisualBridgeApp:
         self.running = False
         self._session_id = 0
         self._lock = threading.Lock()
+        self._sync_lock = threading.Lock()
+        self._live_url = ''
+        self._synced_url = ''
         self.stop_event = threading.Event()
 
         self._build_ui()
@@ -504,16 +507,33 @@ class VisualBridgeApp:
             })
             self._ui(lambda: self.pass_var.set(''))
             self._set_sync_status(f'Auto-sync activé ({email}) ! Le lien sera mis à jour automatiquement.', GREEN)
-            # If already online, sync immediately
-            cur_url = self.url_var.get().strip()
-            if cur_url and self.running:
-                ok, msg = sync_bridge_url_to_supabase(self.sb_url, self.sb_key, cur_url, code_filter)
-                self._set_sync_status(
-                    f'Sync Admin ✓ ({msg})' if ok else f'Erreur Sync Admin : {msg}',
-                    GREEN if ok else GOLD,
-                )
+            # If currently online with a verified live URL, sync it safely under _sync_lock
+            with self._lock:
+                live_url = self._live_url
+            if live_url:
+                ok, msg = self._sync_live_url(self.sb_url, self.sb_key, live_url, code_filter)
+                if ok:
+                    self._set_badge('● EN LIGNE • SYNC ✓', GREEN)
+                    self._set_sync_status(f'Sync Admin ✓ ({msg})', GREEN)
+                elif msg:
+                    self._set_sync_status(f'Erreur Sync Admin : {msg}', GOLD)
 
         threading.Thread(target=_do_login, daemon=True).start()
+
+    def _sync_live_url(self, sb_url: str, sb_key: str, expected_url: str, code_filter: str) -> tuple[bool, str]:
+        """Serialize Supabase PATCHes and refuse to publish any URL that is no longer the active live tunnel."""
+        with self._sync_lock:
+            with self._lock:
+                if not expected_url or self._live_url != expected_url:
+                    return False, ''
+            if not load_config().get('refresh_token'):
+                return False, 'Non connecté'
+            ok, msg = sync_bridge_url_to_supabase(sb_url, sb_key, expected_url, code_filter)
+            if ok:
+                with self._lock:
+                    if self._live_url == expected_url:
+                        self._synced_url = expected_url
+            return ok, msg
 
     def _pick_folder(self):
         if self.running:
@@ -665,12 +685,20 @@ class VisualBridgeApp:
                         return
                     connected = True
                     reconnect_attempt = 0
+                    with self._lock:
+                        self._live_url = url
+                        self._synced_url = ''
                     self._on_tunnel_ready(url, session_id, stop_event, sb_url, sb_key)
-                    self._watch_tunnel(url, proc, session_id, stop_event)
+                    self._watch_tunnel(url, proc, session_id, stop_event, sb_url, sb_key)
+                    with self._lock:
+                        self._live_url = ''
+                        self._synced_url = ''
                     self._kill_proc(proc)
                     if not self._is_active_session(session_id, stop_event):
                         return
                     reconnect_attempt += 1
+                    self._ui(lambda: self.url_var.set(''))
+                    self._ui(lambda: self.copy_btn.configure(state='disabled', bg='#262626', fg=TEXT_MAIN))
                     self._set_badge('● RECONNEXION...', GOLD)
                     self._set_status('Tunnel interrompu — reconnexion automatique dans 3s...', GOLD)
                     if stop_event.wait(timeout=3.0):
@@ -689,14 +717,26 @@ class VisualBridgeApp:
                 if stop_event.wait(timeout=wait_sec):
                     return
 
-    def _watch_tunnel(self, url: str, proc, session_id: int, stop_event: threading.Event):
-        """Monitor active tunnel health every 45s and return as soon as it drops."""
+    def _watch_tunnel(self, url: str, proc, session_id: int, stop_event: threading.Event, sb_url: str, sb_key: str):
+        """Monitor active tunnel health every 45s and retry pending Supabase sync every 15s."""
         consecutive_failures = 0
         next_check = time.monotonic() + 45.0
+        next_sync_retry = time.monotonic() + 15.0
         while self._is_active_session(session_id, stop_event):
             if proc.poll() is not None:
                 return
-            if time.monotonic() >= next_check:
+            now = time.monotonic()
+            if now >= next_sync_retry:
+                with self._lock:
+                    needs_sync = (self._live_url == url and self._synced_url != url)
+                code_filter = self.code_var.get().strip().upper()
+                if needs_sync and code_filter and load_config().get('refresh_token'):
+                    ok, msg = self._sync_live_url(sb_url, sb_key, url, code_filter)
+                    if ok and self._is_active_session(session_id, stop_event):
+                        self._set_badge('● EN LIGNE • SYNC ✓', GREEN)
+                        self._set_sync_status(f'Lien mis à jour automatiquement dans Admin ({msg}).', GREEN)
+                next_sync_retry = now + 15.0
+            if now >= next_check:
                 ok, _ = verify_health(url, timeout=8.0)
                 if ok:
                     consecutive_failures = 0
@@ -704,7 +744,7 @@ class VisualBridgeApp:
                     consecutive_failures += 1
                     if consecutive_failures >= 2:
                         return
-                next_check = time.monotonic() + 45.0
+                next_check = now + 45.0
             stop_event.wait(timeout=1.0)
 
     def _launch_and_verify_tunnel(self, cmd: list[str], pattern: re.Pattern, session_id: int, stop_event: threading.Event):
@@ -776,11 +816,11 @@ class VisualBridgeApp:
         return None, None, f'le lien ne répond pas ({err})'
 
     def _on_tunnel_ready(self, url: str, session_id: int, stop_event: threading.Event, sb_url: str, sb_key: str):
-        # Attempt automatic Supabase Admin sync if logged in
+        # Attempt automatic Supabase Admin sync if logged in and gallery code is set
         code_filter = self.code_var.get().strip().upper()
         synced_ok, sync_msg = (False, '')
         if load_config().get('refresh_token'):
-            synced_ok, sync_msg = sync_bridge_url_to_supabase(sb_url, sb_key, url, code_filter)
+            synced_ok, sync_msg = self._sync_live_url(sb_url, sb_key, url, code_filter)
 
         def _apply():
             if not self._is_active_session(session_id, stop_event):
@@ -853,6 +893,8 @@ class VisualBridgeApp:
 
     def _cleanup_runtime(self):
         with self._lock:
+            self._live_url = ''
+            self._synced_url = ''
             proc = self.tunnel_proc
             self.tunnel_proc = None
             srv = self.http_server
