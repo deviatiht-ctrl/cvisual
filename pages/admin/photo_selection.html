@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sélection Photos Clients - Visual. Admin</title>
+    <link rel="icon" type="image/png" href="../../assets/brand-icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/admin.css">
+    <link rel="stylesheet" href="../../assets/admin-responsive.css">
+</head>
+<body class="admin-layout">
+    <script src="../../assets/js/admin-responsive.js"></script>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo" onclick="window.location.href='../../index.html'">
+            <img src="../../assets/logo-dark-bg.png" class="h-8 w-auto object-contain" alt="Visual. Logo">
+        </div>
+        <nav class="sidebar-nav">
+            <a href="../../index.html" class="nav-link text-amber-400 font-bold mb-4 border-b border-white/10 pb-4">
+                <i data-lucide="external-link" class="w-5 h-5"></i>
+                Retour au Site
+            </a>
+            <a href="dashboard.html" class="nav-link">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+                Dashboard
+            </a>
+            <a href="portfolio.html" class="nav-link">
+                <i data-lucide="briefcase" class="w-5 h-5"></i>
+                Portfolio
+            </a>
+            <a href="photo_selection.html" class="nav-link active">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+                Sélection Photos
+            </a>
+            <a href="services.html" class="nav-link">
+                <i data-lucide="layers" class="w-5 h-5"></i>
+                Services
+            </a>
+            <a href="news.html" class="nav-link">
+                <i data-lucide="newspaper" class="w-5 h-5"></i>
+                News & Jobs
+            </a>
+            <a href="recruitment_form.html" class="nav-link">
+                <i data-lucide="settings-2" class="w-5 h-5"></i>
+                Config Recrutement
+            </a>
+            <a href="applications.html" class="nav-link">
+                <i data-lucide="users" class="w-5 h-5"></i>
+                Candidatures
+            </a>
+            <a href="clients.html" class="nav-link">
+                <i data-lucide="image" class="w-5 h-5"></i>
+                Clients/Logos
+            </a>
+            <a href="newsletter.html" class="nav-link">
+                <i data-lucide="mail" class="w-5 h-5"></i>
+                Newsletter
+            </a>
+            <a href="emails.html" class="nav-link">
+                <i data-lucide="settings" class="w-5 h-5"></i>
+                Emails & Templates
+            </a>
+            <a href="chat.html" class="nav-link">
+                <i data-lucide="message-square" class="w-5 h-5"></i>
+                Chat Support
+            </a>
+            <a href="settings.html" class="nav-link">
+                <i data-lucide="sliders" class="w-5 h-5"></i>
+                Paramètres
+            </a>
+        </nav>
+        <div class="mt-auto pt-4 border-t border-white/10">
+            <button onclick="AdminApp.logout()" class="flex items-center w-full p-3 text-red-400 hover:bg-red-500/10 rounded-xl transition font-semibold">
+                <i data-lucide="log-out" class="w-5 h-5 mr-3"></i>Déconnexion
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="flex flex-wrap justify-between items-center gap-4 mb-8">
+            <div>
+                <h1 class="text-3xl font-black text-gray-900 tracking-tight">Sélection Photos Clients</h1>
+                <p class="text-gray-500 mt-1">Créez un code d'accès, fixez la limite de photos selon le forfait, et reliez votre dossier local.</p>
+            </div>
+            <div class="flex flex-wrap gap-3">
+                <a href="../selection.html" target="_blank" class="bg-gray-900 hover:bg-black text-amber-400 px-5 py-3 rounded-xl font-bold flex items-center gap-2 transition">
+                    <i data-lucide="external-link" class="w-4 h-4"></i>Ouvrir Page Client
+                </a>
+                <button onclick="openGalleryModal()" class="bg-[#FBB03B] hover:bg-[#F59E0B] text-[#0A0A0A] px-6 py-3 rounded-xl font-extrabold flex items-center gap-2 shadow-lg shadow-amber-500/20 transition">
+                    <i data-lucide="plus" class="w-5 h-5"></i>Nouvelle Galerie
+                </button>
+            </div>
+        </header>
+
+        <!-- Quick Guide Banner -->
+        <div class="bg-[#0A0A0A] text-white rounded-2xl p-6 mb-8 border border-amber-500/30 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div class="flex items-start gap-4">
+                <div class="p-3 rounded-xl bg-amber-500/15 text-amber-400 shrink-0">
+                    <i data-lucide="laptop" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h2 class="font-bold text-amber-400 text-sm uppercase tracking-wider">Mode Dossier Local (Zéro Espace Serveur)</h2>
+                    <p class="text-sm text-zinc-300 mt-1">
+                        Lancez <code class="bg-white/10 px-2 py-0.5 rounded text-amber-300">tools/cvisual-photo-bridge/start-bridge.bat</code> sur votre laptop, collez le lien <code class="bg-white/10 px-2 py-0.5 rounded">https://...trycloudflare.com</code> dans la galerie. Vos photos restent sur votre ordinateur avec aperçu léger + filigrane automatique.
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Galleries Grid -->
+        <div id="galleriesList" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Loaded dynamically -->
+        </div>
+    </main>
+
+    <!-- Create / Edit Gallery Modal -->
+    <div id="galleryModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-xl p-8 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="galleryModalTitle" class="text-2xl font-black text-gray-900">Nouvelle Galerie Client</h2>
+                <button onclick="closeGalleryModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+            </div>
+            <form id="galleryForm" class="space-y-4">
+                <input type="hidden" id="gId">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Nom du Client</label>
+                        <input type="text" id="gClientName" required placeholder="Ex: Jean & Marie" class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-400">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Titre du Shoot</label>
+                        <input type="text" id="gShootTitle" required placeholder="Ex: Mariage Pétion-Ville" class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-400">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Code d'Accès Client</label>
+                        <div class="flex gap-2">
+                            <input type="text" id="gAccessCode" required placeholder="VIS-4829" class="flex-1 p-3 border border-gray-200 rounded-xl font-mono font-bold uppercase outline-none focus:ring-2 focus:ring-amber-400">
+                            <button type="button" onclick="generateCode()" class="px-3 bg-gray-100 hover:bg-gray-200 rounded-xl text-xs font-bold text-gray-700" title="Générer un code">Auto</button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Limite de Photos (Forfait)</label>
+                        <input type="number" id="gMaxSelections" required min="1" max="500" value="15" class="w-full p-3 border border-gray-200 rounded-xl font-bold outline-none focus:ring-2 focus:ring-amber-400">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Lien Bridge Laptop (Tunnel HTTPS)</label>
+                    <div class="flex gap-2">
+                        <input type="url" id="gBridgeUrl" placeholder="https://xxxx.trycloudflare.com" class="flex-1 p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-400">
+                        <button type="button" onclick="testBridgeUrl()" class="px-4 bg-gray-900 text-amber-400 hover:bg-black rounded-xl text-xs font-bold">Tester</button>
+                    </div>
+                    <p id="bridgeTestStatus" class="text-xs mt-1 text-gray-500"></p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Sous-dossier (optionnel)</label>
+                        <input type="text" id="gFolderName" list="detectedFolders" placeholder="Laissez vide si dossier unique" class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-400">
+                        <datalist id="detectedFolders"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Statut</label>
+                        <select id="gStatus" class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-400">
+                            <option value="selecting">En sélection</option>
+                            <option value="submitted">Sélection soumise</option>
+                            <option value="ready">Retouché & Prêt</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between">
+                    <div>
+                        <p class="font-bold text-sm text-gray-900">Autoriser le téléchargement des photos finales</p>
+                        <p class="text-xs text-gray-600">Activez uniquement après avoir placé les photos retouchées dans le sous-dossier <code>final/</code>.</p>
+                    </div>
+                    <input type="checkbox" id="gDownloadEnabled" class="w-5 h-5 accent-amber-500 cursor-pointer">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Notes internes (optionnel)</label>
+                    <textarea id="gNotes" rows="2" placeholder="Forfait Gold, livraison prévue vendredi..." class="w-full p-3 border border-gray-200 rounded-xl outline-none focus:ring-2 focus:ring-amber-400"></textarea>
+                </div>
+
+                <div class="flex gap-3 pt-2">
+                    <button type="button" onclick="closeGalleryModal()" class="flex-1 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition">Annuler</button>
+                    <button type="submit" class="flex-1 py-3 bg-[#FBB03B] hover:bg-[#F59E0B] text-[#0A0A0A] font-extrabold rounded-xl shadow-lg shadow-amber-500/20 transition">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Client Selections Inspector Modal -->
+    <div id="selectionsModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-4xl p-8 max-h-[90vh] overflow-y-auto shadow-2xl">
+            <div class="flex flex-wrap justify-between items-start gap-4 mb-6 pb-4 border-b border-gray-100">
+                <div>
+                    <h2 id="selModalTitle" class="text-2xl font-black text-gray-900">Photos Sélectionnées</h2>
+                    <p id="selModalMeta" class="text-sm text-gray-500 mt-1"></p>
+                </div>
+                <button onclick="closeSelectionsModal()" class="text-gray-400 hover:text-gray-700 text-2xl leading-none">&times;</button>
+            </div>
+
+            <div class="flex flex-wrap gap-3 mb-6">
+                <button onclick="copySelectedFilenames()" class="px-4 py-2.5 bg-gray-900 text-amber-400 hover:bg-black rounded-xl text-sm font-bold flex items-center gap-2">
+                    <i data-lucide="copy" class="w-4 h-4"></i>Copier les noms (Lightroom)
+                </button>
+                <button onclick="downloadCopyBat()" class="px-4 py-2.5 bg-[#FBB03B] text-[#0A0A0A] hover:bg-[#F59E0B] rounded-xl text-sm font-extrabold flex items-center gap-2">
+                    <i data-lucide="download" class="w-4 h-4"></i>Télécharger script .bat (A_Retoucher)
+                </button>
+            </div>
+
+            <div id="selModalGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                <!-- Selected photos rendered here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/js/supabase-config.js"></script>
+    <script src="../../assets/js/admin.js"></script>
+    <script>
+        lucide.createIcons();
+        let galleriesCache = [];
+        let activeGalleryForSel = null;
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function generateCode() {
+            const num = Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('gAccessCode').value = `VIS-${num}`;
+        }
+
+        function statusBadge(g) {
+            if (g.download_enabled || g.status === 'ready') {
+                return '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-700">Prêt • Téléchargement actif</span>';
+            }
+            if (g.status === 'submitted') {
+                return '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800">Sélection soumise</span>';
+            }
+            return '<span class="px-3 py-1 rounded-full text-xs font-extrabold bg-gray-100 text-gray-700">En sélection</span>';
+        }
+
+        async function loadGalleries() {
+            const list = document.getElementById('galleriesList');
+            const data = await AdminApp.request('/admin/photo-galleries');
+            if (!Array.isArray(data)) {
+                list.innerHTML = `<div class="col-span-full py-12 text-center bg-red-50 border border-red-200 rounded-2xl text-red-600 font-medium">Erreur : ${escapeHtml(data?.error || 'Impossible de charger les galeries.')}</div>`;
+                return;
+            }
+            galleriesCache = data;
+
+            if (data.length === 0) {
+                list.innerHTML = `<div class="col-span-full py-20 text-center bg-white rounded-2xl border-2 border-dashed border-gray-200 text-gray-400">Aucune galerie photo créée. Cliquez sur "+ Nouvelle Galerie" pour générer un code client.</div>`;
+                return;
+            }
+
+            list.innerHTML = data.map(g => {
+                const count = (g.selections || []).length;
+                const pct = Math.min(100, Math.round((count / Math.max(1, g.max_selections)) * 100));
+                const clientUrl = `${window.location.origin}${window.location.pathname.replace(/\/pages\/admin\/[^/]+$/, '/pages/selection.html')}?code=${encodeURIComponent(g.access_code)}`;
+                return `
+                    <div class="card p-6 flex flex-col justify-between gap-5">
+                        <div>
+                            <div class="flex items-start justify-between gap-3">
+                                <div>
+                                    <span class="inline-block font-mono text-xs font-black tracking-widest bg-[#0A0A0A] text-[#FBB03B] px-3 py-1 rounded-lg mb-2">${escapeHtml(g.access_code)}</span>
+                                    <h3 class="text-xl font-black text-gray-900">${escapeHtml(g.shoot_title)}</h3>
+                                    <p class="text-sm text-gray-500 font-medium">${escapeHtml(g.client_name)}</p>
+                                </div>
+                                ${statusBadge(g)}
+                            </div>
+
+                            <!-- Quota Progress -->
+                            <div class="mt-5">
+                                <div class="flex justify-between text-xs font-bold mb-1.5">
+                                    <span class="text-gray-600">Photos choisies par le client</span>
+                                    <span class="text-amber-700">${count} / ${g.max_selections} max</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full" style="width:${pct}%"></div>
+                                </div>
+                            </div>
+
+                            <!-- Bridge Info -->
+                            <div class="mt-4 text-xs text-gray-500 space-y-1 bg-gray-50 p-3 rounded-xl border border-gray-100">
+                                <div class="truncate"><strong class="text-gray-700">Bridge:</strong> ${g.bridge_url ? escapeHtml(g.bridge_url) : '<span class="text-red-500">Non connecté</span>'}</div>
+                                ${g.folder_name ? `<div><strong class="text-gray-700">Dossier:</strong> ${escapeHtml(g.folder_name)}</div>` : ''}
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-gray-100">
+                            <button onclick="openSelectionsModal(${g.id})" class="px-4 py-2 bg-[#FBB03B] hover:bg-[#F59E0B] text-[#0A0A0A] rounded-xl text-xs font-extrabold transition">
+                                Voir sélections (${count})
+                            </button>
+                            <button onclick="copyClientLink('${escapeHtml(clientUrl)}')" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-xs font-bold transition">
+                                Copier lien
+                            </button>
+                            <button onclick="toggleDownload(${g.id}, ${!g.download_enabled})" class="px-3 py-2 ${g.download_enabled ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-gray-900 text-amber-400 hover:bg-black'} rounded-xl text-xs font-bold transition">
+                                ${g.download_enabled ? 'Verrouiller DL' : 'Autoriser DL Final'}
+                            </button>
+                            <button onclick="editGallery(${g.id})" class="px-3 py-2 text-amber-700 hover:bg-amber-50 rounded-xl text-xs font-bold transition ml-auto">
+                                Modifier
+                            </button>
+                            <button onclick="deleteGallery(${g.id})" class="px-3 py-2 text-red-600 hover:bg-red-50 rounded-xl text-xs font-bold transition">
+                                Supprimer
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function openGalleryModal(isEdit = false) {
+            if (!isEdit) {
+                document.getElementById('galleryForm').reset();
+                document.getElementById('gId').value = '';
+                document.getElementById('gMaxSelections').value = 15;
+                document.getElementById('gStatus').value = 'selecting';
+                document.getElementById('gDownloadEnabled').checked = false;
+                document.getElementById('galleryModalTitle').textContent = 'Nouvelle Galerie Client';
+                document.getElementById('bridgeTestStatus').textContent = '';
+                generateCode();
+            }
+            document.getElementById('galleryModal').classList.remove('hidden');
+        }
+
+        function closeGalleryModal() {
+            document.getElementById('galleryModal').classList.add('hidden');
+        }
+
+        function editGallery(id) {
+            const g = galleriesCache.find(x => x.id === id);
+            if (!g) return;
+            document.getElementById('gId').value = g.id;
+            document.getElementById('gClientName').value = g.client_name || '';
+            document.getElementById('gShootTitle').value = g.shoot_title || '';
+            document.getElementById('gAccessCode').value = g.access_code || '';
+            document.getElementById('gMaxSelections').value = g.max_selections || 15;
+            document.getElementById('gBridgeUrl').value = g.bridge_url || '';
+            document.getElementById('gFolderName').value = g.folder_name || '';
+            document.getElementById('gStatus').value = g.status || 'selecting';
+            document.getElementById('gDownloadEnabled').checked = !!g.download_enabled;
+            document.getElementById('gNotes').value = g.notes || '';
+            document.getElementById('galleryModalTitle').textContent = 'Modifier la Galerie';
+            document.getElementById('bridgeTestStatus').textContent = '';
+            openGalleryModal(true);
+        }
+
+        async function testBridgeUrl() {
+            const raw = document.getElementById('gBridgeUrl').value.trim().replace(/\/+$/, '');
+            const status = document.getElementById('bridgeTestStatus');
+            if (!raw) { status.textContent = 'Entrez une URL Bridge.'; status.className = 'text-xs mt-1 text-red-500'; return; }
+            status.textContent = 'Test de connexion en cours...';
+            status.className = 'text-xs mt-1 text-gray-500';
+            try {
+                const res = await fetch(`${raw}/api/health`);
+                const data = await res.json();
+                if (data && data.ok) {
+                    const folders = data.folders || [];
+                    document.getElementById('detectedFolders').innerHTML = folders.map(f => `<option value="${escapeHtml(f)}"></option>`).join('');
+                    status.textContent = `Connecté ! Dossier racine: ${data.root} (${folders.length} sous-dossiers détectés)`;
+                    status.className = 'text-xs mt-1 text-emerald-600 font-bold';
+                } else {
+                    throw new Error('Réponse invalide');
+                }
+            } catch (e) {
+                status.textContent = 'Bridge hors ligne ou URL inaccessible. Vérifiez que start-bridge.bat tourne sur votre laptop.';
+                status.className = 'text-xs mt-1 text-red-600 font-medium';
+            }
+        }
+
+        document.getElementById('galleryForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('gId').value;
+            const payload = {
+                client_name: document.getElementById('gClientName').value.trim(),
+                shoot_title: document.getElementById('gShootTitle').value.trim(),
+                access_code: document.getElementById('gAccessCode').value.trim().toUpperCase(),
+                max_selections: parseInt(document.getElementById('gMaxSelections').value, 10) || 15,
+                bridge_url: document.getElementById('gBridgeUrl').value.trim().replace(/\/+$/, ''),
+                folder_name: document.getElementById('gFolderName').value.trim(),
+                status: document.getElementById('gStatus').value,
+                download_enabled: document.getElementById('gDownloadEnabled').checked,
+                notes: document.getElementById('gNotes').value.trim()
+            };
+            const res = id
+                ? await AdminApp.request(`/admin/photo-galleries/${id}`, { method: 'PUT', body: JSON.stringify(payload) })
+                : await AdminApp.request('/admin/photo-galleries', { method: 'POST', body: JSON.stringify(payload) });
+
+            if (res && !res.error) {
+                AdminApp.showToast('Galerie enregistrée !', 'success');
+                closeGalleryModal();
+                loadGalleries();
+            } else {
+                alert('Erreur: ' + (res?.error || 'Échec de sauvegarde'));
+            }
+        });
+
+        async function toggleDownload(id, enable) {
+            const patch = { download_enabled: enable, status: enable ? 'ready' : 'submitted' };
+            const res = await AdminApp.request(`/admin/photo-galleries/${id}`, { method: 'PUT', body: JSON.stringify(patch) });
+            if (res && !res.error) {
+                AdminApp.showToast(enable ? 'Téléchargement final activé !' : 'Téléchargement verrouillé.', 'success');
+                loadGalleries();
+            }
+        }
+
+        async function deleteGallery(id) {
+            if (!confirm('Supprimer cette galerie et toutes ses sélections ?')) return;
+            const res = await AdminApp.request(`/admin/photo-galleries/${id}`, { method: 'DELETE' });
+            if (res && !res.error) loadGalleries();
+        }
+
+        function copyClientLink(url) {
+            navigator.clipboard.writeText(url).then(() => AdminApp.showToast('Lien client copié !', 'success'));
+        }
+
+        function openSelectionsModal(id) {
+            const g = galleriesCache.find(x => x.id === id);
+            if (!g) return;
+            activeGalleryForSel = g;
+            const sels = g.selections || [];
+            document.getElementById('selModalTitle').textContent = `${g.shoot_title} — ${g.client_name}`;
+            document.getElementById('selModalMeta').textContent = `Code: ${g.access_code} • ${sels.length} / ${g.max_selections} photos sélectionnées`;
+            const grid = document.getElementById('selModalGrid');
+
+            if (sels.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-12 text-center text-gray-400">Le client n'a pas encore sélectionné de photos.</div>`;
+            } else {
+                const base = g.bridge_url ? g.bridge_url.replace(/\/+$/, '') : '';
+                const folder = encodeURIComponent(g.folder_name || '');
+                grid.innerHTML = sels.map((s, idx) => {
+                    const thumb = base ? `${base}/api/preview?folder=${folder}&file=${encodeURIComponent(s.filename)}&w=400` : '';
+                    return `
+                        <div class="rounded-xl border border-gray-200 overflow-hidden bg-gray-50">
+                            ${thumb ? `<div class="aspect-square bg-gray-900 overflow-hidden"><img src="${thumb}" alt="${escapeHtml(s.filename)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center text-xs text-gray-400 p-2 text-center\\'>Laptop hors ligne</div>'"></div>` : `<div class="aspect-square bg-gray-900 flex items-center justify-center text-xs text-gray-400 p-2 text-center">Bridge non relié</div>`}
+                            <div class="p-2.5 flex items-center justify-between gap-2">
+                                <span class="text-xs font-mono font-bold text-gray-800 truncate" title="${escapeHtml(s.filename)}">#${idx + 1} ${escapeHtml(s.filename)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+            document.getElementById('selectionsModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSelectionsModal() {
+            document.getElementById('selectionsModal').classList.add('hidden');
+        }
+
+        function copySelectedFilenames() {
+            if (!activeGalleryForSel) return;
+            const names = (activeGalleryForSel.selections || []).map(s => s.filename).join(', ');
+            if (!names) return alert('Aucune photo sélectionnée.');
+            navigator.clipboard.writeText(names).then(() => AdminApp.showToast('Noms des fichiers copiés !', 'success'));
+        }
+
+        function downloadCopyBat() {
+            if (!activeGalleryForSel) return;
+            const sels = activeGalleryForSel.selections || [];
+            if (!sels.length) return alert('Aucune photo sélectionnée.');
+            const lines = [
+                '@echo off',
+                'mkdir "A_Retoucher" 2>nul',
+                ...sels.map(s => `copy "${s.filename.replace(/"/g, '')}" "A_Retoucher\\"`),
+                'echo.',
+                `echo ${sels.length} photos copiees dans A_Retoucher\\ !`,
+                'pause'
+            ];
+            const blob = new Blob([lines.join('\r\n')], { type: 'text/plain;charset=utf-8' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = `copier_selection_${activeGalleryForSel.access_code}.bat`;
+            a.click();
+        }
+
+        loadGalleries();
+    </script>
+</body>
+</html>

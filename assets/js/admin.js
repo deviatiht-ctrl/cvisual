@@ -243,6 +243,58 @@ const AdminApp = {
             if (method === 'DELETE') { const { error } = await sb.from('cvisual_recruitment_questions').delete().eq('id', id); return error ? { error: error.message } : { success: true }; }
         }
 
+        // ── Photo Proofing / Client Selection Galleries ───────────────────────
+        if ((m = ep.match(/^\/admin\/photo-galleries(?:\/(\d+))?$/))) {
+            const id = m[1];
+            if (method === 'GET') {
+                const [{ data: galleries, error: gErr }, { data: selections, error: sErr }] = await Promise.all([
+                    sb.from('cvisual_photo_galleries').select('*').order('created_at', { ascending: false }),
+                    sb.from('cvisual_photo_selections').select('*').order('selected_at', { ascending: true })
+                ]);
+                if (gErr) return { error: gErr.message };
+                if (sErr) return { error: sErr.message };
+                const byGallery = {};
+                (selections || []).forEach(s => {
+                    if (!byGallery[s.gallery_id]) byGallery[s.gallery_id] = [];
+                    byGallery[s.gallery_id].push(s);
+                });
+                return (galleries || []).map(g => ({ ...g, selections: byGallery[g.id] || [] }));
+            }
+            if (method === 'POST') {
+                const payload = {
+                    access_code: String(body?.access_code || '').trim().toUpperCase(),
+                    client_name: String(body?.client_name || '').trim(),
+                    shoot_title: String(body?.shoot_title || '').trim(),
+                    max_selections: Math.max(1, parseInt(body?.max_selections, 10) || 15),
+                    bridge_url: String(body?.bridge_url || '').trim().replace(/\/+$/, ''),
+                    folder_name: String(body?.folder_name || '').trim(),
+                    status: body?.status || 'selecting',
+                    download_enabled: !!body?.download_enabled,
+                    notes: String(body?.notes || '').trim()
+                };
+                const { data, error } = await sb.from('cvisual_photo_galleries').insert(payload).select().single();
+                return error ? { error: error.message } : { success: true, gallery: data };
+            }
+            if (method === 'PUT' && id) {
+                const patch = { updated_at: new Date().toISOString() };
+                if (body?.access_code !== undefined) patch.access_code = String(body.access_code).trim().toUpperCase();
+                if (body?.client_name !== undefined) patch.client_name = String(body.client_name).trim();
+                if (body?.shoot_title !== undefined) patch.shoot_title = String(body.shoot_title).trim();
+                if (body?.max_selections !== undefined) patch.max_selections = Math.max(1, parseInt(body.max_selections, 10) || 15);
+                if (body?.bridge_url !== undefined) patch.bridge_url = String(body.bridge_url).trim().replace(/\/+$/, '');
+                if (body?.folder_name !== undefined) patch.folder_name = String(body.folder_name).trim();
+                if (body?.status !== undefined) patch.status = body.status;
+                if (body?.download_enabled !== undefined) patch.download_enabled = !!body.download_enabled;
+                if (body?.notes !== undefined) patch.notes = String(body.notes).trim();
+                const { error } = await sb.from('cvisual_photo_galleries').update(patch).eq('id', id);
+                return error ? { error: error.message } : { success: true };
+            }
+            if (method === 'DELETE' && id) {
+                const { error } = await sb.from('cvisual_photo_galleries').delete().eq('id', id);
+                return error ? { error: error.message } : { success: true };
+            }
+        }
+
         // ── Email templates ───────────────────────────────────────────────────
         if (ep === '/admin/emails/templates' && method === 'GET') {
             const { data, error } = await sb.from('cvisual_email_templates').select('*');

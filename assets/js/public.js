@@ -285,7 +285,7 @@ const CVisual = {
         return [
             { id:1, title:"Développement Web", description:"Création de sites internet vitrines et e-commerce sur-mesure.", icon:"globe", image:"https://images.unsplash.com/photo-1460925895917-afdab827c52f?q=80&w=800", price:"45,000 HTG", delay:"15 jours" },
             { id:2, title:"Photographie & Vidéo", description:"Captation d'images de haute qualité pour valoriser votre marque.", icon:"camera", image:"https://images.unsplash.com/photo-1516035069371-29a1b244cc32?q=80&w=800", price:"25,000 HTG", delay:"5 jours" },
-            { id:3, title:"Gestion Communautaire", description:"Animation et croissance de vos réseaux sociaux.", icon:"message-square", image:"https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=800", price:"30,000 HTG", delay:"Mensuel" },
+            { id:3, title:"Gestion Communautaire", description:"Animation et croissance de vos réseaux sociaux.", icon:"message-square", image:"https://images.unsplash.com/photo-1563986768609-322da13575f3?q=80&w=800", price:"30,000 HTG", delay:"Mensuel" },
             { id:4, title:"Design Graphique & Branding", description:"Conception de logos et d'identités visuelles uniques.", icon:"palette", image:"https://images.unsplash.com/photo-1626785774573-4b799315345d?q=80&w=800", price:"20,000 HTG", delay:"7 jours" }
         ];
     },
