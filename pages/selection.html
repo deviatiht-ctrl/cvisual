@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sélection Photos Client | Visual.</title>
+    <link rel="icon" type="image/png" href="../assets/brand-icon.png">
+    <link rel="manifest" href="../manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: { primary: '#FBB03B', 'primary-dark': '#D97706', dark: '#0A0A0A' },
+                    fontFamily: { montserrat: ['Montserrat', 'sans-serif'], inter: ['Inter', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../css/brand.css">
+    <style>
+        .protected-img {
+            -webkit-user-drag: none;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            pointer-events: none;
+        }
+        .photo-card-selected {
+            box-shadow: 0 0 0 3px #FBB03B, 0 12px 30px rgba(251, 176, 59, 0.25);
+        }
+    </style>
+</head>
+<body class="bg-[#0A0A0A] text-white font-inter min-h-screen flex flex-col" oncontextmenu="return false;">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-[#0A0A0A]/90 backdrop-blur-xl border-b border-white/10">
+        <div class="container mx-auto px-4 sm:px-6 py-4 flex items-center justify-between gap-4">
+            <a href="../index.html" class="flex items-center">
+                <img src="../assets/logo-dark-bg.png" alt="Visual." class="h-8 w-auto object-contain">
+            </a>
+            <div class="flex items-center gap-3">
+                <button id="changeCodeBtn" onclick="resetToGate()" class="hidden text-xs font-bold text-zinc-400 hover:text-primary border border-white/10 px-3 py-2 rounded-xl transition">
+                    Changer de code
+                </button>
+                <a href="../index.html" class="text-xs font-bold text-zinc-400 hover:text-white transition">Accueil</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- STEP 1: Access Code Gate -->
+    <main id="codeGate" class="flex-1 flex items-center justify-center p-6 relative overflow-hidden">
+        <div class="hero-glow -top-24 left-1/2 -translate-x-1/2"></div>
+        <div class="w-full max-w-md bg-[#141414] border border-primary/25 rounded-3xl p-8 sm:p-10 shadow-2xl relative z-10">
+            <div class="w-14 h-14 rounded-2xl bg-primary/15 border border-primary/30 flex items-center justify-center text-primary mb-6">
+                <i data-lucide="camera" class="w-7 h-7"></i>
+            </div>
+            <h1 class="text-3xl font-montserrat font-black text-white tracking-tight">Espace Sélection Photos</h1>
+            <p class="text-zinc-400 text-sm mt-2 leading-relaxed">
+                Entrez le code d'accès fourni par <strong class="text-white">Visual.</strong> pour consulter votre séance et sélectionner les photos à retoucher.
+            </p>
+
+            <form id="codeForm" class="mt-8 space-y-4">
+                <div>
+                    <label class="block text-xs font-montserrat font-bold uppercase tracking-widest text-zinc-400 mb-2">Code d'accès</label>
+                    <input type="text" id="accessCodeInput" required autocomplete="off" placeholder="Ex: VIS-4829"
+                        class="w-full px-5 py-4 rounded-2xl bg-[#0A0A0A] border border-white/15 focus:border-primary focus:ring-2 focus:ring-primary/25 outline-none text-white font-mono text-lg font-bold tracking-widest uppercase placeholder:text-zinc-600">
+                </div>
+                <p id="gateError" class="hidden text-sm text-red-400 font-medium bg-red-500/10 border border-red-500/20 rounded-xl p-3"></p>
+                <button type="submit" id="unlockBtn" class="w-full py-4 rounded-2xl btn-brand font-montserrat font-extrabold text-base flex items-center justify-center gap-2">
+                    <i data-lucide="lock-open" class="w-5 h-5"></i>
+                    <span>Accéder à ma galerie</span>
+                </button>
+            </form>
+        </div>
+    </main>
+
+    <!-- STEP 2: Client Gallery Workspace -->
+    <section id="galleryWorkspace" class="hidden flex-1 pb-24">
+        <!-- Sticky Selection Bar -->
+        <div class="sticky top-[65px] z-30 bg-[#111113]/95 backdrop-blur-xl border-b border-white/10">
+            <div class="container mx-auto px-4 sm:px-6 py-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="gCodeBadge" class="font-mono text-xs font-black px-2.5 py-1 rounded-lg bg-primary/15 text-primary border border-primary/30"></span>
+                        <span id="gStatusPill" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 text-zinc-300"></span>
+                    </div>
+                    <h2 id="gTitle" class="text-xl sm:text-2xl font-montserrat font-black text-white mt-1"></h2>
+                    <p id="gClient" class="text-xs text-zinc-400"></p>
+                </div>
+
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <!-- Quota Counter -->
+                    <div class="min-w-[200px]">
+                        <div class="flex justify-between text-xs font-bold mb-1.5">
+                            <span class="text-zinc-400">Sélection</span>
+                            <span id="quotaText" class="text-primary font-montserrat">0 / 0</span>
+                        </div>
+                        <div class="w-full h-2 bg-white/10 rounded-full overflow-hidden">
+                            <div id="quotaBar" class="h-full bg-gradient-to-r from-[#FFD166] to-[#FBB03B] transition-all duration-300" style="width:0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-2">
+                        <button id="filterAllBtn" onclick="setFilter('all')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-primary text-dark">Toutes</button>
+                        <button id="filterSelBtn" onclick="setFilter('selected')" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-zinc-300 hover:bg-white/15">Ma sélection</button>
+                        <button id="submitSelBtn" onclick="submitSelection()" class="px-5 py-2.5 rounded-xl btn-brand text-xs font-extrabold flex items-center gap-1.5">
+                            <i data-lucide="check-circle" class="w-4 h-4"></i>Valider
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container mx-auto px-4 sm:px-6 pt-8">
+            <!-- Notice Banner (No-Download Policy) -->
+            <div id="proofingNotice" class="mb-6 p-4 rounded-2xl bg-primary/10 border border-primary/25 flex items-start gap-3 text-xs sm:text-sm text-zinc-200">
+                <i data-lucide="shield-check" class="w-5 h-5 text-primary shrink-0 mt-0.5"></i>
+                <div>
+                    <strong class="text-primary">Mode sélection uniquement :</strong> vous voyez toutes les photos en aperçu protégé (filigrane). Le téléchargement haute définition sera débloqué automatiquement dès que les photos choisies seront retouchées.
+                </div>
+            </div>
+
+            <!-- Final Downloads Section (Shown ONLY when download_enabled === true) -->
+            <div id="finalDownloadsSection" class="hidden mb-10 p-6 rounded-3xl bg-emerald-500/10 border border-emerald-500/30">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                    <div>
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-emerald-400">Livraison Finale</span>
+                        <h3 class="text-xl font-montserrat font-black text-white mt-0.5">Vos photos retouchées sont prêtes !</h3>
+                    </div>
+                    <span id="finalsCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300"></span>
+                </div>
+                <div id="finalsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4"></div>
+            </div>
+
+            <!-- Offline Banner -->
+            <div id="offlineBanner" class="hidden mb-8 p-8 rounded-3xl bg-[#161618] border border-white/10 text-center">
+                <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center mx-auto mb-4">
+                    <i data-lucide="wifi-off" class="w-6 h-6"></i>
+                </div>
+                <h3 class="text-lg font-montserrat font-bold text-white">Galerie momentanément hors ligne</h3>
+                <p class="text-sm text-zinc-400 max-w-lg mx-auto mt-2">
+                    Le serveur local du studio est actuellement fermé. Vos photos enregistrées restent sauvegardées en toute sécurité — réessayez dès que le studio vous confirme l'ouverture.
+                </p>
+                <div id="offlineSavedList" class="mt-5 text-xs text-amber-400 font-mono"></div>
+            </div>
+
+            <!-- Proofing Photo Grid -->
+            <div id="photosGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+        </div>
+    </section>
+
+    <!-- Lightbox Modal -->
+    <div id="lightbox" class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md hidden flex flex-col">
+        <div class="flex items-center justify-between px-4 sm:px-8 py-4 border-b border-white/10">
+            <div class="flex items-center gap-3 min-w-0">
+                <span id="lbIndex" class="text-xs font-mono text-zinc-400"></span>
+                <span id="lbFilename" class="text-sm font-mono font-bold text-white truncate"></span>
+            </div>
+            <div class="flex items-center gap-3">
+                <button id="lbToggleBtn" onclick="toggleCurrentLightbox()" class="px-4 py-2 rounded-xl text-xs font-extrabold transition flex items-center gap-2"></button>
+                <button onclick="closeLightbox()" class="w-10 h-10 rounded-xl bg-white/10 hover:bg-white/20 flex items-center justify-center text-white text-xl">&times;</button>
+            </div>
+        </div>
+        <div class="flex-1 relative flex items-center justify-center p-4 overflow-hidden select-none">
+            <button onclick="stepLightbox(-1)" class="absolute left-3 sm:left-6 z-20 w-11 h-11 rounded-full bg-black/70 hover:bg-primary hover:text-dark border border-white/15 flex items-center justify-center transition">
+                <i data-lucide="chevron-left" class="w-6 h-6"></i>
+            </button>
+            <div class="relative max-h-full max-w-full flex items-center justify-center">
+                <img id="lbImage" src="" alt="Aperçu protégé" class="max-h-[78vh] max-w-[90vw] object-contain rounded-xl protected-img">
+                <div class="absolute inset-0 z-10" oncontextmenu="return false;"></div>
+            </div>
+            <button onclick="stepLightbox(1)" class="absolute right-3 sm:right-6 z-20 w-11 h-11 rounded-full bg-black/70 hover:bg-primary hover:text-dark border border-white/15 flex items-center justify-center transition">
+                <i data-lucide="chevron-right" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-3 rounded-2xl text-sm font-bold shadow-2xl"></div>
+
+    <script src="../assets/js/supabase-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script>
+        lucide.createIcons();
+        const sb = window.supabase.createClient(window.SUPABASE_URL, window.SUPABASE_ANON_KEY);
+
+        let gallery = null;
+        let allPhotos = [];
+        let finalPhotos = [];
+        let selectedSet = new Set();
+        let currentFilter = 'all';
+        let visibleList = [];
+        let lbIdx = -1;
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function showToast(msg, type = 'info') {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.className = 'fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl text-sm font-bold shadow-2xl ' +
+                (type === 'error' ? 'bg-red-600 text-white' : type === 'success' ? 'bg-emerald-600 text-white' : 'bg-[#FBB03B] text-[#0A0A0A]');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add('hidden'), 3200);
+        }
+
+        function previewUrl(filename, width = 600) {
+            const base = (gallery.bridge_url || '').replace(/\/+$/, '');
+            const folder = encodeURIComponent(gallery.folder_name || '');
+            return `${base}/api/preview?folder=${folder}&file=${encodeURIComponent(filename)}&w=${width}`;
+        }
+
+        function finalDownloadUrl(filename) {
+            const base = (gallery.bridge_url || '').replace(/\/+$/, '');
+            const folder = encodeURIComponent(gallery.folder_name || '');
+            return `${base}/api/final?folder=${folder}&file=${encodeURIComponent(filename)}`;
+        }
+
+        async function openGalleryByCode(rawCode) {
+            const code = String(rawCode || '').trim().toUpperCase();
+            const errEl = document.getElementById('gateError');
+            errEl.classList.add('hidden');
+            if (!code) return;
+
+            const btn = document.getElementById('unlockBtn');
+            btn.disabled = true;
+            btn.innerHTML = '<span>Chargement...</span>';
+
+            try {
+                const { data: g, error } = await sb
+                    .from('cvisual_photo_galleries')
+                    .select('*')
+                    .ilike('access_code', code)
+                    .single();
+
+                if (error || !g) {
+                    errEl.textContent = 'Code invalide. Vérifiez le code fourni par Visual.';
+                    errEl.classList.remove('hidden');
+                    return;
+                }
+
+                gallery = g;
+                const { data: sels } = await sb
+                    .from('cvisual_photo_selections')
+                    .select('filename')
+                    .eq('gallery_id', g.id);
+
+                selectedSet = new Set((sels || []).map(s => s.filename));
+
+                // Update URL without reload
+                const u = new URL(window.location.href);
+                u.searchParams.set('code', g.access_code);
+                window.history.replaceState({}, '', u.toString());
+
+                // Show workspace
+                document.getElementById('codeGate').classList.add('hidden');
+                document.getElementById('galleryWorkspace').classList.remove('hidden');
+                document.getElementById('changeCodeBtn').classList.remove('hidden');
+
+                document.getElementById('gCodeBadge').textContent = g.access_code;
+                document.getElementById('gTitle').textContent = g.shoot_title;
+                document.getElementById('gClient').textContent = `Client : ${g.client_name}`;
+                updateStatusUI();
+                updateQuotaUI();
+
+                await fetchBridgePhotos();
+            } catch (e) {
+                errEl.textContent = 'Erreur de connexion. Réessayez dans un instant.';
+                errEl.classList.remove('hidden');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i data-lucide="lock-open" class="w-5 h-5"></i><span>Accéder à ma galerie</span>';
+                lucide.createIcons();
+            }
+        }
+
+        function updateStatusUI() {
+            const pill = document.getElementById('gStatusPill');
+            if (gallery.download_enabled || gallery.status === 'ready') {
+                pill.textContent = 'Photos finales prêtes';
+                pill.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300';
+                document.getElementById('submitSelBtn').classList.add('hidden');
+            } else if (gallery.status === 'submitted') {
+                pill.textContent = 'Sélection envoyée au studio';
+                pill.className = 'text-xs font-extrabold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300';
+                document.getElementById('submitSelBtn').classList.remove('hidden');
+            } else {
+                pill.textContent = 'Sélection ouverte';
+                pill.className = 'text-xs font-bold px-2.5 py-1 rounded-lg bg-white/10 text-zinc-300';
+                document.getElementById('submitSelBtn').classList.remove('hidden');
+            }
+        }
+
+        function updateQuotaUI() {
+            const count = selectedSet.size;
+            const max = gallery.max_selections;
+            const pct = Math.min(100, Math.round((count / Math.max(1, max)) * 100));
+            document.getElementById('quotaText').textContent = `${count} / ${max} photos`;
+            document.getElementById('quotaBar').style.width = `${pct}%`;
+            document.getElementById('filterSelBtn').textContent = `Ma sélection (${count})`;
+            document.getElementById('filterAllBtn').textContent = `Toutes (${allPhotos.length})`;
+        }
+
+        async function fetchBridgePhotos() {
+            const grid = document.getElementById('photosGrid');
+            const offline = document.getElementById('offlineBanner');
+            const finalSec = document.getElementById('finalDownloadsSection');
+            offline.classList.add('hidden');
+            finalSec.classList.add('hidden');
+
+            if (!gallery.bridge_url) {
+                showOfflineState();
+                return;
+            }
+
+            grid.innerHTML = `<div class="col-span-full py-16 text-center text-zinc-400 text-sm">Connexion au dossier du studio...</div>`;
+            try {
+                const base = gallery.bridge_url.replace(/\/+$/, '');
+                const folder = encodeURIComponent(gallery.folder_name || '');
+                const res = await fetch(`${base}/api/photos?folder=${folder}`);
+                if (!res.ok) throw new Error('Bridge HTTP ' + res.status);
+                const data = await res.json();
+                allPhotos = data.photos || [];
+                finalPhotos = data.finals || [];
+
+                updateQuotaUI();
+                renderFinalDownloads();
+                renderGrid();
+            } catch (e) {
+                showOfflineState();
+            }
+        }
+
+        function showOfflineState() {
+            document.getElementById('photosGrid').innerHTML = '';
+            document.getElementById('offlineBanner').classList.remove('hidden');
+            const saved = Array.from(selectedSet);
+            document.getElementById('offlineSavedList').textContent = saved.length
+                ? `Sélection enregistrée (${saved.length} / ${gallery.max_selections}) : ${saved.join(', ')}`
+                : 'Aucune photo sélectionnée pour le moment.';
+            lucide.createIcons();
+        }
+
+        function renderFinalDownloads() {
+            const sec = document.getElementById('finalDownloadsSection');
+            if (!gallery.download_enabled || finalPhotos.length === 0) {
+                sec.classList.add('hidden');
+                return;
+            }
+            sec.classList.remove('hidden');
+            document.getElementById('finalsCountBadge').textContent = `${finalPhotos.length} photo(s) HD`;
+            document.getElementById('finalsGrid').innerHTML = finalPhotos.map(f => `
+                <div class="bg-[#141414] border border-emerald-500/25 rounded-2xl p-4 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="text-xs font-mono font-bold text-white truncate" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</p>
+                        <p class="text-[11px] text-zinc-400 mt-0.5">${f.size_mb} Mo • HD</p>
+                    </div>
+                    <a href="${finalDownloadUrl(f.name)}" download="${escapeHtml(f.name)}"
+                       class="shrink-0 px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#0A0A0A] text-xs font-extrabold flex items-center gap-1.5 transition">
+                        <i data-lucide="download" class="w-4 h-4"></i>HD
+                    </a>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function setFilter(mode) {
+            currentFilter = mode;
+            document.getElementById('filterAllBtn').className = mode === 'all'
+                ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-primary text-dark'
+                : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-zinc-300 hover:bg-white/15';
+            document.getElementById('filterSelBtn').className = mode === 'selected'
+                ? 'px-3.5 py-2 rounded-xl text-xs font-bold bg-primary text-dark'
+                : 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white/10 text-zinc-300 hover:bg-white/15';
+            renderGrid();
+        }
+
+        function renderGrid() {
+            const grid = document.getElementById('photosGrid');
+            visibleList = currentFilter === 'selected'
+                ? allPhotos.filter(p => selectedSet.has(p.name))
+                : allPhotos;
+
+            if (visibleList.length === 0) {
+                grid.innerHTML = `<div class="col-span-full py-16 text-center text-zinc-500 text-sm">${currentFilter === 'selected' ? 'Vous n\'avez pas encore sélectionné de photos.' : 'Aucune photo trouvée dans ce dossier.'}</div>`;
+                return;
+            }
+
+            grid.innerHTML = visibleList.map((p, idx) => {
+                const isSel = selectedSet.has(p.name);
+                return `
+                    <div class="group relative rounded-2xl overflow-hidden bg-[#141414] border ${isSel ? 'photo-card-selected border-primary' : 'border-white/10'} transition-all">
+                        <div onclick="openLightbox(${idx})" class="aspect-[4/5] relative overflow-hidden cursor-pointer bg-zinc-900">
+                            <img src="${previewUrl(p.name, 520)}" loading="lazy" alt="${escapeHtml(p.name)}"
+                                 class="w-full h-full object-cover protected-img group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 z-10"></div>
+                        </div>
+                        <button onclick="toggleSelect('${escapeHtml(p.name).replace(/'/g, "\\'")}', event)"
+                                class="absolute top-2.5 right-2.5 z-20 w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition ${isSel ? 'bg-[#FBB03B] text-[#0A0A0A]' : 'bg-black/70 text-white hover:bg-black border border-white/20'}"
+                                title="${isSel ? 'Retirer de ma sélection' : 'Sélectionner cette photo'}">
+                            <i data-lucide="${isSel ? 'check' : 'heart'}" class="w-4 h-4"></i>
+                        </button>
+                        <div class="px-3 py-2 flex items-center justify-between gap-2 bg-[#141414]">
+                            <span class="text-[11px] font-mono text-zinc-400 truncate">${escapeHtml(p.name)}</span>
+                            ${isSel ? '<span class="text-[10px] font-extrabold text-primary uppercase">Choisi</span>' : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        async function toggleSelect(filename, evt) {
+            if (evt) evt.stopPropagation();
+            if (gallery.status === 'ready') {
+                showToast('La sélection est verrouillée car les photos finales sont prêtes.', 'error');
+                return;
+            }
+
+            if (selectedSet.has(filename)) {
+                const { error } = await sb
+                    .from('cvisual_photo_selections')
+                    .delete()
+                    .eq('gallery_id', gallery.id)
+                    .eq('filename', filename);
+                if (error) { showToast('Erreur: ' + error.message, 'error'); return; }
+                selectedSet.delete(filename);
+            } else {
+                if (selectedSet.size >= gallery.max_selections) {
+                    showToast(`Limite atteinte : votre forfait inclut ${gallery.max_selections} photos maximum.`, 'error');
+                    return;
+                }
+                const { error } = await sb
+                    .from('cvisual_photo_selections')
+                    .insert({ gallery_id: gallery.id, filename });
+                if (error) { showToast(error.message, 'error'); return; }
+                selectedSet.add(filename);
+            }
+
+            updateQuotaUI();
+            renderGrid();
+            if (lbIdx >= 0) updateLightboxUI();
+        }
+
+        async function submitSelection() {
+            if (selectedSet.size === 0) {
+                showToast('Sélectionnez au moins une photo avant de valider.', 'error');
+                return;
+            }
+            const { data, error } = await sb.rpc('submit_photo_selection', { p_access_code: gallery.access_code });
+            if (error || data?.error) {
+                showToast('Erreur: ' + (error?.message || data?.error), 'error');
+                return;
+            }
+            gallery.status = 'submitted';
+            updateStatusUI();
+            showToast(`Sélection de ${selectedSet.size} photo(s) envoyée à Visual. !`, 'success');
+        }
+
+        // Lightbox
+        function openLightbox(idx) {
+            lbIdx = idx;
+            document.getElementById('lightbox').classList.remove('hidden');
+            updateLightboxUI();
+        }
+
+        function closeLightbox() {
+            lbIdx = -1;
+            document.getElementById('lightbox').classList.add('hidden');
+        }
+
+        function stepLightbox(delta) {
+            if (!visibleList.length) return;
+            lbIdx = (lbIdx + delta + visibleList.length) % visibleList.length;
+            updateLightboxUI();
+        }
+
+        function updateLightboxUI() {
+            const p = visibleList[lbIdx];
+            if (!p) return;
+            const isSel = selectedSet.has(p.name);
+            document.getElementById('lbIndex').textContent = `${lbIdx + 1} / ${visibleList.length}`;
+            document.getElementById('lbFilename').textContent = p.name;
+            document.getElementById('lbImage').src = previewUrl(p.name, 1000);
+            const btn = document.getElementById('lbToggleBtn');
+            btn.className = isSel
+                ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-[#FBB03B] text-[#0A0A0A] flex items-center gap-2'
+                : 'px-4 py-2 rounded-xl text-xs font-extrabold bg-white/10 text-white hover:bg-white/20 flex items-center gap-2';
+            btn.innerHTML = `<i data-lucide="${isSel ? 'check' : 'heart'}" class="w-4 h-4"></i><span>${isSel ? 'Sélectionnée' : 'Sélectionner'}</span>`;
+            lucide.createIcons();
+        }
+
+        function toggleCurrentLightbox() {
+            const p = visibleList[lbIdx];
+            if (p) toggleSelect(p.name);
+        }
+
+        function resetToGate() {
+            gallery = null;
+            allPhotos = [];
+            finalPhotos = [];
+            selectedSet = new Set();
+            document.getElementById('galleryWorkspace').classList.add('hidden');
+            document.getElementById('changeCodeBtn').classList.add('hidden');
+            document.getElementById('codeGate').classList.remove('hidden');
+            document.getElementById('accessCodeInput').value = '';
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (lbIdx < 0) return;
+            if (e.key === 'Escape') closeLightbox();
+            if (e.key === 'ArrowRight') stepLightbox(1);
+            if (e.key === 'ArrowLeft') stepLightbox(-1);
+        });
+
+        document.getElementById('codeForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            openGalleryByCode(document.getElementById('accessCodeInput').value);
+        });
+
+        // Auto-open if ?code=VIS-XXXX is in URL
+        const initialCode = new URLSearchParams(window.location.search).get('code');
+        if (initialCode) {
+            document.getElementById('accessCodeInput').value = initialCode;
+            openGalleryByCode(initialCode);
+        }
+    </script>
+</body>
+</html>
