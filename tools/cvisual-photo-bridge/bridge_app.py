@@ -192,6 +192,8 @@ def sync_bridge_url_to_supabase(
         with urllib.request.urlopen(req, timeout=10) as resp:
             rows = json.loads(resp.read().decode('utf-8') or '[]')
             count = len(rows) if isinstance(rows, list) else 0
+            if count == 0:
+                return False, f'Aucune galerie trouvée pour le code {clean_code}'
             return True, f'{count} galerie(s) mise(s) à jour'
     except Exception as exc:
         return False, str(exc)
@@ -260,7 +262,7 @@ class VisualBridgeApp:
         self._lock = threading.Lock()
         self._sync_lock = threading.Lock()
         self._live_url = ''
-        self._synced_url = ''
+        self._synced_target = ('', '')
         self.stop_event = threading.Event()
 
         self._build_ui()
@@ -532,7 +534,7 @@ class VisualBridgeApp:
             if ok:
                 with self._lock:
                     if self._live_url == expected_url:
-                        self._synced_url = expected_url
+                        self._synced_target = (expected_url, code_filter.strip().upper())
             return ok, msg
 
     def _pick_folder(self):
@@ -683,16 +685,20 @@ class VisualBridgeApp:
                     if not self._is_active_session(session_id, stop_event):
                         self._kill_proc(proc)
                         return
+                    with self._lock:
+                        if session_id != self._session_id or stop_event.is_set():
+                            self._kill_proc(proc)
+                            return
+                        self._live_url = url
+                        self._synced_target = ('', '')
                     connected = True
                     reconnect_attempt = 0
-                    with self._lock:
-                        self._live_url = url
-                        self._synced_url = ''
                     self._on_tunnel_ready(url, session_id, stop_event, sb_url, sb_key)
                     self._watch_tunnel(url, proc, session_id, stop_event, sb_url, sb_key)
                     with self._lock:
-                        self._live_url = ''
-                        self._synced_url = ''
+                        if session_id == self._session_id and self._live_url == url:
+                            self._live_url = ''
+                            self._synced_target = ('', '')
                     self._kill_proc(proc)
                     if not self._is_active_session(session_id, stop_event):
                         return
@@ -727,9 +733,9 @@ class VisualBridgeApp:
                 return
             now = time.monotonic()
             if now >= next_sync_retry:
-                with self._lock:
-                    needs_sync = (self._live_url == url and self._synced_url != url)
                 code_filter = self.code_var.get().strip().upper()
+                with self._lock:
+                    needs_sync = (self._live_url == url and self._synced_target != (url, code_filter))
                 if needs_sync and code_filter and load_config().get('refresh_token'):
                     ok, msg = self._sync_live_url(sb_url, sb_key, url, code_filter)
                     if ok and self._is_active_session(session_id, stop_event):
@@ -894,7 +900,7 @@ class VisualBridgeApp:
     def _cleanup_runtime(self):
         with self._lock:
             self._live_url = ''
-            self._synced_url = ''
+            self._synced_target = ('', '')
             proc = self.tunnel_proc
             self.tunnel_proc = None
             srv = self.http_server
