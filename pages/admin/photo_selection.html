@@ -491,9 +491,14 @@
                 'set /a MISSING=0',
                 ...sels.flatMap(s => {
                     const safe = s.filename.replace(/\//g, '\\').replace(/["%&|^<>]/g, '');
+                    const lastSlash = safe.lastIndexOf('\\');
+                    const subDir = lastSlash > 0 ? safe.slice(0, lastSlash) : '';
+                    const dest = subDir ? `!SRC_DIR!\\A_Retoucher\\${safe}` : `!SRC_DIR!\\A_Retoucher\\`;
+                    const mkSub = subDir ? [`    mkdir "!SRC_DIR!\\A_Retoucher\\${subDir}" 2>nul`] : [];
                     return [
                         `if exist "!SRC_DIR!\\${safe}" (`,
-                        `    copy /Y "!SRC_DIR!\\${safe}" "!SRC_DIR!\\A_Retoucher\\" >nul && set /a COPIED+=1`,
+                        ...mkSub,
+                        `    copy /Y "!SRC_DIR!\\${safe}" "${dest}" >nul && set /a COPIED+=1`,
                         ') else (',
                         `    echo [MANQUANT] ${safe}`,
                         '    set /a MISSING+=1',
