@@ -88,6 +88,39 @@ class GalleryAuthorizer:
         self.sb_key = sb_key
         self.enabled = enabled and bool(self.sb_url and self.sb_key)
         self._cache: dict[str, tuple[float, dict | None]] = {}
+        self._folders_cache: tuple[float, set[str] | None] | None = None
+
+    def claimed_folders(self) -> set[str] | None:
+        """Return lowercased top-level folder names assigned to galleries (10s cache), or None on error."""
+        if not self.enabled:
+            return set()
+        now = time.monotonic()
+        if self._folders_cache and (now - self._folders_cache[0]) < 10.0:
+            return self._folders_cache[1]
+        q = urllib.parse.urlencode({
+            'select': 'folder_name',
+            'folder_name': 'not.is.null',
+        })
+        req = urllib.request.Request(
+            f"{self.sb_url}/rest/v1/cvisual_photo_galleries?{q}",
+            headers={
+                'apikey': self.sb_key,
+                'Authorization': f'Bearer {self.sb_key}',
+                'Accept': 'application/json',
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                rows = json.loads(resp.read().decode('utf-8'))
+                claimed = set()
+                for r in rows:
+                    fn = (r.get('folder_name') or '').replace('\\', '/').strip('/').lower()
+                    if fn:
+                        claimed.add(fn.split('/')[0])
+        except Exception:
+            claimed = None
+        self._folders_cache = (now, claimed)
+        return claimed
 
     def lookup(self, code: str) -> dict | None:
         key = code.strip().upper()
@@ -303,13 +336,19 @@ def make_watermarked_preview(src_path: Path, cache_dir: Path, max_width: int = 9
             pass
 
 
-def list_images(directory: Path | None, root_dir: Path | None = None, recursive: bool = True) -> list[dict]:
+def list_images(
+    directory: Path | None,
+    root_dir: Path | None = None,
+    recursive: bool = True,
+    excluded_top_dirs: set[str] | None = None,
+) -> list[dict]:
     items = []
     if not directory or not directory.is_dir():
         return items
     base_check = root_dir or directory
+    blocked_top = excluded_top_dirs or set()
 
-    def _walk(curr: Path):
+    def _walk(curr: Path, depth: int):
         try:
             entries = sorted(curr.iterdir(), key=lambda p: p.name.lower())
         except OSError:
@@ -320,10 +359,13 @@ def list_images(directory: Path | None, root_dir: Path | None = None, recursive:
             if entry.is_dir():
                 if not recursive:
                     continue
-                if entry.name.lower() in EXCLUDED_SUBDIR_NAMES:
+                low = entry.name.lower()
+                if low in EXCLUDED_SUBDIR_NAMES:
+                    continue
+                if depth == 0 and low in blocked_top:
                     continue
                 if is_within(base_check, entry) and is_within(directory, entry):
-                    _walk(entry)
+                    _walk(entry, depth + 1)
             elif entry.is_file() and entry.suffix.lower() in IMAGE_EXTS:
                 if not is_within(base_check, entry):
                     continue
@@ -337,7 +379,7 @@ def list_images(directory: Path | None, root_dir: Path | None = None, recursive:
                     'size_mb': size_mb,
                 })
 
-    _walk(directory)
+    _walk(directory, 0)
     return items
 
 
@@ -399,7 +441,14 @@ def create_handler(root_dir: Path, authorizer: GalleryAuthorizer, log_cb=None):
                 return self._send_json(404, {'error': f"Dossier introuvable: {folder}"})
 
             if parsed.path == '/api/photos':
-                photos = list_images(shoot_dir, root_dir=root_dir, recursive=True)
+                if not folder and authorizer.enabled:
+                    claimed = authorizer.claimed_folders()
+                    if claimed is None:
+                        photos = list_images(shoot_dir, root_dir=root_dir, recursive=False)
+                    else:
+                        photos = list_images(shoot_dir, root_dir=root_dir, recursive=True, excluded_top_dirs=claimed)
+                else:
+                    photos = list_images(shoot_dir, root_dir=root_dir, recursive=True)
                 can_download = (not authorizer.enabled) or bool(gallery and gallery.get('download_enabled'))
                 final_dir = find_final_dir(root_dir, shoot_dir) if can_download else None
                 finals = list_images(final_dir, root_dir=root_dir, recursive=False) if final_dir else []
@@ -420,6 +469,11 @@ def create_handler(root_dir: Path, authorizer: GalleryAuthorizer, log_cb=None):
                 rel_parts = [p.lower() for p in target.relative_to(shoot_dir).parts[:-1]]
                 if any(p in EXCLUDED_SUBDIR_NAMES or p.startswith('.') for p in rel_parts):
                     return self._send_json(403, {'error': 'Accès refusé'})
+                # For root galleries (folder == ''), block subfolders claimed by other galleries
+                if not folder and rel_parts and authorizer.enabled:
+                    claimed = authorizer.claimed_folders()
+                    if claimed is None or rel_parts[0] in claimed:
+                        return self._send_json(403, {'error': 'Accès refusé à ce dossier'})
                 try:
                     w = int(qs.get('w', ['900'])[0])
                     w = max(240, min(1100, w))
