@@ -262,6 +262,7 @@ class VisualBridgeApp:
         self._lock = threading.Lock()
         self._sync_lock = threading.Lock()
         self._live_url = ''
+        self._session_code = ''
         self._synced_target = ('', '')
         self.stop_event = threading.Event()
 
@@ -407,10 +408,11 @@ class VisualBridgeApp:
             insertbackground=GOLD, relief='flat',
         ).pack(side='left', fill='x', expand=True, ipady=4, padx=(0, 8))
         tk.Label(row3a, text='Code galerie', font=('Segoe UI', 8), fg=TEXT_MUTED, bg=BG_CARD).pack(side='left', padx=(0, 4))
-        tk.Entry(
+        self.code_entry = tk.Entry(
             row3a, textvariable=self.code_var, font=('Consolas', 9), bg=BG_INPUT, fg=GOLD,
-            insertbackground=GOLD, relief='flat', width=11,
-        ).pack(side='right', ipady=4)
+            insertbackground=GOLD, relief='flat', width=11, disabledbackground=BG_INPUT, disabledforeground=TEXT_MUTED,
+        )
+        self.code_entry.pack(side='right', ipady=4)
 
         row3b = tk.Frame(card3, bg=BG_CARD)
         row3b.pack(fill='x', pady=(2, 4))
@@ -509,11 +511,12 @@ class VisualBridgeApp:
             })
             self._ui(lambda: self.pass_var.set(''))
             self._set_sync_status(f'Auto-sync activé ({email}) ! Le lien sera mis à jour automatiquement.', GREEN)
-            # If currently online with a verified live URL, sync it safely under _sync_lock
+            # If currently online with a verified live URL, sync the active session's bound gallery code safely
             with self._lock:
                 live_url = self._live_url
-            if live_url:
-                ok, msg = self._sync_live_url(self.sb_url, self.sb_key, live_url, code_filter)
+                bound_code = self._session_code
+            if live_url and bound_code:
+                ok, msg = self._sync_live_url(self.sb_url, self.sb_key, live_url, bound_code)
                 if ok:
                     self._set_badge('● EN LIGNE • SYNC ✓', GREEN)
                     self._set_sync_status(f'Sync Admin ✓ ({msg})', GREEN)
@@ -574,11 +577,14 @@ class VisualBridgeApp:
                 messagebox.showwarning('Dossier requis', 'Veuillez choisir le dossier contenant vos photos.')
                 return
 
-        save_config({'last_folder': folder, 'code_filter': self.code_var.get().strip().upper()})
+        session_code = self.code_var.get().strip().upper()
+        self.code_var.set(session_code)
+        save_config({'last_folder': folder, 'code_filter': session_code})
 
         with self._lock:
             self._session_id += 1
             session_id = self._session_id
+            self._session_code = session_code
             stop_event = threading.Event()
             self.stop_event = stop_event
         self.running = True
@@ -586,13 +592,14 @@ class VisualBridgeApp:
         self.url_var.set('')
         self.copy_btn.configure(state='disabled')
         self.pick_btn.configure(state='disabled')
+        self.code_entry.configure(state='disabled')
         self.action_btn.configure(text='Arrêter le partage', bg='#DC2626', fg=TEXT_MAIN, activebackground='#B91C1C')
         self._set_badge('● CONNEXION...', GOLD)
         self._set_status('Démarrage du serveur local sécurisé...', GOLD)
 
         threading.Thread(
             target=self._run_worker,
-            args=(Path(folder).resolve(), session_id, stop_event),
+            args=(Path(folder).resolve(), session_id, stop_event, session_code),
             daemon=True,
         ).start()
 
@@ -600,7 +607,7 @@ class VisualBridgeApp:
         with self._lock:
             return session_id == self._session_id and not stop_event.is_set()
 
-    def _run_worker(self, root_dir: Path, session_id: int, stop_event: threading.Event):
+    def _run_worker(self, root_dir: Path, session_id: int, stop_event: threading.Event, session_code: str):
         if not ensure_pillow(lambda m: self._set_status(m, GOLD) if self._is_active_session(session_id, stop_event) else None):
             self._fail('Pillow est requis pour protéger les photos avec filigrane (pip install pillow).', session_id, stop_event)
             return
@@ -693,8 +700,8 @@ class VisualBridgeApp:
                         self._synced_target = ('', '')
                     connected = True
                     reconnect_attempt = 0
-                    self._on_tunnel_ready(url, session_id, stop_event, sb_url, sb_key)
-                    self._watch_tunnel(url, proc, session_id, stop_event, sb_url, sb_key)
+                    self._on_tunnel_ready(url, session_id, stop_event, sb_url, sb_key, session_code)
+                    self._watch_tunnel(url, proc, session_id, stop_event, sb_url, sb_key, session_code)
                     with self._lock:
                         if session_id == self._session_id and self._live_url == url:
                             self._live_url = ''
@@ -723,7 +730,7 @@ class VisualBridgeApp:
                 if stop_event.wait(timeout=wait_sec):
                     return
 
-    def _watch_tunnel(self, url: str, proc, session_id: int, stop_event: threading.Event, sb_url: str, sb_key: str):
+    def _watch_tunnel(self, url: str, proc, session_id: int, stop_event: threading.Event, sb_url: str, sb_key: str, session_code: str):
         """Monitor active tunnel health every 45s and retry pending Supabase sync every 15s."""
         consecutive_failures = 0
         next_check = time.monotonic() + 45.0
@@ -733,11 +740,10 @@ class VisualBridgeApp:
                 return
             now = time.monotonic()
             if now >= next_sync_retry:
-                code_filter = self.code_var.get().strip().upper()
                 with self._lock:
-                    needs_sync = (self._live_url == url and self._synced_target != (url, code_filter))
-                if needs_sync and code_filter and load_config().get('refresh_token'):
-                    ok, msg = self._sync_live_url(sb_url, sb_key, url, code_filter)
+                    needs_sync = (self._live_url == url and self._synced_target != (url, session_code))
+                if needs_sync and session_code and load_config().get('refresh_token'):
+                    ok, msg = self._sync_live_url(sb_url, sb_key, url, session_code)
                     if ok and self._is_active_session(session_id, stop_event):
                         self._set_badge('● EN LIGNE • SYNC ✓', GREEN)
                         self._set_sync_status(f'Lien mis à jour automatiquement dans Admin ({msg}).', GREEN)
@@ -821,12 +827,11 @@ class VisualBridgeApp:
         self._kill_proc(proc)
         return None, None, f'le lien ne répond pas ({err})'
 
-    def _on_tunnel_ready(self, url: str, session_id: int, stop_event: threading.Event, sb_url: str, sb_key: str):
-        # Attempt automatic Supabase Admin sync if logged in and gallery code is set
-        code_filter = self.code_var.get().strip().upper()
+    def _on_tunnel_ready(self, url: str, session_id: int, stop_event: threading.Event, sb_url: str, sb_key: str, session_code: str):
+        # Attempt automatic Supabase Admin sync if logged in and gallery code is bound to this session
         synced_ok, sync_msg = (False, '')
         if load_config().get('refresh_token'):
-            synced_ok, sync_msg = self._sync_live_url(sb_url, sb_key, url, code_filter)
+            synced_ok, sync_msg = self._sync_live_url(sb_url, sb_key, url, session_code)
 
         def _apply():
             if not self._is_active_session(session_id, stop_event):
@@ -864,6 +869,7 @@ class VisualBridgeApp:
                 return
             self.running = False
             self.pick_btn.configure(state='normal')
+            self.code_entry.configure(state='normal')
             self.copy_btn.configure(state='disabled', bg='#262626', fg=TEXT_MAIN)
             self.action_btn.configure(text='Démarrer le partage', bg=GOLD, fg='#0A0A0A', activebackground=GOLD_HOVER)
             self.badge.configure(text='● ERREUR', fg=RED)
@@ -880,6 +886,7 @@ class VisualBridgeApp:
         self.running = False
         self.url_var.set('')
         self.pick_btn.configure(state='normal')
+        self.code_entry.configure(state='normal')
         self.copy_btn.configure(state='disabled', bg='#262626', fg=TEXT_MAIN)
         self.action_btn.configure(text='Démarrer le partage', bg=GOLD, fg='#0A0A0A', activebackground=GOLD_HOVER)
         self._set_badge('● HORS LIGNE', TEXT_MUTED)
@@ -900,6 +907,7 @@ class VisualBridgeApp:
     def _cleanup_runtime(self):
         with self._lock:
             self._live_url = ''
+            self._session_code = ''
             self._synced_target = ('', '')
             proc = self.tunnel_proc
             self.tunnel_proc = None
