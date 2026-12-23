@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-VISUAL. Photo Bridge — Application graphique 1-clic (Windows / Mac / Linux)
+CVisual Photo Bridge — Application graphique 1-clic (Windows / Mac / Linux)
 - Aucune commande PowerShell, aucune fenetre noire
 - Auto-reconnexion automatique du tunnel HTTPS + surveillance sante
 - Auto-mise a jour automatique du lien bridge_url dans Supabase Admin (optionnel)
@@ -169,7 +169,7 @@ def sync_bridge_url_to_supabase(
     access_token = session['access_token']
     clean_code = code_filter.strip().upper()
     if not clean_code:
-        return False, 'Code galerie requis pour auto-sync (ex: VIS-4829)'
+        return False, 'Code galerie requis pour auto-sync (ex: CVIS-4829)'
     query = urllib.parse.urlencode({'access_code': f'ilike.{clean_code}'})
 
     payload = json.dumps({
@@ -234,7 +234,7 @@ def ensure_pillow(status_cb) -> bool:
 class VisualBridgeApp:
     def __init__(self, root: tk.Tk):
         self.root = root
-        self.root.title('VISUAL. — Pont Photo Local')
+        self.root.title('CVisual — Pont Photo Local')
         self.root.geometry('560x585')
         self.root.resizable(False, False)
         self.root.configure(bg=BG_DARK)
@@ -276,7 +276,7 @@ class VisualBridgeApp:
 
         title_row = tk.Frame(header, bg=BG_DARK)
         title_row.pack(fill='x')
-        tk.Label(title_row, text='VISUAL', font=('Segoe UI', 20, 'bold'), fg=TEXT_MAIN, bg=BG_DARK).pack(side='left')
+        tk.Label(title_row, text='CVISUAL', font=('Segoe UI', 20, 'bold'), fg=TEXT_MAIN, bg=BG_DARK).pack(side='left')
         tk.Label(title_row, text='.', font=('Segoe UI', 22, 'bold'), fg=GOLD, bg=BG_DARK).pack(side='left')
 
         self.badge = tk.Label(

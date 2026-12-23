@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CVisual / Visual. Local Photo Bridge
+CVisual Local Photo Bridge
 ------------------------------------
 Serves heavy local shoot folders from the photographer's laptop without uploading
 gigabytes to the cloud:
@@ -303,7 +303,7 @@ def make_watermarked_preview(src_path: Path, cache_dir: Path, max_width: int = 9
             except Exception:
                 font = ImageFont.load_default()
 
-        text = "VISUAL.  •  APERCU"
+        text = "CVISUAL  •  APERCU"
         tmp_draw = ImageDraw.Draw(Image.new('RGBA', (10, 10)))
         bbox = tmp_draw.textbbox((0, 0), text, font=font)
         tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
@@ -517,7 +517,7 @@ def create_handler(root_dir: Path, authorizer: GalleryAuthorizer, log_cb=None):
             return self._send_json(404, {'error': 'Endpoint inconnu'})
 
         def log_message(self, fmt, *args):
-            msg = f"[Visual Bridge] {self.address_string()} - {fmt % args}"
+            msg = f"[CVisual Bridge] {self.address_string()} - {fmt % args}"
             if log_cb:
                 try:
                     log_cb(msg)
@@ -557,7 +557,7 @@ def main():
     authorizer = GalleryAuthorizer(sb_url, sb_key, enabled=not args.no_auth)
 
     print("=" * 60)
-    print("  VISUAL. Local Photo Bridge — ACTIF")
+    print("  CVisual Local Photo Bridge — ACTIF")
     print(f"  Dossier racine : {root}")
     print(f"  Port local     : http://localhost:{args.port}")
     print(f"  Watermark PIL  : ACTIF (compression + filigrane obligatoires)")
@@ -568,7 +568,7 @@ def main():
     try:
         server.serve_forever()
     except KeyboardInterrupt:
-        print("\nArrêt du Visual. Photo Bridge.")
+        print("\nArrêt du CVisual Photo Bridge.")
         server.server_close()
 
 

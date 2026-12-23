@@ -1,11 +1,11 @@
 @echo off
 setlocal
-title VISUAL. Photo Bridge
+title CVisual Photo Bridge
 
 REM Create a Desktop shortcut automatically on first launch for 1-click access
 set "VB_TARGET=%~f0"
 set "VB_WORKDIR=%~dp0"
-powershell -NoProfile -Command "$desk = [Environment]::GetFolderPath('Desktop'); if ($desk) { $lnk = Join-Path $desk 'VISUAL Photo Bridge.lnk'; if (-not (Test-Path -LiteralPath $lnk)) { $ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut($lnk); $s.TargetPath = $env:VB_TARGET; $s.WorkingDirectory = $env:VB_WORKDIR; $s.WindowStyle = 7; $s.Description = 'VISUAL. Pont Photo Local (Selection Client)'; $s.Save() } }" >nul 2>&1
+powershell -NoProfile -Command "$desk = [Environment]::GetFolderPath('Desktop'); if ($desk) { $lnk = Join-Path $desk 'CVisual Photo Bridge.lnk'; if (-not (Test-Path -LiteralPath $lnk)) { $ws = New-Object -ComObject WScript.Shell; $s = $ws.CreateShortcut($lnk); $s.TargetPath = $env:VB_TARGET; $s.WorkingDirectory = $env:VB_WORKDIR; $s.WindowStyle = 7; $s.Description = 'CVisual Pont Photo Local (Selection Client)'; $s.Save() } }" >nul 2>&1
 
 where pythonw >nul 2>nul
 if %errorlevel%==0 (
