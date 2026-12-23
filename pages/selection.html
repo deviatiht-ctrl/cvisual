@@ -198,6 +198,7 @@
         let currentFilter = 'all';
         let visibleList = [];
         let lbIdx = -1;
+        let activeGalleryToken = 0;
 
         function escapeHtml(str) {
             return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -232,6 +233,9 @@
             errEl.classList.add('hidden');
             if (!code) return;
 
+            clearOfflineRetry();
+            const openToken = ++activeGalleryToken;
+
             const btn = document.getElementById('unlockBtn');
             btn.disabled = true;
             btn.innerHTML = '<span>Chargement...</span>';
@@ -249,11 +253,13 @@
                     return;
                 }
 
+                if (openToken !== activeGalleryToken) return;
                 gallery = g;
                 const { data: sels } = await sb
                     .from('cvisual_photo_selections')
                     .select('filename')
                     .eq('gallery_id', g.id);
+                if (openToken !== activeGalleryToken) return;
 
                 selectedSet = new Set((sels || []).map(s => s.filename));
 
@@ -322,20 +328,25 @@
 
         async function retryGalleryConnection(silent = false) {
             if (!gallery || !gallery.access_code) return;
+            const token = activeGalleryToken;
+            const expectedCode = gallery.access_code;
             try {
                 const { data: fresh } = await sb
                     .from('cvisual_photo_galleries')
                     .select('*')
-                    .ilike('access_code', gallery.access_code)
+                    .ilike('access_code', expectedCode)
                     .maybeSingle();
-                if (fresh) {
+                if (token !== activeGalleryToken || !gallery) return;
+                if (fresh && fresh.id === gallery.id) {
                     gallery = fresh;
                 }
             } catch (_) {}
-            await fetchBridgePhotos(silent);
+            if (token !== activeGalleryToken || !gallery) return;
+            await fetchBridgePhotos(silent, token);
         }
 
-        async function fetchBridgePhotos(silent = false) {
+        async function fetchBridgePhotos(silent = false, reqToken = activeGalleryToken) {
+            if (reqToken !== activeGalleryToken || !gallery) return;
             const grid = document.getElementById('photosGrid');
             const offline = document.getElementById('offlineBanner');
             const finalSec = document.getElementById('finalDownloadsSection');
@@ -357,8 +368,10 @@
                 const folder = encodeURIComponent(gallery.folder_name || '');
                 const code = encodeURIComponent(gallery.access_code || '');
                 const res = await fetch(`${base}/api/photos?code=${code}&folder=${folder}`);
+                if (reqToken !== activeGalleryToken || !gallery) return;
                 if (!res.ok) throw new Error('Bridge HTTP ' + res.status);
                 const data = await res.json();
+                if (reqToken !== activeGalleryToken || !gallery) return;
                 clearOfflineRetry();
                 offline.classList.add('hidden');
                 allPhotos = data.photos || [];
@@ -368,6 +381,7 @@
                 renderFinalDownloads();
                 renderGrid();
             } catch (e) {
+                if (reqToken !== activeGalleryToken || !gallery) return;
                 showOfflineState();
             }
         }
@@ -545,6 +559,7 @@
         }
 
         function resetToGate() {
+            activeGalleryToken++;
             clearOfflineRetry();
             gallery = null;
             allPhotos = [];
