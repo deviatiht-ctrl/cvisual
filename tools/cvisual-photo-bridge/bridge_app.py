@@ -394,12 +394,15 @@ class VisualBridgeApp:
 
         # Try tunnels in order and self-verify each one before displaying it
         candidates = []
-        if shutil.which('ssh'):
+        known_hosts = SCRIPT_DIR / 'localhost_run_known_hosts'
+        if shutil.which('ssh') and known_hosts.is_file():
             candidates.append((
                 'localhost.run',
                 [
                     'ssh', '-T',
-                    '-o', 'StrictHostKeyChecking=no',
+                    '-o', 'StrictHostKeyChecking=yes',
+                    '-o', f'UserKnownHostsFile="{known_hosts}"',
+                    '-o', 'GlobalKnownHostsFile=none',
                     '-o', 'ServerAliveInterval=30',
                     '-o', 'ExitOnForwardFailure=yes',
                     '-R', f'80:127.0.0.1:{port}',
