@@ -39,8 +39,9 @@ except ImportError:
 try:
     import pillow_heif
     pillow_heif.register_heif_opener()
+    HAS_HEIF = True
 except ImportError:
-    pass
+    HAS_HEIF = False
 
 try:
     import rawpy
@@ -50,8 +51,13 @@ except ImportError:
 
 STANDARD_IMAGE_EXTS = {
     '.jpg', '.jpeg', '.jpe', '.jfif', '.png', '.webp',
-    '.gif', '.bmp', '.tif', '.tiff', '.heic', '.heif', '.avif',
+    '.gif', '.bmp', '.tif', '.tiff',
 }
+if HAS_HEIF:
+    STANDARD_IMAGE_EXTS |= {'.heic', '.heif', '.avif'}
+elif HAS_PIL and '.avif' in Image.registered_extensions():
+    STANDARD_IMAGE_EXTS.add('.avif')
+
 RAW_EXTS = {
     '.raw', '.cr2', '.cr3', '.nef', '.nrw', '.arw', '.srf', '.sr2',
     '.dng', '.raf', '.orf', '.rw2', '.pef', '.srw', '.3fr', '.rwl',
@@ -59,6 +65,7 @@ RAW_EXTS = {
 }
 IMAGE_EXTS = STANDARD_IMAGE_EXTS | RAW_EXTS
 FINAL_DIR_NAMES = ('final', 'retouche', 'retouches', 'finals')
+EXCLUDED_SUBDIR_NAMES = FINAL_DIR_NAMES + ('a_retoucher',)
 CACHE_DIR_NAME = '.cvisual_cache'
 
 
@@ -313,7 +320,7 @@ def list_images(directory: Path | None, root_dir: Path | None = None, recursive:
             if entry.is_dir():
                 if not recursive:
                     continue
-                if entry.name.lower() in FINAL_DIR_NAMES:
+                if entry.name.lower() in EXCLUDED_SUBDIR_NAMES:
                     continue
                 if is_within(base_check, entry) and is_within(directory, entry):
                     _walk(entry)
@@ -367,7 +374,7 @@ def create_handler(root_dir: Path, authorizer: GalleryAuthorizer, log_cb=None):
             if parsed.path == '/api/health':
                 folders = [
                     p.name for p in sorted(root_dir.iterdir(), key=lambda x: x.name.lower())
-                    if p.is_dir() and not p.name.startswith('.') and p.name.lower() not in FINAL_DIR_NAMES and is_within(root_dir, p)
+                    if p.is_dir() and not p.name.startswith('.') and p.name.lower() not in EXCLUDED_SUBDIR_NAMES and is_within(root_dir, p)
                 ]
                 return self._send_json(200, {
                     'ok': True,
@@ -409,9 +416,9 @@ def create_handler(root_dir: Path, authorizer: GalleryAuthorizer, log_cb=None):
                 target = safe_resolve(shoot_dir, filename)
                 if not target or not target.is_file() or not is_within(root_dir, target) or target.suffix.lower() not in IMAGE_EXTS:
                     return self._send_json(404, {'error': 'Photo introuvable'})
-                # Prevent serving unretouched/retouched files from final/ via /api/preview
+                # Prevent serving files from final/ or A_Retoucher/ via /api/preview
                 rel_parts = [p.lower() for p in target.relative_to(shoot_dir).parts[:-1]]
-                if any(p in FINAL_DIR_NAMES or p.startswith('.') for p in rel_parts):
+                if any(p in EXCLUDED_SUBDIR_NAMES or p.startswith('.') for p in rel_parts):
                     return self._send_json(403, {'error': 'Accès refusé'})
                 try:
                     w = int(qs.get('w', ['900'])[0])
