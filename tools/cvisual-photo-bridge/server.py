@@ -207,7 +207,7 @@ def list_images(directory: Path | None) -> list[dict]:
     return items
 
 
-def create_handler(root_dir: Path, authorizer: GalleryAuthorizer):
+def create_handler(root_dir: Path, authorizer: GalleryAuthorizer, log_cb=None):
     cache_dir = root_dir / CACHE_DIR_NAME
 
     class BridgeHandler(BaseHTTPRequestHandler):
@@ -322,7 +322,17 @@ def create_handler(root_dir: Path, authorizer: GalleryAuthorizer):
             return self._send_json(404, {'error': 'Endpoint inconnu'})
 
         def log_message(self, fmt, *args):
-            sys.stdout.write(f"[Visual Bridge] {self.address_string()} - {fmt % args}\n")
+            msg = f"[Visual Bridge] {self.address_string()} - {fmt % args}"
+            if log_cb:
+                try:
+                    log_cb(msg)
+                except Exception:
+                    pass
+            elif sys.stdout:
+                try:
+                    sys.stdout.write(msg + "\n")
+                except Exception:
+                    pass
 
     return BridgeHandler
 
