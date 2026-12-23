@@ -168,10 +168,9 @@ def sync_bridge_url_to_supabase(
 
     access_token = session['access_token']
     clean_code = code_filter.strip().upper()
-    if clean_code:
-        query = urllib.parse.urlencode({'access_code': f'ilike.{clean_code}'})
-    else:
-        query = urllib.parse.urlencode({'id': 'gt.0'})
+    if not clean_code:
+        return False, 'Code galerie requis pour auto-sync (ex: VIS-4829)'
+    query = urllib.parse.urlencode({'access_code': f'ilike.{clean_code}'})
 
     payload = json.dumps({
         'bridge_url': bridge_url.rstrip('/'),
@@ -402,7 +401,7 @@ class VisualBridgeApp:
             row3a, textvariable=self.email_var, font=('Segoe UI', 9), bg=BG_INPUT, fg=TEXT_MAIN,
             insertbackground=GOLD, relief='flat',
         ).pack(side='left', fill='x', expand=True, ipady=4, padx=(0, 8))
-        tk.Label(row3a, text='Code (opt.)', font=('Segoe UI', 8), fg=TEXT_MUTED, bg=BG_CARD).pack(side='left', padx=(0, 4))
+        tk.Label(row3a, text='Code galerie', font=('Segoe UI', 8), fg=TEXT_MUTED, bg=BG_CARD).pack(side='left', padx=(0, 4))
         tk.Entry(
             row3a, textvariable=self.code_var, font=('Consolas', 9), bg=BG_INPUT, fg=GOLD,
             insertbackground=GOLD, relief='flat', width=11,
