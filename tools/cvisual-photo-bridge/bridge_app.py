@@ -111,6 +111,8 @@ class VisualBridgeApp:
         self.http_server = None
         self.tunnel_proc = None
         self.running = False
+        self._session_id = 0
+        self._lock = threading.Lock()
         self.stop_event = threading.Event()
 
         self._build_ui()
@@ -325,8 +327,12 @@ class VisualBridgeApp:
                 messagebox.showwarning('Dossier requis', 'Veuillez choisir le dossier contenant vos photos.')
                 return
 
+        with self._lock:
+            self._session_id += 1
+            session_id = self._session_id
+            stop_event = threading.Event()
+            self.stop_event = stop_event
         self.running = True
-        self.stop_event.clear()
         self.url_var.set('')
         self.copy_btn.configure(state='disabled')
         self.pick_btn.configure(state='disabled')
@@ -334,11 +340,22 @@ class VisualBridgeApp:
         self._set_badge('● CONNEXION...', GOLD)
         self._set_status('Démarrage du serveur local sécurisé...', GOLD)
 
-        threading.Thread(target=self._run_worker, args=(Path(folder).resolve(),), daemon=True).start()
+        threading.Thread(
+            target=self._run_worker,
+            args=(Path(folder).resolve(), session_id, stop_event),
+            daemon=True,
+        ).start()
 
-    def _run_worker(self, root_dir: Path):
-        if not ensure_pillow(lambda m: self._set_status(m, GOLD)):
-            self._fail('Pillow est requis pour protéger les photos avec filigrane (pip install pillow).')
+    def _is_active_session(self, session_id: int, stop_event: threading.Event) -> bool:
+        with self._lock:
+            return session_id == self._session_id and not stop_event.is_set()
+
+    def _run_worker(self, root_dir: Path, session_id: int, stop_event: threading.Event):
+        if not ensure_pillow(lambda m: self._set_status(m, GOLD) if self._is_active_session(session_id, stop_event) else None):
+            self._fail('Pillow est requis pour protéger les photos avec filigrane (pip install pillow).', session_id, stop_event)
+            return
+
+        if not self._is_active_session(session_id, stop_event):
             return
 
         # Import bridge server module after Pillow is verified
@@ -347,7 +364,7 @@ class VisualBridgeApp:
         importlib.reload(bridge_server)
 
         if not bridge_server.HAS_PIL:
-            self._fail('Pillow introuvable. Impossible de démarrer sans filigrane.')
+            self._fail('Pillow introuvable. Impossible de démarrer sans filigrane.', session_id, stop_event)
             return
 
         sb_url, sb_key = bridge_server.load_supabase_config()
@@ -362,13 +379,17 @@ class VisualBridgeApp:
             srv = ThreadingHTTPServer(('127.0.0.1', 0), handler_cls)
             port = srv.server_address[1]
 
-        self.http_server = srv
+        with self._lock:
+            if session_id != self._session_id or stop_event.is_set():
+                srv.server_close()
+                return
+            self.http_server = srv
         threading.Thread(target=srv.serve_forever, daemon=True).start()
 
         # Verify local server responds before opening tunnel
         ok_local, err_local = verify_health(f'http://127.0.0.1:{port}', timeout=5.0)
         if not ok_local:
-            self._fail(f'Le serveur local ne répond pas ({err_local}).')
+            self._fail(f'Le serveur local ne répond pas ({err_local}).', session_id, stop_event)
             return
 
         # Try tunnels in order and self-verify each one before displaying it
@@ -394,28 +415,30 @@ class VisualBridgeApp:
             ))
 
         if not candidates:
-            self._fail("Aucun outil tunnel trouvé (ssh ou cloudflared requis).")
+            self._fail("Aucun outil tunnel trouvé (ssh ou cloudflared requis).", session_id, stop_event)
             return
 
         last_err = ''
         for name, cmd, pattern in candidates:
-            if self.stop_event.is_set():
+            if not self._is_active_session(session_id, stop_event):
                 return
             self._set_status(f'Ouverture du tunnel HTTPS ({name})...', GOLD)
-            url, proc, err = self._launch_and_verify_tunnel(cmd, pattern)
+            url, proc, err = self._launch_and_verify_tunnel(cmd, pattern, session_id, stop_event)
             if url and proc:
-                self.tunnel_proc = proc
-                self._on_tunnel_ready(url)
+                if not self._is_active_session(session_id, stop_event):
+                    self._kill_proc(proc)
+                    return
+                self._on_tunnel_ready(url, session_id, stop_event)
                 # Keep monitoring process until stopped
                 proc.wait()
-                if not self.stop_event.is_set():
-                    self._fail(f'Le tunnel {name} a été interrompu. Cliquez sur Démarrer pour reconnecter.')
+                if self._is_active_session(session_id, stop_event):
+                    self._fail(f'Le tunnel {name} a été interrompu. Cliquez sur Démarrer pour reconnecter.', session_id, stop_event)
                 return
             last_err = f'{name}: {err}'
 
-        self._fail(f'Impossible de créer un tunnel HTTPS actif ({last_err}). Vérifiez votre connexion Internet.')
+        self._fail(f'Impossible de créer un tunnel HTTPS actif ({last_err}). Vérifiez votre connexion Internet.', session_id, stop_event)
 
-    def _launch_and_verify_tunnel(self, cmd: list[str], pattern: re.Pattern):
+    def _launch_and_verify_tunnel(self, cmd: list[str], pattern: re.Pattern, session_id: int, stop_event: threading.Event):
         try:
             proc = subprocess.Popen(
                 cmd,
@@ -430,6 +453,12 @@ class VisualBridgeApp:
         except Exception as exc:
             return None, None, str(exc)
 
+        with self._lock:
+            if session_id != self._session_id or stop_event.is_set():
+                self._kill_proc(proc)
+                return None, None, 'annulé'
+            self.tunnel_proc = proc
+
         found_url = None
         url_event = threading.Event()
 
@@ -437,7 +466,7 @@ class VisualBridgeApp:
             nonlocal found_url
             assert proc.stdout is not None
             for line in proc.stdout:
-                if self.stop_event.is_set():
+                if stop_event.is_set():
                     break
                 if not found_url:
                     m = pattern.search(line)
@@ -447,26 +476,42 @@ class VisualBridgeApp:
 
         threading.Thread(target=_reader, daemon=True).start()
 
-        if not url_event.wait(timeout=18.0) or not found_url:
+        # Poll url_event in short intervals so Stop/Close aborts immediately
+        deadline = time.monotonic() + 18.0
+        while not url_event.is_set() and time.monotonic() < deadline:
+            if not self._is_active_session(session_id, stop_event):
+                self._kill_proc(proc)
+                return None, None, 'annulé'
+            if proc.poll() is not None:
+                break
+            url_event.wait(timeout=0.25)
+
+        if not found_url:
             self._kill_proc(proc)
             return None, None, 'délai dépassé pour obtenir un lien'
 
         # Self-verify that the public HTTPS tunnel actually reaches /api/health
-        self._set_status(f'Vérification du lien {found_url} ...', GOLD)
+        if self._is_active_session(session_id, stop_event):
+            self._set_status(f'Vérification du lien {found_url} ...', GOLD)
+        err = ''
         for _ in range(4):
-            if self.stop_event.is_set():
+            if not self._is_active_session(session_id, stop_event):
                 self._kill_proc(proc)
                 return None, None, 'annulé'
             ok, err = verify_health(found_url, timeout=8.0)
             if ok:
                 return found_url, proc, ''
-            time.sleep(2.0)
+            if stop_event.wait(timeout=2.0):
+                self._kill_proc(proc)
+                return None, None, 'annulé'
 
         self._kill_proc(proc)
         return None, None, f'le lien ne répond pas ({err})'
 
-    def _on_tunnel_ready(self, url: str):
+    def _on_tunnel_ready(self, url: str, session_id: int, stop_event: threading.Event):
         def _apply():
+            if not self._is_active_session(session_id, stop_event):
+                return
             self.url_var.set(url)
             self.copy_btn.configure(state='normal', bg=GOLD, fg='#0A0A0A', activebackground=GOLD_HOVER)
             self.badge.configure(text='● EN LIGNE', fg=GREEN)
@@ -479,9 +524,13 @@ class VisualBridgeApp:
             self.status_lbl.configure(fg=GREEN)
         self._ui(_apply)
 
-    def _fail(self, message: str):
+    def _fail(self, message: str, session_id: int, stop_event: threading.Event):
+        if not self._is_active_session(session_id, stop_event):
+            return
         self._cleanup_runtime()
         def _apply():
+            if not self._is_active_session(session_id, stop_event):
+                return
             self.running = False
             self.pick_btn.configure(state='normal')
             self.copy_btn.configure(state='disabled', bg='#262626', fg=TEXT_MAIN)
@@ -492,7 +541,9 @@ class VisualBridgeApp:
         self._ui(_apply)
 
     def _stop_bridge(self):
-        self.stop_event.set()
+        with self._lock:
+            self._session_id += 1
+            self.stop_event.set()
         self._cleanup_runtime()
         self.running = False
         self.url_var.set('')
@@ -515,18 +566,23 @@ class VisualBridgeApp:
                     pass
 
     def _cleanup_runtime(self):
-        self._kill_proc(self.tunnel_proc)
-        self.tunnel_proc = None
-        if self.http_server:
+        with self._lock:
+            proc = self.tunnel_proc
+            self.tunnel_proc = None
+            srv = self.http_server
+            self.http_server = None
+        self._kill_proc(proc)
+        if srv:
             try:
-                self.http_server.shutdown()
-                self.http_server.server_close()
+                srv.shutdown()
+                srv.server_close()
             except Exception:
                 pass
-            self.http_server = None
 
     def _on_close(self):
-        self.stop_event.set()
+        with self._lock:
+            self._session_id += 1
+            self.stop_event.set()
         self._cleanup_runtime()
         self.root.destroy()
 
