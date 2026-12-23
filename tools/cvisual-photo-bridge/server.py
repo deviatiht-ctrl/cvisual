@@ -36,8 +36,36 @@ try:
 except ImportError:
     HAS_PIL = False
 
-IMAGE_EXTS = {'.jpg', '.jpeg', '.png', '.webp'}
+try:
+    import pillow_heif
+    pillow_heif.register_heif_opener()
+    HAS_HEIF = True
+except ImportError:
+    HAS_HEIF = False
+
+try:
+    import rawpy
+    HAS_RAWPY = True
+except ImportError:
+    HAS_RAWPY = False
+
+STANDARD_IMAGE_EXTS = {
+    '.jpg', '.jpeg', '.jpe', '.jfif', '.png', '.webp',
+    '.gif', '.bmp', '.tif', '.tiff',
+}
+if HAS_HEIF:
+    STANDARD_IMAGE_EXTS |= {'.heic', '.heif', '.avif'}
+elif HAS_PIL and '.avif' in Image.registered_extensions():
+    STANDARD_IMAGE_EXTS.add('.avif')
+
+RAW_EXTS = {
+    '.raw', '.cr2', '.cr3', '.nef', '.nrw', '.arw', '.srf', '.sr2',
+    '.dng', '.raf', '.orf', '.rw2', '.pef', '.srw', '.3fr', '.rwl',
+    '.kdc', '.dcr', '.mrw', '.iiq', '.erf', '.mef', '.x3f',
+}
+IMAGE_EXTS = STANDARD_IMAGE_EXTS | RAW_EXTS
 FINAL_DIR_NAMES = ('final', 'retouche', 'retouches', 'finals')
+EXCLUDED_SUBDIR_NAMES = FINAL_DIR_NAMES + ('a_retoucher',)
 CACHE_DIR_NAME = '.cvisual_cache'
 
 
@@ -60,6 +88,39 @@ class GalleryAuthorizer:
         self.sb_key = sb_key
         self.enabled = enabled and bool(self.sb_url and self.sb_key)
         self._cache: dict[str, tuple[float, dict | None]] = {}
+        self._folders_cache: tuple[float, set[str] | None] | None = None
+
+    def claimed_folders(self) -> set[str] | None:
+        """Return lowercased top-level folder names assigned to galleries (10s cache), or None on error."""
+        if not self.enabled:
+            return set()
+        now = time.monotonic()
+        if self._folders_cache and (now - self._folders_cache[0]) < 10.0:
+            return self._folders_cache[1]
+        q = urllib.parse.urlencode({
+            'select': 'folder_name',
+            'folder_name': 'not.is.null',
+        })
+        req = urllib.request.Request(
+            f"{self.sb_url}/rest/v1/cvisual_photo_galleries?{q}",
+            headers={
+                'apikey': self.sb_key,
+                'Authorization': f'Bearer {self.sb_key}',
+                'Accept': 'application/json',
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                rows = json.loads(resp.read().decode('utf-8'))
+                claimed = set()
+                for r in rows:
+                    fn = (r.get('folder_name') or '').replace('\\', '/').strip('/').lower()
+                    if fn:
+                        claimed.add(fn.split('/')[0])
+        except Exception:
+            claimed = None
+        self._folders_cache = (now, claimed)
+        return claimed
 
     def lookup(self, code: str) -> dict | None:
         key = code.strip().upper()
@@ -137,6 +198,81 @@ def build_content_disposition(filename: str) -> str:
     return f"attachment; filename=\"{ascii_fallback}\"; filename*=UTF-8''{utf8_encoded}"
 
 
+def extract_embedded_jpeg(src_path: Path) -> Image.Image | None:
+    """Extract the largest embedded JPEG preview from a camera RAW file (CR2/CR3/NEF/ARW/DNG/RAF/ORF/RW2)."""
+    try:
+        data = src_path.read_bytes()
+    except Exception:
+        return None
+
+    best_img = None
+    best_pixels = 0
+    pos = 0
+    n = len(data)
+    # Find JPEG SOI markers followed by valid marker byte (APP0/APP1/DQT/DHT/SOF)
+    while pos < n:
+        soi = data.find(b'\xff\xd8\xff', pos)
+        if soi < 0:
+            break
+        # Locate next EOI marker after SOI; try candidates if embedded thumbnails exist
+        search_from = soi + 3
+        eoi = data.find(b'\xff\xd9', search_from)
+        # Try up to 4 EOI positions in case EXIF inside the preview contains a smaller EOI
+        for _ in range(4):
+            if eoi < 0:
+                break
+            chunk = data[soi:eoi + 2]
+            if len(chunk) >= 8192:
+                try:
+                    im = Image.open(io.BytesIO(chunk))
+                    im.load()
+                    pixels = im.width * im.height
+                    if pixels > best_pixels:
+                        best_pixels = pixels
+                        best_img = im
+                    # Stop expanding once we decoded a large preview (>= 1200px wide)
+                    if im.width >= 1200:
+                        break
+                except Exception:
+                    pass
+            eoi = data.find(b'\xff\xd9', eoi + 2)
+        pos = soi + 3
+
+    return best_img
+
+
+def open_image_for_preview(src_path: Path) -> Image.Image:
+    """Open any standard image or camera RAW file into a Pillow Image for watermarking."""
+    ext = src_path.suffix.lower()
+    if ext in RAW_EXTS:
+        if HAS_RAWPY:
+            try:
+                with rawpy.imread(str(src_path)) as raw:
+                    try:
+                        thumb = raw.extract_thumb()
+                        if thumb.format == rawpy.ThumbFormat.JPEG:
+                            im = Image.open(io.BytesIO(thumb.data))
+                            im.load()
+                            return im
+                        if thumb.format == rawpy.ThumbFormat.BITMAP:
+                            return Image.fromarray(thumb.data)
+                    except Exception:
+                        pass
+                    rgb = raw.postprocess(half_size=True, use_camera_wb=True)
+                    return Image.fromarray(rgb)
+            except Exception:
+                pass
+
+        embedded = extract_embedded_jpeg(src_path)
+        if embedded is not None:
+            return embedded
+
+    # Standard formats (JPG/PNG/WEBP/TIFF/BMP/GIF/HEIC/AVIF) and TIFF-based RAW fallback
+    im = Image.open(src_path)
+    im.load()
+    return im
+
+
 def make_watermarked_preview(src_path: Path, cache_dir: Path, max_width: int = 900) -> bytes:
     """Generate and disk-cache a lightweight watermarked JPEG preview. Requires Pillow."""
     if not HAS_PIL:
@@ -149,7 +285,8 @@ def make_watermarked_preview(src_path: Path, cache_dir: Path, max_width: int = 9
         return cache_file.read_bytes()
 
     cache_dir.mkdir(parents=True, exist_ok=True)
-    with Image.open(src_path) as img:
+    img = open_image_for_preview(src_path)
+    try:
         img = ImageOps.exif_transpose(img).convert('RGB')
         if img.width > max_width:
             ratio = max_width / float(img.width)
@@ -192,18 +329,57 @@ def make_watermarked_preview(src_path: Path, cache_dir: Path, max_width: int = 9
         data = buf.getvalue()
         cache_file.write_bytes(data)
         return data
+    finally:
+        try:
+            img.close()
+        except Exception:
+            pass
 
 
-def list_images(directory: Path | None) -> list[dict]:
+def list_images(
+    directory: Path | None,
+    root_dir: Path | None = None,
+    recursive: bool = True,
+    excluded_top_dirs: set[str] | None = None,
+) -> list[dict]:
     items = []
     if not directory or not directory.is_dir():
         return items
-    for entry in sorted(directory.iterdir(), key=lambda p: p.name.lower()):
-        if entry.is_file() and entry.suffix.lower() in IMAGE_EXTS and not entry.name.startswith('.'):
-            items.append({
-                'name': entry.name,
-                'size_mb': round(entry.stat().st_size / (1024 * 1024), 2),
-            })
+    base_check = root_dir or directory
+    blocked_top = excluded_top_dirs or set()
+
+    def _walk(curr: Path, depth: int):
+        try:
+            entries = sorted(curr.iterdir(), key=lambda p: p.name.lower())
+        except OSError:
+            return
+        for entry in entries:
+            if entry.name.startswith('.'):
+                continue
+            if entry.is_dir():
+                if not recursive:
+                    continue
+                low = entry.name.lower()
+                if low in EXCLUDED_SUBDIR_NAMES:
+                    continue
+                if depth == 0 and low in blocked_top:
+                    continue
+                if is_within(base_check, entry) and is_within(directory, entry):
+                    _walk(entry, depth + 1)
+            elif entry.is_file() and entry.suffix.lower() in IMAGE_EXTS:
+                if not is_within(base_check, entry):
+                    continue
+                try:
+                    size_mb = round(entry.stat().st_size / (1024 * 1024), 2)
+                except OSError:
+                    size_mb = 0.0
+                rel = entry.relative_to(directory).as_posix()
+                items.append({
+                    'name': rel,
+                    'size_mb': size_mb,
+                })
+
+    _walk(directory, 0)
     return items
 
 
@@ -240,7 +416,7 @@ def create_handler(root_dir: Path, authorizer: GalleryAuthorizer, log_cb=None):
             if parsed.path == '/api/health':
                 folders = [
                     p.name for p in sorted(root_dir.iterdir(), key=lambda x: x.name.lower())
-                    if p.is_dir() and not p.name.startswith('.') and p.name.lower() not in FINAL_DIR_NAMES and is_within(root_dir, p)
+                    if p.is_dir() and not p.name.startswith('.') and p.name.lower() not in EXCLUDED_SUBDIR_NAMES and is_within(root_dir, p)
                 ]
                 return self._send_json(200, {
                     'ok': True,
@@ -265,10 +441,17 @@ def create_handler(root_dir: Path, authorizer: GalleryAuthorizer, log_cb=None):
                 return self._send_json(404, {'error': f"Dossier introuvable: {folder}"})
 
             if parsed.path == '/api/photos':
-                photos = list_images(shoot_dir)
+                if not folder and authorizer.enabled:
+                    claimed = authorizer.claimed_folders()
+                    if claimed is None:
+                        photos = list_images(shoot_dir, root_dir=root_dir, recursive=False)
+                    else:
+                        photos = list_images(shoot_dir, root_dir=root_dir, recursive=True, excluded_top_dirs=claimed)
+                else:
+                    photos = list_images(shoot_dir, root_dir=root_dir, recursive=True)
                 can_download = (not authorizer.enabled) or bool(gallery and gallery.get('download_enabled'))
                 final_dir = find_final_dir(root_dir, shoot_dir) if can_download else None
-                finals = list_images(final_dir) if final_dir else []
+                finals = list_images(final_dir, root_dir=root_dir, recursive=False) if final_dir else []
                 return self._send_json(200, {
                     'folder': folder,
                     'total': len(photos),
@@ -277,17 +460,29 @@ def create_handler(root_dir: Path, authorizer: GalleryAuthorizer, log_cb=None):
                 })
 
             if parsed.path == '/api/preview':
-                if not filename or '/' in filename or '\\' in filename:
+                if not filename or filename.startswith(('/', '\\')) or '..' in filename.replace('\\', '/').split('/'):
                     return self._send_json(400, {'error': 'Nom de fichier invalide'})
                 target = safe_resolve(shoot_dir, filename)
-                if not target or not target.is_file() or target.suffix.lower() not in IMAGE_EXTS:
+                if not target or not target.is_file() or not is_within(root_dir, target) or target.suffix.lower() not in IMAGE_EXTS:
                     return self._send_json(404, {'error': 'Photo introuvable'})
+                # Prevent serving files from final/ or A_Retoucher/ via /api/preview
+                rel_parts = [p.lower() for p in target.relative_to(shoot_dir).parts[:-1]]
+                if any(p in EXCLUDED_SUBDIR_NAMES or p.startswith('.') for p in rel_parts):
+                    return self._send_json(403, {'error': 'Accès refusé'})
+                # For root galleries (folder == ''), block subfolders claimed by other galleries
+                if not folder and rel_parts and authorizer.enabled:
+                    claimed = authorizer.claimed_folders()
+                    if claimed is None or rel_parts[0] in claimed:
+                        return self._send_json(403, {'error': 'Accès refusé à ce dossier'})
                 try:
                     w = int(qs.get('w', ['900'])[0])
                     w = max(240, min(1100, w))
                 except ValueError:
                     w = 900
-                data = make_watermarked_preview(target, cache_dir, max_width=w)
+                try:
+                    data = make_watermarked_preview(target, cache_dir, max_width=w)
+                except Exception as exc:
+                    return self._send_json(415, {'error': f'Format photo non pris en charge: {exc}'})
                 self.send_response(200)
                 self._send_cors()
                 self.send_header('Content-Type', 'image/jpeg')
