@@ -4,15 +4,16 @@ CVisual / Visual. Local Photo Bridge
 ------------------------------------
 Serves heavy local shoot folders from the photographer's laptop without uploading
 gigabytes to the cloud:
-  - /api/health                 -> server status & available shoot subfolders
-  - /api/photos?folder=...      -> lists proofing photos + retouched final/ photos
-  - /api/preview?folder=&file=  -> fast lightweight (~60KB) watermarked preview ONLY
-  - /api/final?folder=&file=    -> full-res download ONLY from final/ or retouche/
+  - /api/health                          -> server status & available shoot subfolders
+  - /api/photos?code=...&folder=...      -> lists proofing photos + retouched final/ photos
+  - /api/preview?code=...&folder=&file=  -> fast lightweight (~60KB) watermarked preview ONLY
+  - /api/final?code=...&folder=&file=    -> full-res download ONLY when download_enabled=true
 
 Security:
-  - Originals are NEVER exposed at full resolution on /api/preview.
-  - Watermark ("VISUAL. • APERCU") is baked into preview pixels server-side.
-  - Strict path-traversal protection against .. / symlinks outside root.
+  - Pillow is REQUIRED; originals are NEVER served unwatermarked on /api/preview.
+  - Strict containment check on root_dir and final/ directory (blocks symlink escapes).
+  - Verifies gallery access_code, folder_name, and download_enabled against Supabase.
+  - RFC 5987 UTF-8 Content-Disposition header supports Unicode filenames safely.
 """
 
 import argparse
@@ -20,11 +21,14 @@ import hashlib
 import io
 import json
 import mimetypes
-import os
+import re
 import sys
+import time
+import urllib.parse
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlparse
+from urllib.parse import parse_qs, quote, unquote, urlparse
 
 try:
     from PIL import Image, ImageDraw, ImageFont, ImageOps
@@ -37,8 +41,67 @@ FINAL_DIR_NAMES = ('final', 'retouche', 'retouches', 'finals')
 CACHE_DIR_NAME = '.cvisual_cache'
 
 
+def load_supabase_config() -> tuple[str, str]:
+    """Auto-read SUPABASE_URL and SUPABASE_ANON_KEY from assets/js/supabase-config.js if present."""
+    cfg = Path(__file__).resolve().parents[2] / 'assets' / 'js' / 'supabase-config.js'
+    if not cfg.is_file():
+        return '', ''
+    txt = cfg.read_text(encoding='utf-8', errors='ignore')
+    m_url = re.search(r"SUPABASE_URL\s*=\s*['\"]([^'\"]+)['\"]", txt)
+    m_key = re.search(r"SUPABASE_ANON_KEY\s*=\s*['\"]([^'\"]+)['\"]", txt)
+    return (m_url.group(1).rstrip('/') if m_url else ''), (m_key.group(1) if m_key else '')
+
+
+class GalleryAuthorizer:
+    """Verifies client access_code, folder_name, and download_enabled against Supabase (10s cache)."""
+
+    def __init__(self, sb_url: str, sb_key: str, enabled: bool = True):
+        self.sb_url = sb_url.rstrip('/')
+        self.sb_key = sb_key
+        self.enabled = enabled and bool(self.sb_url and self.sb_key)
+        self._cache: dict[str, tuple[float, dict | None]] = {}
+
+    def lookup(self, code: str) -> dict | None:
+        key = code.strip().upper()
+        if not key:
+            return None
+        now = time.monotonic()
+        cached = self._cache.get(key)
+        if cached and (now - cached[0]) < 10.0:
+            return cached[1]
+
+        q = urllib.parse.urlencode({
+            'select': 'access_code,folder_name,download_enabled,status',
+            'access_code': f'ilike.{key}',
+            'limit': '1',
+        })
+        req = urllib.request.Request(
+            f"{self.sb_url}/rest/v1/cvisual_photo_galleries?{q}",
+            headers={
+                'apikey': self.sb_key,
+                'Authorization': f'Bearer {self.sb_key}',
+                'Accept': 'application/json',
+            },
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                rows = json.loads(resp.read().decode('utf-8'))
+                row = rows[0] if rows else None
+        except Exception:
+            row = None
+
+        self._cache[key] = (now, row)
+        return row
+
+
+def is_within(base: Path, target: Path) -> bool:
+    base_res = base.resolve()
+    target_res = target.resolve()
+    return target_res == base_res or base_res in target_res.parents
+
+
 def safe_resolve(base: Path, *parts: str) -> Path | None:
-    """Resolve parts under base and return None if escaping base."""
+    """Resolve parts under base and return None if escaping base (including via symlinks)."""
     try:
         candidate = base
         for p in parts:
@@ -49,33 +112,41 @@ def safe_resolve(base: Path, *parts: str) -> Path | None:
                 return None
             candidate = candidate / cleaned
         resolved = candidate.resolve()
-        base_resolved = base.resolve()
-        if resolved != base_resolved and base_resolved not in resolved.parents:
+        if not is_within(base, resolved):
             return None
         return resolved
     except Exception:
         return None
 
 
-def find_final_dir(shoot_dir: Path) -> Path | None:
+def find_final_dir(root_dir: Path, shoot_dir: Path) -> Path | None:
+    """Find final/retouche directory inside shoot_dir and verify it cannot escape root_dir via symlink."""
     for name in FINAL_DIR_NAMES:
         d = shoot_dir / name
-        if d.is_dir():
-            return d
+        if d.is_dir() and is_within(root_dir, d) and is_within(shoot_dir, d):
+            return d.resolve()
     return None
 
 
+def build_content_disposition(filename: str) -> str:
+    """Build RFC 5987 Content-Disposition header safe for ASCII and Unicode filenames."""
+    ascii_fallback = re.sub(r'[^A-Za-z0-9._-]', '_', filename)
+    if not ascii_fallback:
+        ascii_fallback = 'photo.jpg'
+    utf8_encoded = quote(filename, safe='')
+    return f"attachment; filename=\"{ascii_fallback}\"; filename*=UTF-8''{utf8_encoded}"
+
+
 def make_watermarked_preview(src_path: Path, cache_dir: Path, max_width: int = 900) -> bytes:
-    """Generate and disk-cache a lightweight watermarked JPEG preview."""
+    """Generate and disk-cache a lightweight watermarked JPEG preview. Requires Pillow."""
+    if not HAS_PIL:
+        raise RuntimeError('Pillow requis pour générer les aperçus avec filigrane.')
+
     stat = src_path.stat()
     key = hashlib.sha1(f"{src_path}:{stat.st_mtime_ns}:{stat.st_size}:{max_width}".encode()).hexdigest()
     cache_file = cache_dir / f"{key}.jpg"
     if cache_file.exists():
         return cache_file.read_bytes()
-
-    if not HAS_PIL:
-        # Fallback if Pillow is not installed (still works, client CSS watermark applies)
-        return src_path.read_bytes()
 
     cache_dir.mkdir(parents=True, exist_ok=True)
     with Image.open(src_path) as img:
@@ -85,11 +156,7 @@ def make_watermarked_preview(src_path: Path, cache_dir: Path, max_width: int = 9
             new_h = max(1, int(img.height * ratio))
             img = img.resize((max_width, new_h), Image.Resampling.LANCZOS)
 
-        # Bake subtle repeating diagonal watermark directly into the image
-        overlay = Image.new('RGBA', img.size, (0, 0, 0, 0))
-        draw = ImageDraw.Draw(overlay)
         w, h = img.size
-
         font_size = max(18, int(w * 0.042))
         try:
             font = ImageFont.truetype("arial.ttf", font_size)
@@ -100,13 +167,13 @@ def make_watermarked_preview(src_path: Path, cache_dir: Path, max_width: int = 9
                 font = ImageFont.load_default()
 
         text = "VISUAL.  •  APERCU"
-        bbox = draw.textbbox((0, 0), text, font=font)
+        tmp_draw = ImageDraw.Draw(Image.new('RGBA', (10, 10)))
+        bbox = tmp_draw.textbbox((0, 0), text, font=font)
         tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
 
         step_x = max(tw + 90, int(w * 0.45))
         step_y = max(th + 90, int(h * 0.30))
 
-        # Tile watermark across a rotated layer
         tile = Image.new('RGBA', (w * 2, h * 2), (0, 0, 0, 0))
         tdraw = ImageDraw.Draw(tile)
         for y in range(0, h * 2, step_y):
@@ -127,7 +194,7 @@ def make_watermarked_preview(src_path: Path, cache_dir: Path, max_width: int = 9
         return data
 
 
-def list_images(directory: Path) -> list[dict]:
+def list_images(directory: Path | None) -> list[dict]:
     items = []
     if not directory or not directory.is_dir():
         return items
@@ -140,7 +207,7 @@ def list_images(directory: Path) -> list[dict]:
     return items
 
 
-def create_handler(root_dir: Path):
+def create_handler(root_dir: Path, authorizer: GalleryAuthorizer):
     cache_dir = root_dir / CACHE_DIR_NAME
 
     class BridgeHandler(BaseHTTPRequestHandler):
@@ -166,20 +233,32 @@ def create_handler(root_dir: Path):
         def do_GET(self):
             parsed = urlparse(self.path)
             qs = parse_qs(parsed.query)
+            code = unquote(qs.get('code', [''])[0]).strip()
             folder = unquote(qs.get('folder', [''])[0]).strip()
             filename = unquote(qs.get('file', [''])[0]).strip()
 
             if parsed.path == '/api/health':
                 folders = [
                     p.name for p in sorted(root_dir.iterdir(), key=lambda x: x.name.lower())
-                    if p.is_dir() and not p.name.startswith('.') and p.name.lower() not in FINAL_DIR_NAMES
+                    if p.is_dir() and not p.name.startswith('.') and p.name.lower() not in FINAL_DIR_NAMES and is_within(root_dir, p)
                 ]
                 return self._send_json(200, {
                     'ok': True,
                     'pillow': HAS_PIL,
+                    'auth': authorizer.enabled,
                     'root': root_dir.name,
                     'folders': folders,
                 })
+
+            # Enforce gallery code + folder scope when Supabase authorization is active
+            gallery = None
+            if authorizer.enabled:
+                gallery = authorizer.lookup(code)
+                if not gallery:
+                    return self._send_json(403, {'error': "Code d'accès invalide ou non autorisé"})
+                expected_folder = (gallery.get('folder_name') or '').strip()
+                if folder != expected_folder:
+                    return self._send_json(403, {'error': 'Accès refusé à ce dossier'})
 
             shoot_dir = safe_resolve(root_dir, folder) if folder else root_dir.resolve()
             if not shoot_dir or not shoot_dir.is_dir():
@@ -187,7 +266,8 @@ def create_handler(root_dir: Path):
 
             if parsed.path == '/api/photos':
                 photos = list_images(shoot_dir)
-                final_dir = find_final_dir(shoot_dir)
+                can_download = (not authorizer.enabled) or bool(gallery and gallery.get('download_enabled'))
+                final_dir = find_final_dir(root_dir, shoot_dir) if can_download else None
                 finals = list_images(final_dir) if final_dir else []
                 return self._send_json(200, {
                     'folder': folder,
@@ -218,20 +298,22 @@ def create_handler(root_dir: Path):
                 return
 
             if parsed.path == '/api/final':
+                if authorizer.enabled and not (gallery and gallery.get('download_enabled')):
+                    return self._send_json(403, {'error': 'Téléchargement verrouillé tant que les retouches ne sont pas terminées'})
                 if not filename or '/' in filename or '\\' in filename:
                     return self._send_json(400, {'error': 'Nom de fichier invalide'})
-                final_dir = find_final_dir(shoot_dir)
+                final_dir = find_final_dir(root_dir, shoot_dir)
                 if not final_dir:
                     return self._send_json(404, {'error': 'Aucun dossier final/retouche trouvé'})
                 target = safe_resolve(final_dir, filename)
-                if not target or not target.is_file() or target.suffix.lower() not in IMAGE_EXTS:
+                if not target or not target.is_file() or not is_within(root_dir, target) or target.suffix.lower() not in IMAGE_EXTS:
                     return self._send_json(404, {'error': 'Photo finale introuvable'})
                 mime = mimetypes.guess_type(target.name)[0] or 'application/octet-stream'
                 data = target.read_bytes()
                 self.send_response(200)
                 self._send_cors()
                 self.send_header('Content-Type', mime)
-                self.send_header('Content-Disposition', f'attachment; filename="{target.name}"')
+                self.send_header('Content-Disposition', build_content_disposition(target.name))
                 self.send_header('Content-Length', str(len(data)))
                 self.end_headers()
                 self.wfile.write(data)
@@ -249,21 +331,35 @@ def main():
     parser = argparse.ArgumentParser(description='CVisual Local Photo Bridge Server')
     parser.add_argument('--dir', required=True, help='Path to local shoot folder (or root folder containing shoot subfolders)')
     parser.add_argument('--port', type=int, default=8787, help='Local port (default: 8787)')
+    parser.add_argument('--supabase-url', default='', help='Supabase project URL (auto-loaded from supabase-config.js)')
+    parser.add_argument('--supabase-key', default='', help='Supabase anon key (auto-loaded from supabase-config.js)')
+    parser.add_argument('--no-auth', action='store_true', help='Disable Supabase code verification (local testing only)')
     args = parser.parse_args()
+
+    if not HAS_PIL:
+        print("ERREUR: Pillow est requis pour protéger les photos avec filigrane.")
+        print("Installez-le avec: pip install pillow")
+        sys.exit(1)
 
     root = Path(args.dir).expanduser().resolve()
     if not root.is_dir():
         print(f"Erreur: dossier introuvable -> {root}")
         sys.exit(1)
 
+    sb_url, sb_key = load_supabase_config()
+    sb_url = args.supabase_url or sb_url
+    sb_key = args.supabase_key or sb_key
+    authorizer = GalleryAuthorizer(sb_url, sb_key, enabled=not args.no_auth)
+
     print("=" * 60)
     print("  VISUAL. Local Photo Bridge — ACTIF")
     print(f"  Dossier racine : {root}")
     print(f"  Port local     : http://localhost:{args.port}")
-    print(f"  Watermark PIL  : {'OUI (compression + filigrane actifs)' if HAS_PIL else 'NON (installez Pillow: pip install pillow)'}")
+    print(f"  Watermark PIL  : ACTIF (compression + filigrane obligatoires)")
+    print(f"  Vérif. Code    : {'ACTIF (Supabase)' if authorizer.enabled else 'DÉSACTIVÉ (mode test)'}")
     print("=" * 60)
 
-    server = ThreadingHTTPServer(('127.0.0.1', args.port), create_handler(root))
+    server = ThreadingHTTPServer(('127.0.0.1', args.port), create_handler(root, authorizer))
     try:
         server.serve_forever()
     except KeyboardInterrupt:
