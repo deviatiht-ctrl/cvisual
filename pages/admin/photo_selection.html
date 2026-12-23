@@ -302,7 +302,7 @@
                             <button onclick="openSelectionsModal(${g.id})" class="px-4 py-2 bg-[#FBB03B] hover:bg-[#F59E0B] text-[#0A0A0A] rounded-xl text-xs font-extrabold transition">
                                 Voir sélections (${count})
                             </button>
-                            <button onclick="copyClientLink('${escapeHtml(clientUrl)}')" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-xs font-bold transition">
+                            <button onclick="copyClientLinkById(${g.id})" class="px-3 py-2 bg-gray-100 hover:bg-gray-200 text-gray-800 rounded-xl text-xs font-bold transition">
                                 Copier lien
                             </button>
                             <button onclick="toggleDownload(${g.id}, ${!g.download_enabled})" class="px-3 py-2 ${g.download_enabled ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-gray-900 text-amber-400 hover:bg-black'} rounded-xl text-xs font-bold transition">
@@ -422,7 +422,10 @@
             if (res && !res.error) loadGalleries();
         }
 
-        function copyClientLink(url) {
+        function copyClientLinkById(id) {
+            const g = galleriesCache.find(x => x.id === id);
+            if (!g) return;
+            const url = `${window.location.origin}${window.location.pathname.replace(/\/pages\/admin\/[^/]+$/, '/pages/selection.html')}?code=${encodeURIComponent(g.access_code)}`;
             navigator.clipboard.writeText(url).then(() => AdminApp.showToast('Lien client copié !', 'success'));
         }
 
@@ -440,8 +443,9 @@
             } else {
                 const base = g.bridge_url ? g.bridge_url.replace(/\/+$/, '') : '';
                 const folder = encodeURIComponent(g.folder_name || '');
+                const code = encodeURIComponent(g.access_code || '');
                 grid.innerHTML = sels.map((s, idx) => {
-                    const thumb = base ? `${base}/api/preview?folder=${folder}&file=${encodeURIComponent(s.filename)}&w=400` : '';
+                    const thumb = base ? `${base}/api/preview?code=${code}&folder=${folder}&file=${encodeURIComponent(s.filename)}&w=400` : '';
                     return `
                         <div class="rounded-xl border border-gray-200 overflow-hidden bg-gray-50">
                             ${thumb ? `<div class="aspect-square bg-gray-900 overflow-hidden"><img src="${thumb}" alt="${escapeHtml(s.filename)}" class="w-full h-full object-cover" onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center text-xs text-gray-400 p-2 text-center\\'>Laptop hors ligne</div>'"></div>` : `<div class="aspect-square bg-gray-900 flex items-center justify-center text-xs text-gray-400 p-2 text-center">Bridge non relié</div>`}
@@ -473,16 +477,37 @@
             if (!sels.length) return alert('Aucune photo sélectionnée.');
             const lines = [
                 '@echo off',
-                'mkdir "A_Retoucher" 2>nul',
-                ...sels.map(s => `copy "${s.filename.replace(/"/g, '')}" "A_Retoucher\\"`),
+                'setlocal EnableDelayedExpansion',
+                'set "SRC_DIR=%CD%"',
+                'set /p "INPUT_DIR=Glissez le dossier contenant les photos originales (ou Entree pour le dossier actuel): "',
+                'if defined INPUT_DIR set "SRC_DIR=!INPUT_DIR:"=!"',
+                'if not exist "!SRC_DIR!\\" (',
+                '    echo [ERREUR] Dossier introuvable: !SRC_DIR!',
+                '    pause',
+                '    exit /b 1',
+                ')',
+                'mkdir "!SRC_DIR!\\A_Retoucher" 2>nul',
+                'set /a COPIED=0',
+                'set /a MISSING=0',
+                ...sels.flatMap(s => {
+                    const safe = s.filename.replace(/["%&|^<>]/g, '');
+                    return [
+                        `if exist "!SRC_DIR!\\${safe}" (`,
+                        `    copy /Y "!SRC_DIR!\\${safe}" "!SRC_DIR!\\A_Retoucher\\" >nul && set /a COPIED+=1`,
+                        ') else (',
+                        `    echo [MANQUANT] ${safe}`,
+                        '    set /a MISSING+=1',
+                        ')'
+                    ];
+                }),
                 'echo.',
-                `echo ${sels.length} photos copiees dans A_Retoucher\\ !`,
+                `echo Resultat: !COPIED! / ${sels.length} photos copiees dans !SRC_DIR!\\A_Retoucher\\ (!MISSING! manquantes).`,
                 'pause'
             ];
             const blob = new Blob([lines.join('\r\n')], { type: 'text/plain;charset=utf-8' });
             const a = document.createElement('a');
             a.href = URL.createObjectURL(blob);
-            a.download = `copier_selection_${activeGalleryForSel.access_code}.bat`;
+            a.download = `copier_selection_${activeGalleryForSel.access_code.replace(/[^A-Za-z0-9_-]/g, '')}.bat`;
             a.click();
         }
 

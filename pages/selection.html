@@ -211,13 +211,15 @@
         function previewUrl(filename, width = 600) {
             const base = (gallery.bridge_url || '').replace(/\/+$/, '');
             const folder = encodeURIComponent(gallery.folder_name || '');
-            return `${base}/api/preview?folder=${folder}&file=${encodeURIComponent(filename)}&w=${width}`;
+            const code = encodeURIComponent(gallery.access_code || '');
+            return `${base}/api/preview?code=${code}&folder=${folder}&file=${encodeURIComponent(filename)}&w=${width}`;
         }
 
         function finalDownloadUrl(filename) {
             const base = (gallery.bridge_url || '').replace(/\/+$/, '');
             const folder = encodeURIComponent(gallery.folder_name || '');
-            return `${base}/api/final?folder=${folder}&file=${encodeURIComponent(filename)}`;
+            const code = encodeURIComponent(gallery.access_code || '');
+            return `${base}/api/final?code=${code}&folder=${folder}&file=${encodeURIComponent(filename)}`;
         }
 
         async function openGalleryByCode(rawCode) {
@@ -321,7 +323,8 @@
             try {
                 const base = gallery.bridge_url.replace(/\/+$/, '');
                 const folder = encodeURIComponent(gallery.folder_name || '');
-                const res = await fetch(`${base}/api/photos?folder=${folder}`);
+                const code = encodeURIComponent(gallery.access_code || '');
+                const res = await fetch(`${base}/api/photos?code=${code}&folder=${folder}`);
                 if (!res.ok) throw new Error('Bridge HTTP ' + res.status);
                 const data = await res.json();
                 allPhotos = data.photos || [];
@@ -399,7 +402,7 @@
                                  class="w-full h-full object-cover protected-img group-hover:scale-105 transition duration-500">
                             <div class="absolute inset-0 z-10"></div>
                         </div>
-                        <button onclick="toggleSelect('${escapeHtml(p.name).replace(/'/g, "\\'")}', event)"
+                        <button onclick="toggleSelectByIdx(${idx}, event)"
                                 class="absolute top-2.5 right-2.5 z-20 w-9 h-9 rounded-full flex items-center justify-center shadow-lg transition ${isSel ? 'bg-[#FBB03B] text-[#0A0A0A]' : 'bg-black/70 text-white hover:bg-black border border-white/20'}"
                                 title="${isSel ? 'Retirer de ma sélection' : 'Sélectionner cette photo'}">
                             <i data-lucide="${isSel ? 'check' : 'heart'}" class="w-4 h-4"></i>
@@ -412,6 +415,11 @@
                 `;
             }).join('');
             lucide.createIcons();
+        }
+
+        function toggleSelectByIdx(idx, evt) {
+            const p = visibleList[idx];
+            if (p) toggleSelect(p.name, evt);
         }
 
         async function toggleSelect(filename, evt) {
