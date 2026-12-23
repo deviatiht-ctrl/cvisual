@@ -7,8 +7,22 @@ echo   VISUAL. - Local Photo Bridge (Selection Client)
 echo ============================================================
 echo.
 
+echo Ouverture de la fenetre de selection du dossier photos...
+set "TMP_PICK=%TEMP%\cvisual_folder_pick_%RANDOM%.txt"
+if exist "%TMP_PICK%" del /q "%TMP_PICK%" >nul 2>&1
+
+powershell -NoProfile -STA -Command "Add-Type -AssemblyName System.Windows.Forms; $f = New-Object System.Windows.Forms.Form; $f.TopMost = $true; $d = New-Object System.Windows.Forms.FolderBrowserDialog; $d.Description = 'Choisissez le dossier contenant les photos du shoot (ou votre dossier Shoots)'; $d.ShowNewFolderButton = $false; if ($d.ShowDialog($f) -eq [System.Windows.Forms.DialogResult]::OK) { [System.IO.File]::WriteAllText('%TMP_PICK%', $d.SelectedPath, [System.Text.Encoding]::Default) }; $f.Dispose()"
+
 set "SHOOT_DIR="
-set /p "SHOOT_DIR=Glissez votre dossier de photos ici puis appuyez sur Entree: "
+if exist "%TMP_PICK%" (
+    set /p SHOOT_DIR=<"%TMP_PICK%"
+    del /q "%TMP_PICK%" >nul 2>&1
+)
+
+if not defined SHOOT_DIR (
+    echo.
+    set /p "SHOOT_DIR=Aucun dossier choisi. Collez le chemin du dossier ici puis Entree: "
+)
 if not defined SHOOT_DIR (
     echo [ERREUR] Aucun dossier fourni.
     pause
@@ -22,6 +36,7 @@ if not exist "!SHOOT_DIR!\" (
     exit /b 1
 )
 
+echo Dossier selectionne : !SHOOT_DIR!
 echo.
 echo [1/3] Verification de Pillow (compression + filigrane obligatoires)...
 python -c "import PIL" 2>nul
