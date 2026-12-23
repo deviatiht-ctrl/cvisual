@@ -273,13 +273,16 @@ def open_image_for_preview(src_path: Path) -> Image.Image:
     return im
 
 
+WATERMARK_TEXT = "CVISUAL  •  APERCU"
+
+
 def make_watermarked_preview(src_path: Path, cache_dir: Path, max_width: int = 900) -> bytes:
     """Generate and disk-cache a lightweight watermarked JPEG preview. Requires Pillow."""
     if not HAS_PIL:
         raise RuntimeError('Pillow requis pour générer les aperçus avec filigrane.')
 
     stat = src_path.stat()
-    key = hashlib.sha1(f"{src_path}:{stat.st_mtime_ns}:{stat.st_size}:{max_width}".encode()).hexdigest()
+    key = hashlib.sha1(f"{src_path}:{stat.st_mtime_ns}:{stat.st_size}:{max_width}:{WATERMARK_TEXT}".encode()).hexdigest()
     cache_file = cache_dir / f"{key}.jpg"
     if cache_file.exists():
         return cache_file.read_bytes()
@@ -303,7 +306,7 @@ def make_watermarked_preview(src_path: Path, cache_dir: Path, max_width: int = 9
             except Exception:
                 font = ImageFont.load_default()
 
-        text = "CVISUAL  •  APERCU"
+        text = WATERMARK_TEXT
         tmp_draw = ImageDraw.Draw(Image.new('RGBA', (10, 10)))
         bbox = tmp_draw.textbbox((0, 0), text, font=font)
         tw, th = bbox[2] - bbox[0], bbox[3] - bbox[1]
