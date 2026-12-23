@@ -396,12 +396,13 @@ class VisualBridgeApp:
         candidates = []
         known_hosts = SCRIPT_DIR / 'localhost_run_known_hosts'
         if shutil.which('ssh') and known_hosts.is_file():
+            known_hosts_arg = str(known_hosts).replace('%', '%%')
             candidates.append((
                 'localhost.run',
                 [
                     'ssh', '-T',
                     '-o', 'StrictHostKeyChecking=yes',
-                    '-o', f'UserKnownHostsFile="{known_hosts}"',
+                    '-o', f'UserKnownHostsFile="{known_hosts_arg}"',
                     '-o', 'GlobalKnownHostsFile=none',
                     '-o', 'ServerAliveInterval=30',
                     '-o', 'ExitOnForwardFailure=yes',
