@@ -274,7 +274,7 @@
     <script>
         const urlInput = document.getElementById('gatewayUrl');
         const secretInput = document.getElementById('adminSecret');
-        urlInput.value = localStorage.getItem('cv_gateway_url') || (location.port === '3000' ? location.origin : 'http://localhost:3000');
+        urlInput.value = localStorage.getItem('cv_gateway_url') || (location.hostname === 'localhost' ? location.origin : 'https://cvisualgateway.onrender.com');
         secretInput.value = localStorage.getItem('cv_admin_secret') || 'cvisual_super_admin_2026';
 
         function apiBase() { return urlInput.value.replace(/\/$/, ''); }
