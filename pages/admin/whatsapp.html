@@ -16,6 +16,7 @@
         .QR_PENDING { background: #fef3c7; color: #92400e; }
         .DISCONNECTED, .RESTRICTED, .RECONNECTING, .CONNECTING { background: #fee2e2; color: #991b1b; }
     </style>
+    <link rel="stylesheet" href="../../assets/whatsapp-admin.css">
 </head>
 <body class="admin-layout">
     <script src="../../assets/js/admin-responsive.js"></script>
@@ -23,6 +24,7 @@
         <div class="sidebar-logo" onclick="window.location.href='../../index.html'">
             <img src="../../assets/logo-dark-bg.png" alt="CVisual Logo" class="h-8 w-auto object-contain">
         </div>
+
         <nav class="sidebar-nav">
             <a href="../../index.html" class="nav-item text-amber-400 font-bold mb-4 border-b border-white/10 pb-4">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
@@ -32,9 +34,45 @@
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                 Dashboard
             </a>
+            <a href="portfolio.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Portfolio
+            </a>
+            <a href="photo_selection.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Sélection Photos
+            </a>
+            <a href="services.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                Services
+            </a>
+            <a href="news.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l4 4v10a2 2 0 01-2 2z"></path></svg>
+                News & Jobs
+            </a>
+            <a href="recruitment_form.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 00-2 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                Config Recrutement
+            </a>
+            <a href="applications.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                Candidatures
+            </a>
             <a href="clients.html" class="nav-item">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
                 Clients/Logos
+            </a>
+            <a href="newsletter.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                Newsletter
+            </a>
+            <a href="emails.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19v-8.93a2 2 0 01.89-1.664l8-5.333a2 2 0 012.22 0l8 5.333A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76"></path></svg>
+                Emails & Templates
+            </a>
+            <a href="chat.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                Chat Support
             </a>
             <a href="whatsapp.html" class="nav-item active">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
@@ -45,6 +83,7 @@
                 Paramètres
             </a>
         </nav>
+
         <div class="mt-auto">
             <button onclick="AdminApp.logout()" class="nav-item w-full text-left text-red-400 hover:text-red-300">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
@@ -84,7 +123,7 @@
         <div class="flex flex-wrap gap-2 mb-6">
             <button class="tab-btn active" onclick="showTab('lines', this)">1. Lignes WhatsApp & QR</button>
             <button class="tab-btn" onclick="showTab('tenants', this)">2. Entreprises, Plans & Clés API</button>
-            <button class="tab-btn" onclick="showTab('ai', this)">3. Entraînement IA & Base de Connaissances</button>
+            <button class="tab-btn" data-tab="ai" onclick="showTab('ai', this)">3. Entraînement IA & Base de Connaissances</button>
             <button class="tab-btn" onclick="showTab('outbox', this)">4. Outbox en Direct</button>
             <button class="tab-btn" onclick="showTab('antiban', this)">5. Anti-Ban</button>
         </div>
@@ -121,12 +160,16 @@
                     <button onclick="createTenant()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Créer Clé API</button>
                 </div>
             </div>
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
-                <table class="w-full text-left text-sm">
-                    <thead><tr class="border-b text-gray-500"><th class="py-2">Entreprise</th><th>Plan</th><th>Clé API</th><th>Quotas (J/M)</th><th>Statut</th></tr></thead>
-                    <tbody id="tenantsBody"></tbody>
-                </table>
+            <div class="wa-panel">
+                <div class="wa-heading"><div><h3>Entreprises</h3><p>Consultez les détails de chaque entreprise par plan.</p></div>
+                <label>Plan <select id="tenantFilter"><option value="">Tous les plans</option><option value="starter">Starter</option><option value="pro">Pro</option><option value="enterprise">Enterprise</option></select></label></div>
+                <div id="tenantGroups" aria-live="polite"></div>
             </div>
+            <dialog id="tenantDialog" class="wa-dialog">
+                <div class="wa-heading"><h3>Détails de l’entreprise</h3><button type="button" id="closeTenant">Fermer</button></div>
+                <dl id="tenantDetails"></dl>
+                <button type="button" id="trainTenant" class="wa-primary">Ouvrir l’entraînement</button>
+            </dialog>
         </section>
 
         <!-- TAB 3: AI & KNOWLEDGE BASE -->
@@ -154,10 +197,15 @@
                     </div>
                     <input id="kbContent" placeholder="Description exacte pour l'IA..." class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm mb-4" />
 
-                    <div class="flex flex-wrap items-center gap-3 p-3 bg-gray-50 rounded-xl border border-dashed border-gray-300 mb-4">
-                        <input id="kbFile" type="file" accept=".txt,.md,.csv,.json" class="text-xs text-gray-600 flex-1" />
-                        <button onclick="uploadKbFile()" class="bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-xl text-xs font-semibold transition">Importer Fichier</button>
-                        <span id="kbFileStatus" class="text-xs font-medium text-emerald-600"></span>
+                    <div class="wa-import">
+                        <h4>Importer des connaissances</h4>
+                        <p>Fichiers texte, Markdown, CSV ou JSON. Les sous-dossiers sont inclus.</p>
+                        <div class="wa-actions">
+                            <label>Fichiers <input id="kbFile" type="file" multiple accept=".txt,.md,.csv,.json"></label>
+                            <label>Dossier <input id="kbFolder" type="file" webkitdirectory multiple></label>
+                            <button type="button" onclick="uploadKbFile()" class="wa-primary">Importer</button>
+                        </div>
+                        <p id="kbFileStatus" role="status"></p>
                     </div>
 
                     <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Connaissances enregistrées</h4>
@@ -169,11 +217,11 @@
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80">
                         <h4 class="text-base font-bold text-gray-900 mb-1">Chat d'Entraînement IA</h4>
                         <p class="text-xs text-gray-500 mb-3">Parlez à l'IA pour lui apprendre de nouvelles règles.</p>
-                        <div class="flex gap-2">
-                            <input id="aiTrainInput" placeholder="Ex: Ouvert 24/7..." class="border border-gray-300 rounded-xl px-3 py-2 text-sm w-full" />
-                            <button onclick="trainAiChat()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap">Apprendre</button>
-                        </div>
-                        <p id="aiTrainReply" class="text-xs text-indigo-700 mt-2 font-medium"></p>
+                        <div id="trainingHistory" class="wa-history" role="log" aria-live="polite"></div>
+                        <form id="trainingForm" class="wa-actions">
+                            <input id="aiTrainInput" placeholder="Écrire une instruction…" required class="border border-gray-300 rounded-xl px-3 py-2 text-sm w-full">
+                            <button type="submit" class="wa-primary">Apprendre</button>
+                        </form>
                     </div>
 
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80">
@@ -267,8 +315,13 @@
 
                 const aiSel = document.getElementById('aiTenantSelect');
                 const prevVal = aiSel.value;
-                aiSel.innerHTML = (data.tenants || []).map(t => `<option value="${t.id}">${t.name}</option>`).join('');
-                if (prevVal) aiSel.value = prevVal;
+                const tenantOptions = JSON.stringify((data.tenants || []).map(t => [t.id, t.name]));
+                if (aiSel.dataset.options !== tenantOptions) {
+                    aiSel.replaceChildren(...(data.tenants || []).map(t => new Option(t.name, t.id)));
+                    if ([...aiSel.options].some(option => option.value === prevVal)) aiSel.value = prevVal;
+                    aiSel.dataset.options = tenantOptions;
+                    loadTenantKb().catch(() => {});
+                }
 
                 document.getElementById('linesGrid').innerHTML = (data.lines || []).map(l => `
                     <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
@@ -287,15 +340,8 @@
                     </div>
                 `).join('');
 
-                document.getElementById('tenantsBody').innerHTML = (data.tenants || []).map(t => `
-                    <tr class="border-b">
-                        <td class="py-2"><b>${t.name}</b><br><span class="text-xs text-gray-400">${t.email || ''}</span></td>
-                        <td>${t.plan_tier.toUpperCase()}</td>
-                        <td class="font-mono text-xs text-blue-600">${t.api_key}</td>
-                        <td>${t.daily_quota} / ${t.monthly_quota}</td>
-                        <td>${t.is_active ? '<span class="text-emerald-600 font-semibold">Actif</span>' : '<span class="text-red-600 font-semibold">Suspendu</span>'} <button onclick="toggleTenant('${t.id}', ${!t.is_active})" class="ml-2 text-xs underline text-blue-600">${t.is_active ? 'Suspendre' : 'Activer'}</button></td>
-                    </tr>
-                `).join('');
+                waTenantState.lines = data.lines || [];
+                renderTenantGroups(data.tenants || []);
 
                 document.getElementById('outboxBody').innerHTML = (data.outbox || []).map(m => `
                     <tr class="border-b">
@@ -431,9 +477,8 @@
             alert(`Relancés: ${data.retried || 0} | Doublons annulés: ${data.duplicates_skipped || 0}`);
             loadOverview();
         }
-        setInterval(loadOverview, 3000);
-        loadOverview();
-        loadAntiBan();
+
     </script>
+    <script src="../../assets/js/whatsapp-admin-ui.js"></script>
 </body>
 </html>
