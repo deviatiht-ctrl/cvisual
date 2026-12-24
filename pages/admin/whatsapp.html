@@ -274,7 +274,11 @@
     <script>
         const urlInput = document.getElementById('gatewayUrl');
         const secretInput = document.getElementById('adminSecret');
-        urlInput.value = localStorage.getItem('cv_gateway_url') || (location.hostname === 'localhost' ? location.origin : 'https://cvisualgateway.onrender.com');
+        const savedUrl = localStorage.getItem('cv_gateway_url');
+        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+        urlInput.value = (!isLocal && (!savedUrl || savedUrl.includes('localhost')))
+            ? 'https://cvisualgateway.onrender.com'
+            : (savedUrl || (isLocal ? location.origin : 'https://cvisualgateway.onrender.com'));
         secretInput.value = localStorage.getItem('cv_admin_secret') || 'cvisual_super_admin_2026';
 
         function apiBase() { return urlInput.value.replace(/\/$/, ''); }
