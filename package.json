@@ -1,0 +1,25 @@
+{
+  "name": "cvisual-whatsapp-gateway",
+  "version": "1.0.0",
+  "description": "CVISUAL Official Website & WhatsApp Gateway SaaS (Baileys 7.2.0 + Supabase + Plop Plop)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@cacheable/node-cache": "^1.4.0",
+    "@hapi/boom": "^10.0.1",
+    "@supabase/supabase-js": "^2.49.1",
+    "@whiskeysockets/baileys": "7.2.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "helmet": "^8.0.0",
+    "pino": "^9.6.0",
+    "qrcode": "^1.5.4",
+    "uuid": "^11.1.0"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

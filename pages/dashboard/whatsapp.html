@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CVISUAL Portail Client — WhatsApp Gateway & IA</title>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#25d366; --blue:#3b82f6; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Inter,system-ui,sans-serif; }
+    body { background:var(--bg); color:var(--text); padding:24px; max-width:1100px; margin:0 auto; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; flex-wrap:wrap; gap:12px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; margin-bottom:18px; }
+    input, select, textarea { background:#0f172a; border:1px solid var(--border); color:var(--text); padding:9px 12px; border-radius:8px; width:100%; margin-top:6px; }
+    button { background:var(--blue); color:#fff; border:none; padding:10px 16px; border-radius:8px; cursor:pointer; font-weight:600; margin-top:10px; }
+    button.green { background:var(--accent); color:#052e16; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:16px; }
+    .mono { font-family:monospace; color:#93c5fd; word-break:break-all; }
+    .qr-img { width:200px; height:200px; background:#fff; border-radius:8px; margin-top:10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Portail Client WhatsApp CVISUAL</h1>
+    <div style="display:flex;gap:8px;">
+      <input id="apiKey" type="password" placeholder="Votre Clé API (cv_live_...)" style="width:280px;margin:0;" />
+      <button class="green" style="margin:0;" onclick="connectClient()">Connexion</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Mon Abonnement</h3>
+      <div id="meInfo" style="margin-top:10px;color:var(--muted);">Connectez-vous avec votre clé API.</div>
+    </div>
+
+    <div class="card">
+      <h3>Mettre à niveau / Payer (Plop Plop)</h3>
+      <select id="payPlan">
+        <option value="starter">Starter — 1,500 HTG/mois</option>
+        <option value="pro">Pro — 4,500 HTG/mois (Ligne privée + IA)</option>
+        <option value="enterprise">Enterprise — 12,000 HTG/mois</option>
+      </select>
+      <select id="payMethod">
+        <option value="moncash">MonCash</option>
+        <option value="natcash">NatCash</option>
+        <option value="moncash_ussd">MonCash USSD</option>
+        <option value="natcash_ussd">NatCash USSD</option>
+        <option value="carte">Carte (Square)</option>
+      </select>
+      <input id="payPhone" placeholder="Téléphone 509XXXXXXXX (pour USSD)" />
+      <button class="green" onclick="payWithPlopPlop()">Payer maintenant</button>
+      <div id="payResult" style="margin-top:10px;font-size:0.85rem;"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Mes Lignes WhatsApp & QR Code</h3>
+    <div id="linesContainer" class="grid" style="margin-top:12px;"></div>
+  </div>
+
+  <div class="card">
+    <h3>Configuration Agent IA Auto-Reply</h3>
+    <div class="grid">
+      <div><label>Nom de l'entreprise<input id="aiBiz" /></label></div>
+      <div><label>Téléphone d'alerte<input id="aiAlert" placeholder="509XXXXXXXX" /></label></div>
+      <div><label>Clé Gemini API<input id="aiKey" type="password" /></label></div>
+    </div>
+    <label style="display:block;margin-top:10px;">Prompt Système IA<textarea id="aiPrompt" rows="3"></textarea></label>
+    <button class="green" onclick="saveAutoReply()">Enregistrer IA</button>
+  </div>
+
+  <div class="card">
+    <h3>Base de Connaissances IA (Produits, Prix, Horaires)</h3>
+    <div class="grid">
+      <input id="kbTitle" placeholder="Produit / Sujet (ex: Abonnement Mensuel)" />
+      <input id="kbPrice" placeholder="Prix (ex: 1500 HTG)" />
+      <input id="kbContent" placeholder="Description exacte pour l'IA" />
+    </div>
+    <button onclick="addKbItem()">+ Ajouter à la base IA</button>
+    <ul id="kbList" style="margin-top:12px;list-style:none;"></ul>
+  </div>
+
+  <script>
+    const keyInput = document.getElementById('apiKey');
+    keyInput.value = localStorage.getItem('cv_client_key') || '';
+
+    function headers() {
+      return { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + keyInput.value };
+    }
+
+    function connectClient() {
+      localStorage.setItem('cv_client_key', keyInput.value);
+      loadAll();
+    }
+
+    async function loadAll() {
+      if (!keyInput.value) return;
+      const [meRes, statusRes, aiRes, kbRes] = await Promise.all([
+        fetch('/api/v1/me', { headers: headers() }),
+        fetch('/api/v1/status', { headers: headers() }),
+        fetch('/api/v1/lines/auto-reply', { headers: headers() }),
+        fetch('/api/v1/knowledge-base', { headers: headers() })
+      ]);
+
+      if (meRes.ok) {
+        const me = await meRes.json();
+        document.getElementById('meInfo').innerHTML = `
+          <b>${me.tenant.name}</b><br/>
+          Plan: <b>${me.tenant.plan_tier.toUpperCase()}</b><br/>
+          Quota: ${me.tenant.daily_quota}/jour | ${me.tenant.monthly_quota}/mois
+        `;
+      }
+
+      if (statusRes.ok) {
+        const st = await statusRes.json();
+        document.getElementById('linesContainer').innerHTML = (st.lines || []).map(l => `
+          <div style="border:1px solid var(--border);padding:12px;border-radius:8px;">
+            <b>#${l.account_index} ${l.label}</b> (${l.scope})<br/>
+            Statut: <b>${l.service_status}</b><br/>
+            Tél: ${l.phone_number || '-'}
+          </div>
+        `).join('');
+      }
+
+      if (aiRes.ok) {
+        const ai = (await aiRes.json()).auto_reply || {};
+        document.getElementById('aiBiz').value = ai.business_name || '';
+        document.getElementById('aiAlert').value = ai.alert_phone || '';
+        document.getElementById('aiPrompt').value = ai.system_prompt || '';
+      }
+
+      if (kbRes.ok) {
+        const kb = await kbRes.json();
+        document.getElementById('kbList').innerHTML = (kb.items || []).map(i => `
+          <li style="padding:6px 0;border-bottom:1px solid var(--border);">
+            <b>${i.title}</b> ${i.price ? '(' + i.price + ')' : ''}: ${i.content}
+          </li>
+        `).join('');
+      }
+    }
+
+    async function payWithPlopPlop() {
+      const res = await fetch('/api/v1/payments/create', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({
+          plan_tier: document.getElementById('payPlan').value,
+          payment_method: document.getElementById('payMethod').value,
+          phone_number: document.getElementById('payPhone').value || null
+        })
+      });
+      const data = await res.json();
+      if (data.url) {
+        window.open(data.url, '_blank');
+      }
+      document.getElementById('payResult').innerText = data.error || `Transaction créée: ${data.transaction_id} (Ref: ${data.reference_id})`;
+    }
+
+    async function saveAutoReply() {
+      await fetch('/api/v1/lines/auto-reply', {
+        method: 'PUT',
+        headers: headers(),
+        body: JSON.stringify({
+          enabled: true,
+          use_ai: true,
+          business_name: document.getElementById('aiBiz').value,
+          alert_phone: document.getElementById('aiAlert').value,
+          gemini_api_key: document.getElementById('aiKey').value || undefined,
+          system_prompt: document.getElementById('aiPrompt').value
+        })
+      });
+      alert('Configuration IA sauvegardée');
+    }
+
+    async function addKbItem() {
+      await fetch('/api/v1/knowledge-base', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({
+          title: document.getElementById('kbTitle').value,
+          price: document.getElementById('kbPrice').value,
+          content: document.getElementById('kbContent').value
+        })
+      });
+      loadAll();
+    }
+
+    if (keyInput.value) loadAll();
+  </script>
+</body>
+</html>

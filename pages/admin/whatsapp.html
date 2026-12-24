@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CVISUAL Super Admin — WhatsApp Gateway</title>
+  <style>
+    :root { --bg:#0b0f19; --card:#131a2a; --border:#23304c; --text:#e2e8f0; --muted:#94a3b8; --accent:#25d366; --blue:#3b82f6; --danger:#ef4444; --warn:#f59e0b; }
+    * { box-sizing:border-box; margin:0; padding:0; font-family:Inter,system-ui,sans-serif; }
+    body { background:var(--bg); color:var(--text); padding:24px; }
+    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; border-bottom:1px solid var(--border); padding-bottom:16px; flex-wrap:wrap; gap:12px; }
+    h1 { font-size:1.5rem; display:flex; align-items:center; gap:10px; }
+    .badge { background:var(--accent); color:#052e16; font-weight:700; font-size:0.75rem; padding:4px 10px; border-radius:999px; }
+    .auth-bar { display:flex; gap:8px; }
+    input, select, textarea { background:#0f172a; border:1px solid var(--border); color:var(--text); padding:8px 12px; border-radius:8px; font-size:0.9rem; }
+    button { background:var(--blue); color:#fff; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600; font-size:0.85rem; }
+    button.green { background:var(--accent); color:#052e16; }
+    button.red { background:var(--danger); }
+    button.warn { background:var(--warn); color:#1e1b4b; }
+    .tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+    .tab { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:10px 16px; border-radius:8px; cursor:pointer; }
+    .tab.active { background:var(--blue); color:#fff; border-color:var(--blue); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
+    .card h3 { font-size:1.05rem; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
+    .status { font-size:0.75rem; padding:3px 8px; border-radius:6px; font-weight:700; }
+    .READY { background:#14532d; color:#4ade80; }
+    .QR_PENDING { background:#78350f; color:#fbbf24; }
+    .DISCONNECTED, .RESTRICTED { background:#7f1d1d; color:#fca5a5; }
+    .qr-img { width:200px; height:200px; background:#fff; border-radius:8px; margin:10px auto; display:block; }
+    table { width:100%; border-collapse:collapse; font-size:0.85rem; }
+    th, td { text-align:left; padding:10px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-weight:600; }
+    .hidden { display:none; }
+    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
+    .mono { font-family:monospace; font-size:0.8rem; color:#93c5fd; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>CVISUAL WhatsApp Gateway <span class="badge">SUPER ADMIN</span></h1>
+    <div class="auth-bar">
+      <input id="adminSecret" type="password" placeholder="X-Admin-Secret" />
+      <button class="green" onclick="saveSecretAndLoad()">Connecter</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <div class="tab active" onclick="showTab('lines', this)">Lignes WhatsApp (QR)</div>
+    <div class="tab" onclick="showTab('tenants', this)">Clients & Clés API</div>
+    <div class="tab" onclick="showTab('outbox', this)">Outbox en Direct</div>
+    <div class="tab" onclick="showTab('antiban', this)">Anti-Ban & IA</div>
+  </div>
+
+  <!-- TAB 1: LINES -->
+  <section id="tab-lines">
+    <div class="card" style="margin-bottom:16px;">
+      <h3>Ajouter une Ligne WhatsApp</h3>
+      <div class="row">
+        <input id="newLineLabel" placeholder="Label (ex: Ligne #1 SecurGYM)" />
+        <input id="newLineTenant" placeholder="Tenant UUID (optionnel, vide = partagée)" style="width:280px;" />
+        <button class="green" onclick="createLine()">+ Ajouter Ligne</button>
+      </div>
+    </div>
+    <div id="linesGrid" class="grid"></div>
+  </section>
+
+  <!-- TAB 2: TENANTS -->
+  <section id="tab-tenants" class="hidden">
+    <div class="card" style="margin-bottom:16px;">
+      <h3>Créer un Client / Clé API (SecurGYM, DALIGHT, etc.)</h3>
+      <div class="row">
+        <input id="tName" placeholder="Nom (ex: SecurGYM)" />
+        <input id="tEmail" placeholder="Email" />
+        <select id="tPlan">
+          <option value="starter">Starter</option>
+          <option value="pro">Pro</option>
+          <option value="enterprise">Enterprise</option>
+        </select>
+        <input id="tDaily" type="number" value="500" placeholder="Quota/jour" style="width:110px;" />
+        <input id="tMonthly" type="number" value="15000" placeholder="Quota/mois" style="width:120px;" />
+        <button class="green" onclick="createTenant()">+ Créer Clé API</button>
+      </div>
+    </div>
+    <div class="card">
+      <table>
+        <thead><tr><th>Client</th><th>Plan</th><th>Clé API</th><th>Quotas (J/M)</th><th>Statut</th></tr></thead>
+        <tbody id="tenantsBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 3: OUTBOX -->
+  <section id="tab-outbox" class="hidden">
+    <div class="card">
+      <h3>50 Derniers Messages</h3>
+      <table>
+        <thead><tr><th>Destinataire</th><th>Type</th><th>Statut</th><th>Ligne</th><th>Envoyé le</th></tr></thead>
+        <tbody id="outboxBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- TAB 4: ANTI-BAN & IA -->
+  <section id="tab-antiban" class="hidden">
+    <div class="card">
+      <h3>Paramètres Anti-Ban Globaux</h3>
+      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:10px;">
+        Fast Lane: 2.5–3.5 min | Slow Lane: 10–16 min | Cooldown: 10 min / 5 msg | Quiet Hours: 20:30–08:00 (America/Port-au-Prince)
+      </p>
+      <textarea id="antiBanJson" rows="6" style="width:100%;font-family:monospace;"></textarea>
+      <div class="row"><button class="green" onclick="saveAntiBan()">Sauvegarder Anti-Ban</button></div>
+    </div>
+  </section>
+
+  <script>
+    const secretInput = document.getElementById('adminSecret');
+    secretInput.value = localStorage.getItem('cv_admin_secret') || '';
+
+    function headers() {
+      return { 'Content-Type': 'application/json', 'X-Admin-Secret': secretInput.value };
+    }
+
+    function saveSecretAndLoad() {
+      localStorage.setItem('cv_admin_secret', secretInput.value);
+      loadOverview();
+      loadAntiBan();
+    }
+
+    function showTab(name, el) {
+      document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('tab-' + name).classList.remove('hidden');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    async function loadOverview() {
+      if (!secretInput.value) return;
+      const res = await fetch('/api/admin/overview', { headers: headers() });
+      if (!res.ok) return;
+      const data = await res.json();
+
+      document.getElementById('linesGrid').innerHTML = (data.lines || []).map(l => `
+        <div class="card">
+          <h3>#${l.account_index} ${l.label} <span class="status ${l.service_status}">${l.service_status}</span></h3>
+          <div style="font-size:0.85rem;color:var(--muted);">
+            Tél: <b>${l.phone_number || 'Non connecté'}</b><br/>
+            Scope: ${l.tenant_id ? '<span class="mono">Privée (' + l.tenant_id.slice(0,8) + '...)</span>' : 'Partagée (Pool)'}<br/>
+            Rappels aujourd'hui: ${l.sent_reminders_today || 0} / ${l.daily_reminder_limit || 45}
+          </div>
+          ${l.qr_code_data_url ? `<img class="qr-img" src="${l.qr_code_data_url}" alt="QR Code" />` : ''}
+          <div class="row">
+            <button class="green" onclick="lineAction(${l.account_index}, 'start')">Démarrer</button>
+            <button class="warn" onclick="lineAction(${l.account_index}, 'reset')">Réinitialiser QR</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('tenantsBody').innerHTML = (data.tenants || []).map(t => `
+        <tr>
+          <td><b>${t.name}</b><br/><span style="color:var(--muted)">${t.email || ''}</span></td>
+          <td>${t.plan_tier.toUpperCase()}</td>
+          <td class="mono">${t.api_key}</td>
+          <td>${t.daily_quota} / ${t.monthly_quota}</td>
+          <td>${t.is_active ? 'Actif' : 'Bloqué'}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('outboxBody').innerHTML = (data.outbox || []).map(m => `
+        <tr>
+          <td>${m.to_phone}</td>
+          <td>${m.kind}</td>
+          <td><span class="status ${m.status === 'sent' ? 'READY' : 'DISCONNECTED'}">${m.status}</span></td>
+          <td>#${m.assigned_account_index || '-'}</td>
+          <td>${m.sent_at ? new Date(m.sent_at).toLocaleString() : '-'}</td>
+        </tr>
+      `).join('');
+    }
+
+    async function lineAction(idx, action) {
+      await fetch(`/api/admin/lines/${idx}/${action}`, { method: 'POST', headers: headers() });
+      loadOverview();
+    }
+
+    async function createLine() {
+      await fetch('/api/admin/lines', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({
+          label: document.getElementById('newLineLabel').value,
+          tenant_id: document.getElementById('newLineTenant').value || null
+        })
+      });
+      loadOverview();
+    }
+
+    async function createTenant() {
+      await fetch('/api/admin/tenants', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({
+          name: document.getElementById('tName').value,
+          email: document.getElementById('tEmail').value,
+          plan_tier: document.getElementById('tPlan').value,
+          daily_quota: Number(document.getElementById('tDaily').value),
+          monthly_quota: Number(document.getElementById('tMonthly').value)
+        })
+      });
+      loadOverview();
+    }
+
+    async function loadAntiBan() {
+      const res = await fetch('/api/admin/settings/anti-ban', { headers: headers() });
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById('antiBanJson').value = JSON.stringify(data.settings || {}, null, 2);
+    }
+
+    async function saveAntiBan() {
+      const val = JSON.parse(document.getElementById('antiBanJson').value);
+      await fetch('/api/admin/settings/anti-ban', { method: 'PUT', headers: headers(), body: JSON.stringify(val) });
+      alert('Paramètres Anti-Ban sauvegardés');
+    }
+
+    // Polling every 3s for live QR & status updates
+    setInterval(loadOverview, 3000);
+    if (secretInput.value) { loadOverview(); loadAntiBan(); }
+  </script>
+</body>
+</html>
