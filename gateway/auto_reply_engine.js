@@ -1,5 +1,6 @@
 'use strict';
 
+const { downloadMediaMessage } = require('@whiskeysockets/baileys');
 const { supabase } = require('./supabase_client');
 const { formatJid, simulateHumanTyping } = require('./shield');
 
@@ -49,9 +50,14 @@ class AutoReplyEngine {
     };
   }
 
-  async callGemini(apiKey, systemPrompt, userText) {
+  async callGemini(apiKey, systemPrompt, userText, imagePart = null) {
     const key = apiKey || process.env.GEMINI_API_KEY;
     if (!key) return null;
+
+    const parts = [{ text: userText }];
+    if (imagePart) {
+      parts.push({ inline_data: { mime_type: imagePart.mimeType, data: imagePart.base64 } });
+    }
 
     for (const model of GEMINI_MODELS) {
       try {
@@ -61,7 +67,7 @@ class AutoReplyEngine {
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             system_instruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: 'user', parts: [{ text: userText }] }],
+            contents: [{ role: 'user', parts }],
             generationConfig: { temperature: 0.4, maxOutputTokens: 450 },
           }),
         });
@@ -113,7 +119,8 @@ class AutoReplyEngine {
         '';
 
       const isAudio = Boolean(msg.message?.audioMessage);
-      if (!text && !isAudio) continue;
+      const isImage = Boolean(msg.message?.imageMessage);
+      if (!text && !isAudio && !isImage) continue;
 
       const cfg = await this.getTenantConfig(instance.tenantId, instance.accountIndex);
       if (!cfg || !cfg.enabled) continue;
@@ -153,11 +160,24 @@ class AutoReplyEngine {
           (cfg.booking_url ? `\nLien de réservation: ${cfg.booking_url}` : '') +
           kbContext;
 
+        let imagePart = null;
+        if (isImage) {
+          try {
+            const imgBuf = await downloadMediaMessage(msg, 'buffer', {});
+            imagePart = {
+              mimeType: msg.message.imageMessage.mimetype || 'image/jpeg',
+              base64: imgBuf.toString('base64'),
+            };
+          } catch (_) {}
+        }
+
         const userPrompt = isAudio
           ? '[Le client a envoyé une note vocale WhatsApp. Réponds poliment en lui demandant de préciser sa demande par écrit ou propose-lui de parler à un agent.]'
+          : isImage
+          ? (text || 'Le client a envoyé cette photo. Identifie le produit ou la demande sur l’image et vérifie s’il correspond à un produit/service de notre base de connaissances (avec son prix si disponible).')
           : text;
 
-        replyText = await this.callGemini(cfg.gemini_api_key, sysPrompt, userPrompt);
+        replyText = await this.callGemini(cfg.gemini_api_key, sysPrompt, userPrompt, imagePart);
       }
 
       if (!replyText) {
