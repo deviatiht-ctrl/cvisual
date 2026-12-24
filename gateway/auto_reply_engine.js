@@ -3,7 +3,7 @@
 const { supabase } = require('./supabase_client');
 const { formatJid, simulateHumanTyping } = require('./shield');
 
-const GEMINI_MODELS = ['gemini-2.0-flash', 'gemini-1.5-flash'];
+const GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-2.5-flash'];
 const HUMAN_PAUSE_MS = 5 * 60 * 1000; // 5 minutes
 
 class AutoReplyEngine {
