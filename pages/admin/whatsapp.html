@@ -246,8 +246,10 @@
             el.classList.add('active');
         }
 
+        let overviewInFlight = false;
         async function loadOverview() {
-            if (!secretInput.value) return;
+            if (!secretInput.value || overviewInFlight) return;
+            overviewInFlight = true;
             try {
                 const res = await fetch(apiBase() + '/api/admin/overview', { headers: headers() });
                 if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -308,6 +310,8 @@
                 document.getElementById('sysDot').className = 'w-3 h-3 rounded-full bg-red-500';
                 document.getElementById('sysTitle').innerText = 'Serveur Gateway Hors Ligne / Injoignable';
                 document.getElementById('sysSub').innerText = err.message + ' — Vérifiez que node server.js tourne sur ' + apiBase();
+            } finally {
+                overviewInFlight = false;
             }
         }
 
