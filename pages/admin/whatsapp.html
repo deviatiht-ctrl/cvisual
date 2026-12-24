@@ -158,12 +158,30 @@
                 <h4 class="font-bold text-gray-800 mb-3">Connaissances enregistrées</h4>
                 <ul id="kbList" class="divide-y text-sm"></ul>
             </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h4 class="font-bold text-gray-800 mb-3">Tester l'Agent IA (Gemini)</h4>
+                    <input id="testAiMsg" placeholder="Question client (ex: Combien coûte l'abonnement ?)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-3" />
+                    <button onclick="testAi()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Tester Réponse IA</button>
+                    <div id="testAiOut" class="mt-3 p-3 bg-gray-50 rounded-lg text-sm text-gray-700 hidden"></div>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                    <h4 class="font-bold text-gray-800 mb-3">Tester Envoi WhatsApp Direct</h4>
+                    <input id="testWaTo" placeholder="Numéro (ex: 509XXXXXXXX)" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-2" />
+                    <input id="testWaMsg" placeholder="Message test..." class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm mb-3" />
+                    <button onclick="testSendWa()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Envoyer Test</button>
+                    <div id="testWaOut" class="mt-3 text-xs text-gray-600"></div>
+                </div>
+            </div>
         </section>
 
         <!-- TAB 4: OUTBOX -->
         <section id="tab-outbox" class="hidden">
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
-                <h3 class="text-lg font-bold text-gray-800 mb-3">50 Derniers Messages</h3>
+                <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
+                    <h3 class="text-lg font-bold text-gray-800">50 Derniers Messages</h3>
+                    <button onclick="retryFailedOutbox()" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Relancer Échoués (Anti-Doublon)</button>
+                </div>
                 <table class="w-full text-left text-sm">
                     <thead><tr class="border-b text-gray-500"><th class="py-2">Destinataire</th><th>Type</th><th>Statut</th><th>Ligne</th><th>Envoyé le</th></tr></thead>
                     <tbody id="outboxBody"></tbody>
@@ -250,7 +268,7 @@
                         <td>${t.plan_tier.toUpperCase()}</td>
                         <td class="font-mono text-xs text-blue-600">${t.api_key}</td>
                         <td>${t.daily_quota} / ${t.monthly_quota}</td>
-                        <td>${t.is_active ? 'Actif' : 'Bloqué'}</td>
+                        <td>${t.is_active ? '<span class="text-emerald-600 font-semibold">Actif</span>' : '<span class="text-red-600 font-semibold">Suspendu</span>'} <button onclick="toggleTenant('${t.id}', ${!t.is_active})" class="ml-2 text-xs underline text-blue-600">${t.is_active ? 'Suspendre' : 'Activer'}</button></td>
                     </tr>
                 `).join('');
 
@@ -328,6 +346,36 @@
             const val = JSON.parse(document.getElementById('antiBanJson').value);
             await fetch(apiBase() + '/api/admin/settings/anti-ban', { method: 'PUT', headers: headers(), body: JSON.stringify(val) });
             alert('Paramètres Anti-Ban sauvegardés');
+        }
+        async function toggleTenant(id, active) {
+            await fetch(`${apiBase()}/api/admin/tenants/${id}`, { method: 'PATCH', headers: headers(), body: JSON.stringify({ is_active: active }) });
+            loadOverview();
+        }
+        async function testAi() {
+            const tid = document.getElementById('aiTenantSelect').value;
+            const msg = document.getElementById('testAiMsg').value;
+            const out = document.getElementById('testAiOut');
+            out.classList.remove('hidden');
+            out.innerText = 'Génération Gemini en cours...';
+            const res = await fetch(apiBase() + '/api/admin/test-ai', { method: 'POST', headers: headers(), body: JSON.stringify({ tenant_id: tid, message: msg }) });
+            const data = await res.json();
+            out.innerText = data.reply || data.error;
+        }
+        async function testSendWa() {
+            const out = document.getElementById('testWaOut');
+            out.innerText = 'Envoi en cours...';
+            const res = await fetch(apiBase() + '/api/admin/test-send', {
+                method: 'POST', headers: headers(),
+                body: JSON.stringify({ to: document.getElementById('testWaTo').value, message: document.getElementById('testWaMsg').value })
+            });
+            const data = await res.json();
+            out.innerText = data.ok ? `Envoyé via Ligne #${data.accountIndex} (${data.sentByPhone})` : `Erreur: ${data.error}`;
+        }
+        async function retryFailedOutbox() {
+            const res = await fetch(apiBase() + '/api/admin/outbox/retry-failed', { method: 'POST', headers: headers(), body: JSON.stringify({}) });
+            const data = await res.json();
+            alert(`Relancés: ${data.retried || 0} | Doublons annulés: ${data.duplicates_skipped || 0}`);
+            loadOverview();
         }
         setInterval(loadOverview, 3000);
         loadOverview();

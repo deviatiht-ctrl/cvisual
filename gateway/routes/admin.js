@@ -4,7 +4,7 @@ const express = require('express');
 const crypto = require('crypto');
 const { supabase } = require('../supabase_client');
 
-function createAdminRouter({ cluster }) {
+function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
   const router = express.Router();
 
   function requireAdmin(req, res, next) {
@@ -168,6 +168,75 @@ function createAdminRouter({ cluster }) {
       .single();
     if (error) return res.status(500).json({ error: error.message });
     res.json({ settings: data.value });
+  });
+
+  // Test Send WhatsApp Message
+  router.post('/test-send', async (req, res) => {
+    const { tenant_id = null, to, message, account_index = null } = req.body || {};
+    if (!to || !message) return res.status(400).json({ error: 'to and message are required' });
+    try {
+      const result = await dualLane.sendDirectNow({
+        tenantId: tenant_id || null,
+        to,
+        message,
+        kind: 'test',
+        accountIndex: account_index ? Number(account_index) : null,
+      });
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // Test AI Auto-Reply (Gemini + Knowledge Base)
+  router.post('/test-ai', async (req, res) => {
+    const { tenant_id, message } = req.body || {};
+    if (!tenant_id || !message) return res.status(400).json({ error: 'tenant_id and message are required' });
+    try {
+      const cfg = await autoReplyEngine.getTenantConfig(tenant_id, 0);
+      if (!cfg) return res.status(404).json({ error: 'Tenant not found' });
+      const kbContext = cfg.knowledgeBase.length
+        ? '\n\nBase de connaissances:\n' +
+          cfg.knowledgeBase.map((i) => `- [${i.category}] ${i.title}${i.price ? ` (${i.price})` : ''}: ${i.content}`).join('\n')
+        : '';
+      const sysPrompt = (cfg.system_prompt || `Tu es l'assistant officiel de ${cfg.business_name || cfg.tenantName}.`) + kbContext;
+      const reply = await autoReplyEngine.callGemini(cfg.gemini_api_key, sysPrompt, message);
+      res.json({ ok: true, reply: reply || '(Aucune réponse Gemini — vérifiez GEMINI_API_KEY)' });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
+  // Retry failed/stuck outbox messages with duplicate detection
+  router.post('/outbox/retry-failed', async (req, res) => {
+    const { tenant_id = null } = req.body || {};
+    let q = supabase.from('cvisual_messages_outbox').select('*').in('status', ['failed', 'processing']).limit(200);
+    if (tenant_id) q = q.eq('tenant_id', tenant_id);
+    const { data: candidates, error } = await q;
+    if (error) return res.status(500).json({ error: error.message });
+
+    let retried = 0;
+    let duplicatesSkipped = 0;
+
+    for (const msg of candidates || []) {
+      const { data: alreadySent } = await supabase
+        .from('cvisual_messages_outbox')
+        .select('id')
+        .eq('to_phone', msg.to_phone)
+        .eq('message', msg.message)
+        .eq('status', 'sent')
+        .limit(1);
+
+      if (alreadySent && alreadySent.length > 0) {
+        await supabase.from('cvisual_messages_outbox').update({ status: 'cancelled', error_message: 'Doublon détecté' }).eq('id', msg.id);
+        duplicatesSkipped++;
+      } else {
+        await supabase.from('cvisual_messages_outbox').update({ status: 'pending', retry_count: 0, error_message: null }).eq('id', msg.id);
+        retried++;
+      }
+    }
+
+    res.json({ ok: true, retried, duplicates_skipped: duplicatesSkipped });
   });
 
   return router;
