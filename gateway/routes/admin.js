@@ -259,7 +259,7 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
         if (!audioRes.ok) throw new Error('TTS generation failed');
         const audioBuf = Buffer.from(await audioRes.arrayBuffer());
         const jid = `${String(to).replace(/\D/g, '')}@s.whatsapp.net`;
-        const sent = await selection.instance.sock.sendMessage(jid, { audio: audioBuf, mimetype: 'audio/mpeg', ptt: true });
+        const sent = await selection.instance.sock.sendMessage(jid, { audio: audioBuf, mimetype: 'audio/mpeg', ptt: false });
         return res.json({ ok: true, voice: true, messageId: sent?.key?.id, accountIndex: selection.instance.accountIndex, sentByPhone: selection.instance.phoneNumber });
       }
 
