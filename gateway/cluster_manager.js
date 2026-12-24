@@ -80,13 +80,16 @@ class ClusterManager {
         throw new Error(`Line #${requestedIndex} belongs exclusively to another tenant`);
       }
       const inst = this.getInstance(target.account_index);
-      if (!inst || inst.status !== 'READY') return null;
+      if (!inst || inst.status !== 'READY' || !inst.sock) return null;
       return { row: target, instance: inst };
     }
 
     // 1. Prefer tenant's own dedicated READY lines
     const dedicated = accounts.filter(
-      (a) => a.tenant_id === tenantId && this.getInstance(a.account_index)?.status === 'READY'
+      (a) => {
+        const inst = this.getInstance(a.account_index);
+        return a.tenant_id === tenantId && inst?.status === 'READY' && inst?.sock;
+      }
     );
     if (dedicated.length > 0) {
       const chosen = dedicated[Math.floor(Math.random() * dedicated.length)];
@@ -95,7 +98,10 @@ class ClusterManager {
 
     // 2. Fallback to shared pool (tenant_id IS NULL)
     const shared = accounts.filter(
-      (a) => !a.tenant_id && this.getInstance(a.account_index)?.status === 'READY'
+      (a) => {
+        const inst = this.getInstance(a.account_index);
+        return !a.tenant_id && inst?.status === 'READY' && inst?.sock;
+      }
     );
     if (shared.length > 0) {
       const chosen = shared[Math.floor(Math.random() * shared.length)];
