@@ -3,6 +3,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
+    { "source": "/admin/whatsapp", "destination": "/pages/admin/whatsapp.html" },
+    { "source": "/dashboard/whatsapp", "destination": "/pages/dashboard/whatsapp.html" },
     { "source": "/admin/(.*)", "destination": "/pages/admin/$1.html" },
     { "source": "/services", "destination": "/pages/services.html" },
     { "source": "/portfolio", "destination": "/pages/portfolio.html" },
