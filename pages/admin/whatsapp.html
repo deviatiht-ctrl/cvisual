@@ -1,230 +1,255 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CVISUAL Super Admin — WhatsApp Gateway</title>
-  <style>
-    :root { --bg:#0b0f19; --card:#131a2a; --border:#23304c; --text:#e2e8f0; --muted:#94a3b8; --accent:#25d366; --blue:#3b82f6; --danger:#ef4444; --warn:#f59e0b; }
-    * { box-sizing:border-box; margin:0; padding:0; font-family:Inter,system-ui,sans-serif; }
-    body { background:var(--bg); color:var(--text); padding:24px; }
-    header { display:flex; justify-content:space-between; align-items:center; margin-bottom:24px; border-bottom:1px solid var(--border); padding-bottom:16px; flex-wrap:wrap; gap:12px; }
-    h1 { font-size:1.5rem; display:flex; align-items:center; gap:10px; }
-    .badge { background:var(--accent); color:#052e16; font-weight:700; font-size:0.75rem; padding:4px 10px; border-radius:999px; }
-    .auth-bar { display:flex; gap:8px; }
-    input, select, textarea { background:#0f172a; border:1px solid var(--border); color:var(--text); padding:8px 12px; border-radius:8px; font-size:0.9rem; }
-    button { background:var(--blue); color:#fff; border:none; padding:8px 14px; border-radius:8px; cursor:pointer; font-weight:600; font-size:0.85rem; }
-    button.green { background:var(--accent); color:#052e16; }
-    button.red { background:var(--danger); }
-    button.warn { background:var(--warn); color:#1e1b4b; }
-    .tabs { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
-    .tab { background:var(--card); border:1px solid var(--border); color:var(--muted); padding:10px 16px; border-radius:8px; cursor:pointer; }
-    .tab.active { background:var(--blue); color:#fff; border-color:var(--blue); }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(320px,1fr)); gap:16px; }
-    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:16px; }
-    .card h3 { font-size:1.05rem; margin-bottom:8px; display:flex; justify-content:space-between; align-items:center; }
-    .status { font-size:0.75rem; padding:3px 8px; border-radius:6px; font-weight:700; }
-    .READY { background:#14532d; color:#4ade80; }
-    .QR_PENDING { background:#78350f; color:#fbbf24; }
-    .DISCONNECTED, .RESTRICTED { background:#7f1d1d; color:#fca5a5; }
-    .qr-img { width:200px; height:200px; background:#fff; border-radius:8px; margin:10px auto; display:block; }
-    table { width:100%; border-collapse:collapse; font-size:0.85rem; }
-    th, td { text-align:left; padding:10px; border-bottom:1px solid var(--border); }
-    th { color:var(--muted); font-weight:600; }
-    .hidden { display:none; }
-    .row { display:flex; gap:8px; flex-wrap:wrap; margin-top:10px; }
-    .mono { font-family:monospace; font-size:0.8rem; color:#93c5fd; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WhatsApp Gateway - CVisual Admin</title>
+    <link rel="icon" type="image/png" href="../../assets/brand-icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../../css/admin.css">
+    <link rel="stylesheet" href="../../assets/admin-responsive.css">
+    <style>
+        .tab-btn { padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 0.875rem; color: #4b5563; background: #f3f4f6; cursor: pointer; border: 1px solid #e5e7eb; }
+        .tab-btn.active { background: #111827; color: #ffffff; border-color: #111827; }
+        .status-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 9999px; font-weight: 700; }
+        .READY { background: #dcfce7; color: #166534; }
+        .QR_PENDING { background: #fef3c7; color: #92400e; }
+        .DISCONNECTED, .RESTRICTED, .RECONNECTING { background: #fee2e2; color: #991b1b; }
+    </style>
 </head>
-<body>
-  <header>
-    <h1>CVISUAL WhatsApp Gateway <span class="badge">SUPER ADMIN</span></h1>
-    <div class="auth-bar">
-      <input id="adminSecret" type="password" placeholder="X-Admin-Secret" />
-      <button class="green" onclick="saveSecretAndLoad()">Connecter</button>
-    </div>
-  </header>
-
-  <div class="tabs">
-    <div class="tab active" onclick="showTab('lines', this)">Lignes WhatsApp (QR)</div>
-    <div class="tab" onclick="showTab('tenants', this)">Clients & Clés API</div>
-    <div class="tab" onclick="showTab('outbox', this)">Outbox en Direct</div>
-    <div class="tab" onclick="showTab('antiban', this)">Anti-Ban & IA</div>
-  </div>
-
-  <!-- TAB 1: LINES -->
-  <section id="tab-lines">
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Ajouter une Ligne WhatsApp</h3>
-      <div class="row">
-        <input id="newLineLabel" placeholder="Label (ex: Ligne #1 SecurGYM)" />
-        <input id="newLineTenant" placeholder="Tenant UUID (optionnel, vide = partagée)" style="width:280px;" />
-        <button class="green" onclick="createLine()">+ Ajouter Ligne</button>
-      </div>
-    </div>
-    <div id="linesGrid" class="grid"></div>
-  </section>
-
-  <!-- TAB 2: TENANTS -->
-  <section id="tab-tenants" class="hidden">
-    <div class="card" style="margin-bottom:16px;">
-      <h3>Créer un Client / Clé API (SecurGYM, DALIGHT, etc.)</h3>
-      <div class="row">
-        <input id="tName" placeholder="Nom (ex: SecurGYM)" />
-        <input id="tEmail" placeholder="Email" />
-        <select id="tPlan">
-          <option value="starter">Starter</option>
-          <option value="pro">Pro</option>
-          <option value="enterprise">Enterprise</option>
-        </select>
-        <input id="tDaily" type="number" value="500" placeholder="Quota/jour" style="width:110px;" />
-        <input id="tMonthly" type="number" value="15000" placeholder="Quota/mois" style="width:120px;" />
-        <button class="green" onclick="createTenant()">+ Créer Clé API</button>
-      </div>
-    </div>
-    <div class="card">
-      <table>
-        <thead><tr><th>Client</th><th>Plan</th><th>Clé API</th><th>Quotas (J/M)</th><th>Statut</th></tr></thead>
-        <tbody id="tenantsBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- TAB 3: OUTBOX -->
-  <section id="tab-outbox" class="hidden">
-    <div class="card">
-      <h3>50 Derniers Messages</h3>
-      <table>
-        <thead><tr><th>Destinataire</th><th>Type</th><th>Statut</th><th>Ligne</th><th>Envoyé le</th></tr></thead>
-        <tbody id="outboxBody"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- TAB 4: ANTI-BAN & IA -->
-  <section id="tab-antiban" class="hidden">
-    <div class="card">
-      <h3>Paramètres Anti-Ban Globaux</h3>
-      <p style="color:var(--muted);font-size:0.85rem;margin-bottom:10px;">
-        Fast Lane: 2.5–3.5 min | Slow Lane: 10–16 min | Cooldown: 10 min / 5 msg | Quiet Hours: 20:30–08:00 (America/Port-au-Prince)
-      </p>
-      <textarea id="antiBanJson" rows="6" style="width:100%;font-family:monospace;"></textarea>
-      <div class="row"><button class="green" onclick="saveAntiBan()">Sauvegarder Anti-Ban</button></div>
-    </div>
-  </section>
-
-  <script>
-    const secretInput = document.getElementById('adminSecret');
-    secretInput.value = localStorage.getItem('cv_admin_secret') || '';
-
-    function headers() {
-      return { 'Content-Type': 'application/json', 'X-Admin-Secret': secretInput.value };
-    }
-
-    function saveSecretAndLoad() {
-      localStorage.setItem('cv_admin_secret', secretInput.value);
-      loadOverview();
-      loadAntiBan();
-    }
-
-    function showTab(name, el) {
-      document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
-      document.getElementById('tab-' + name).classList.remove('hidden');
-      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      el.classList.add('active');
-    }
-
-    async function loadOverview() {
-      if (!secretInput.value) return;
-      const res = await fetch('/api/admin/overview', { headers: headers() });
-      if (!res.ok) return;
-      const data = await res.json();
-
-      document.getElementById('linesGrid').innerHTML = (data.lines || []).map(l => `
-        <div class="card">
-          <h3>#${l.account_index} ${l.label} <span class="status ${l.service_status}">${l.service_status}</span></h3>
-          <div style="font-size:0.85rem;color:var(--muted);">
-            Tél: <b>${l.phone_number || 'Non connecté'}</b><br/>
-            Scope: ${l.tenant_id ? '<span class="mono">Privée (' + l.tenant_id.slice(0,8) + '...)</span>' : 'Partagée (Pool)'}<br/>
-            Rappels aujourd'hui: ${l.sent_reminders_today || 0} / ${l.daily_reminder_limit || 45}
-          </div>
-          ${l.qr_code_data_url ? `<img class="qr-img" src="${l.qr_code_data_url}" alt="QR Code" />` : ''}
-          <div class="row">
-            <button class="green" onclick="lineAction(${l.account_index}, 'start')">Démarrer</button>
-            <button class="warn" onclick="lineAction(${l.account_index}, 'reset')">Réinitialiser QR</button>
-          </div>
+<body class="admin-layout">
+    <script src="../../assets/js/admin-responsive.js"></script>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-logo" onclick="window.location.href='../../index.html'">
+            <img src="../../assets/logo-dark-bg.png" alt="CVisual Logo" class="h-8 w-auto object-contain">
         </div>
-      `).join('');
 
-      document.getElementById('tenantsBody').innerHTML = (data.tenants || []).map(t => `
-        <tr>
-          <td><b>${t.name}</b><br/><span style="color:var(--muted)">${t.email || ''}</span></td>
-          <td>${t.plan_tier.toUpperCase()}</td>
-          <td class="mono">${t.api_key}</td>
-          <td>${t.daily_quota} / ${t.monthly_quota}</td>
-          <td>${t.is_active ? 'Actif' : 'Bloqué'}</td>
-        </tr>
-      `).join('');
+        <nav class="sidebar-nav">
+            <a href="../../index.html" class="nav-item text-amber-400 font-bold mb-4 border-b border-white/10 pb-4">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
+                Retour au Site
+            </a>
+            <a href="dashboard.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                Dashboard
+            </a>
+            <a href="portfolio.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Portfolio
+            </a>
+            <a href="photo_selection.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Sélection Photos
+            </a>
+            <a href="services.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                Services
+            </a>
+            <a href="news.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l4 4v10a2 2 0 01-2 2z"></path></svg>
+                News & Jobs
+            </a>
+            <a href="clients.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                Clients/Logos
+            </a>
+            <a href="whatsapp.html" class="nav-item active">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
+                WhatsApp Gateway
+            </a>
+            <a href="settings.html" class="nav-item">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                Paramètres
+            </a>
+        </nav>
 
-      document.getElementById('outboxBody').innerHTML = (data.outbox || []).map(m => `
-        <tr>
-          <td>${m.to_phone}</td>
-          <td>${m.kind}</td>
-          <td><span class="status ${m.status === 'sent' ? 'READY' : 'DISCONNECTED'}">${m.status}</span></td>
-          <td>#${m.assigned_account_index || '-'}</td>
-          <td>${m.sent_at ? new Date(m.sent_at).toLocaleString() : '-'}</td>
-        </tr>
-      `).join('');
-    }
+        <div class="mt-auto">
+            <button onclick="AdminApp.logout()" class="nav-item w-full text-left text-red-400 hover:text-red-300">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+                Déconnexion
+            </button>
+        </div>
+    </aside>
 
-    async function lineAction(idx, action) {
-      await fetch(`/api/admin/lines/${idx}/${action}`, { method: 'POST', headers: headers() });
-      loadOverview();
-    }
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="header-admin flex-wrap gap-4">
+            <div>
+                <h2 class="text-3xl font-bold text-gray-800">WhatsApp Gateway SaaS</h2>
+                <p class="text-sm text-gray-500">Gestion des lignes WhatsApp, QR Codes, Clés API (SecurGYM, DALIGHT) & Anti-Ban</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <input id="adminSecret" type="password" placeholder="X-Admin-Secret" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800" />
+                <button onclick="saveSecretAndLoad()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Connecter</button>
+            </div>
+        </header>
 
-    async function createLine() {
-      await fetch('/api/admin/lines', {
-        method: 'POST',
-        headers: headers(),
-        body: JSON.stringify({
-          label: document.getElementById('newLineLabel').value,
-          tenant_id: document.getElementById('newLineTenant').value || null
-        })
-      });
-      loadOverview();
-    }
+        <div class="flex flex-wrap gap-2 mb-6">
+            <button class="tab-btn active" onclick="showTab('lines', this)">Lignes WhatsApp (QR)</button>
+            <button class="tab-btn" onclick="showTab('tenants', this)">Clients & Clés API</button>
+            <button class="tab-btn" onclick="showTab('outbox', this)">Outbox en Direct</button>
+            <button class="tab-btn" onclick="showTab('antiban', this)">Anti-Ban & IA</button>
+        </div>
 
-    async function createTenant() {
-      await fetch('/api/admin/tenants', {
-        method: 'POST',
-        headers: headers(),
-        body: JSON.stringify({
-          name: document.getElementById('tName').value,
-          email: document.getElementById('tEmail').value,
-          plan_tier: document.getElementById('tPlan').value,
-          daily_quota: Number(document.getElementById('tDaily').value),
-          monthly_quota: Number(document.getElementById('tMonthly').value)
-        })
-      });
-      loadOverview();
-    }
+        <!-- TAB 1: LINES -->
+        <section id="tab-lines">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">Ajouter une Ligne WhatsApp</h3>
+                <div class="flex flex-wrap gap-3">
+                    <input id="newLineLabel" placeholder="Label (ex: Ligne #1 SecurGYM)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm flex-1 min-w-[200px]" />
+                    <input id="newLineTenant" placeholder="Tenant UUID (optionnel, vide = partagée)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm flex-1 min-w-[240px]" />
+                    <button onclick="createLine()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Ajouter Ligne</button>
+                </div>
+            </div>
+            <div id="linesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </section>
 
-    async function loadAntiBan() {
-      const res = await fetch('/api/admin/settings/anti-ban', { headers: headers() });
-      if (!res.ok) return;
-      const data = await res.json();
-      document.getElementById('antiBanJson').value = JSON.stringify(data.settings || {}, null, 2);
-    }
+        <!-- TAB 2: TENANTS -->
+        <section id="tab-tenants" class="hidden">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">Créer un Client / Clé API (SecurGYM, DALIGHT, etc.)</h3>
+                <div class="flex flex-wrap gap-3">
+                    <input id="tName" placeholder="Nom (ex: SecurGYM)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+                    <input id="tEmail" placeholder="Email" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+                    <select id="tPlan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
+                        <option value="starter">Starter</option>
+                        <option value="pro">Pro</option>
+                        <option value="enterprise">Enterprise</option>
+                    </select>
+                    <input id="tDaily" type="number" value="500" placeholder="Quota/jour" class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-28" />
+                    <input id="tMonthly" type="number" value="15000" placeholder="Quota/mois" class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-32" />
+                    <button onclick="createTenant()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Créer Clé API</button>
+                </div>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
+                <table class="w-full text-left text-sm">
+                    <thead><tr class="border-b text-gray-500"><th class="py-2">Client</th><th>Plan</th><th>Clé API</th><th>Quotas (J/M)</th><th>Statut</th></tr></thead>
+                    <tbody id="tenantsBody"></tbody>
+                </table>
+            </div>
+        </section>
 
-    async function saveAntiBan() {
-      const val = JSON.parse(document.getElementById('antiBanJson').value);
-      await fetch('/api/admin/settings/anti-ban', { method: 'PUT', headers: headers(), body: JSON.stringify(val) });
-      alert('Paramètres Anti-Ban sauvegardés');
-    }
+        <!-- TAB 3: OUTBOX -->
+        <section id="tab-outbox" class="hidden">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">50 Derniers Messages</h3>
+                <table class="w-full text-left text-sm">
+                    <thead><tr class="border-b text-gray-500"><th class="py-2">Destinataire</th><th>Type</th><th>Statut</th><th>Ligne</th><th>Envoyé le</th></tr></thead>
+                    <tbody id="outboxBody"></tbody>
+                </table>
+            </div>
+        </section>
 
-    // Polling every 3s for live QR & status updates
-    setInterval(loadOverview, 3000);
-    if (secretInput.value) { loadOverview(); loadAntiBan(); }
-  </script>
+        <!-- TAB 4: ANTI-BAN & IA -->
+        <section id="tab-antiban" class="hidden">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h3 class="text-lg font-bold text-gray-800 mb-2">Paramètres Anti-Ban Globaux</h3>
+                <p class="text-sm text-gray-500 mb-4">Fast Lane: 2.5–3.5 min | Slow Lane: 10–16 min | Cooldown: 10 min / 5 msg | Quiet Hours: 20:30–08:00 (America/Port-au-Prince)</p>
+                <textarea id="antiBanJson" rows="6" class="w-full border border-gray-300 rounded-lg p-3 font-mono text-xs bg-gray-50"></textarea>
+                <button onclick="saveAntiBan()" class="mt-3 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Sauvegarder Anti-Ban</button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const secretInput = document.getElementById('adminSecret');
+        secretInput.value = localStorage.getItem('cv_admin_secret') || '';
+
+        function headers() {
+            return { 'Content-Type': 'application/json', 'X-Admin-Secret': secretInput.value };
+        }
+        function saveSecretAndLoad() {
+            localStorage.setItem('cv_admin_secret', secretInput.value);
+            loadOverview();
+            loadAntiBan();
+        }
+        function showTab(name, el) {
+            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
+            document.getElementById('tab-' + name).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+            el.classList.add('active');
+        }
+        async function loadOverview() {
+            if (!secretInput.value) return;
+            const res = await fetch('/api/admin/overview', { headers: headers() });
+            if (!res.ok) return;
+            const data = await res.json();
+
+            document.getElementById('linesGrid').innerHTML = (data.lines || []).map(l => `
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                    <div class="flex justify-between items-center mb-2">
+                        <h4 class="font-bold text-gray-800">#${l.account_index} ${l.label}</h4>
+                        <span class="status-badge ${l.service_status}">${l.service_status}</span>
+                    </div>
+                    <p class="text-sm text-gray-600">Tél: <b>${l.phone_number || 'Non connecté'}</b></p>
+                    <p class="text-xs text-gray-500 mt-1">Scope: ${l.tenant_id ? 'Privée (' + l.tenant_id.slice(0,8) + '...)' : 'Partagée (Pool)'}</p>
+                    <p class="text-xs text-gray-500">Rappels: ${l.sent_reminders_today || 0} / ${l.daily_reminder_limit || 45}</p>
+                    ${l.qr_code_data_url ? `<img class="w-44 h-44 mx-auto my-3 border rounded-lg" src="${l.qr_code_data_url}" alt="QR Code" />` : ''}
+                    <div class="flex gap-2 mt-4">
+                        <button onclick="lineAction(${l.account_index}, 'start')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Démarrer</button>
+                        <button onclick="lineAction(${l.account_index}, 'reset')" class="bg-amber-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Réinitialiser QR</button>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('tenantsBody').innerHTML = (data.tenants || []).map(t => `
+                <tr class="border-b">
+                    <td class="py-2"><b>${t.name}</b><br><span class="text-xs text-gray-400">${t.email || ''}</span></td>
+                    <td>${t.plan_tier.toUpperCase()}</td>
+                    <td class="font-mono text-xs text-blue-600">${t.api_key}</td>
+                    <td>${t.daily_quota} / ${t.monthly_quota}</td>
+                    <td>${t.is_active ? 'Actif' : 'Bloqué'}</td>
+                </tr>
+            `).join('');
+
+            document.getElementById('outboxBody').innerHTML = (data.outbox || []).map(m => `
+                <tr class="border-b">
+                    <td class="py-2">${m.to_phone}</td>
+                    <td>${m.kind}</td>
+                    <td><span class="status-badge ${m.status === 'sent' ? 'READY' : 'DISCONNECTED'}">${m.status}</span></td>
+                    <td>#${m.assigned_account_index || '-'}</td>
+                    <td class="text-xs text-gray-500">${m.sent_at ? new Date(m.sent_at).toLocaleString() : '-'}</td>
+                </tr>
+            `).join('');
+        }
+        async function lineAction(idx, action) {
+            await fetch(`/api/admin/lines/${idx}/${action}`, { method: 'POST', headers: headers() });
+            loadOverview();
+        }
+        async function createLine() {
+            await fetch('/api/admin/lines', {
+                method: 'POST', headers: headers(),
+                body: JSON.stringify({ label: document.getElementById('newLineLabel').value, tenant_id: document.getElementById('newLineTenant').value || null })
+            });
+            loadOverview();
+        }
+        async function createTenant() {
+            await fetch('/api/admin/tenants', {
+                method: 'POST', headers: headers(),
+                body: JSON.stringify({
+                    name: document.getElementById('tName').value,
+                    email: document.getElementById('tEmail').value,
+                    plan_tier: document.getElementById('tPlan').value,
+                    daily_quota: Number(document.getElementById('tDaily').value),
+                    monthly_quota: Number(document.getElementById('tMonthly').value)
+                })
+            });
+            loadOverview();
+        }
+        async function loadAntiBan() {
+            const res = await fetch('/api/admin/settings/anti-ban', { headers: headers() });
+            if (!res.ok) return;
+            const data = await res.json();
+            document.getElementById('antiBanJson').value = JSON.stringify(data.settings || {}, null, 2);
+        }
+        async function saveAntiBan() {
+            const val = JSON.parse(document.getElementById('antiBanJson').value);
+            await fetch('/api/admin/settings/anti-ban', { method: 'PUT', headers: headers(), body: JSON.stringify(val) });
+            alert('Paramètres Anti-Ban sauvegardés');
+        }
+        setInterval(loadOverview, 3000);
+        if (secretInput.value) { loadOverview(); loadAntiBan(); }
+    </script>
 </body>
 </html>
