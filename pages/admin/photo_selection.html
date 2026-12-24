@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sélection Photos Clients - Visual. Admin</title>
+    <title>Sélection Photos Clients - CVisual Admin</title>
     <link rel="icon" type="image/png" href="../../assets/brand-icon.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
@@ -17,7 +17,7 @@
     <!-- Sidebar -->
     <aside class="sidebar">
         <div class="sidebar-logo" onclick="window.location.href='../../index.html'">
-            <img src="../../assets/logo-dark-bg.png" class="h-8 w-auto object-contain" alt="Visual. Logo">
+            <img src="../../assets/logo-dark-bg.png" class="h-8 w-auto object-contain" alt="CVisual Logo">
         </div>
         <nav class="sidebar-nav">
             <a href="../../index.html" class="nav-link text-amber-400 font-bold mb-4 border-b border-white/10 pb-4">
@@ -106,7 +106,7 @@
                 <div>
                     <h2 class="font-bold text-amber-400 text-sm uppercase tracking-wider">Mode Cloud 24h/24 — Vos Originaux Restent sur Votre Laptop</h2>
                     <p class="text-sm text-zinc-300 mt-1">
-                        Votre navigateur réduit chaque photo en aperçu ~50 Ko avec filigrane <strong class="text-white">VISUAL.</strong> avant l'envoi (500 photos ≈ 25 Mo sur 1 Go gratuit). Après livraison, cliquez sur <strong class="text-amber-300">Libérer l'espace</strong> pour nettoyer en 1 clic.
+                        Votre navigateur réduit chaque photo en aperçu ~50 Ko avec filigrane <strong class="text-white">CVisual</strong> avant l'envoi (500 photos ≈ 25 Mo sur 1 Go gratuit). Après livraison, cliquez sur <strong class="text-amber-300">Libérer l'espace</strong> pour nettoyer en 1 clic.
                     </p>
                 </div>
             </div>
@@ -152,7 +152,7 @@
                     <div>
                         <label class="block text-xs font-bold uppercase text-gray-500 mb-1">Code d'Accès Client</label>
                         <div class="flex gap-2">
-                            <input type="text" id="gAccessCode" required placeholder="VIS-4829" class="flex-1 p-3 border border-gray-200 rounded-xl font-mono font-bold uppercase outline-none focus:ring-2 focus:ring-amber-400">
+                            <input type="text" id="gAccessCode" required placeholder="CVIS-4829" class="flex-1 p-3 border border-gray-200 rounded-xl font-mono font-bold uppercase outline-none focus:ring-2 focus:ring-amber-400">
                             <button type="button" onclick="generateCode()" class="px-3 bg-gray-100 hover:bg-gray-200 rounded-xl text-xs font-bold text-gray-700" title="Générer un code">Auto</button>
                         </div>
                     </div>
@@ -313,7 +313,7 @@
 
         function generateCode() {
             const num = Math.floor(1000 + Math.random() * 9000);
-            document.getElementById('gAccessCode').value = `VIS-${num}`;
+            document.getElementById('gAccessCode').value = `CVIS-${num}`;
         }
 
         function statusBadge(g) {
@@ -460,7 +460,7 @@
                 document.getElementById('uploadModalTitle').textContent = `Envoyer des Aperçus — ${g.shoot_title}`;
                 document.getElementById('uploadModalSubtitle').textContent = `Code ${g.access_code} • ${g.client_name}`;
                 document.getElementById('uploadInfoBox').innerHTML =
-                    '<strong>Compression automatique :</strong> chaque photo est réduite (~960px, ~50 Ko) avec filigrane <strong>VISUAL. • APERCU</strong> directement dans votre navigateur. Vos originaux haute définition restent sur votre laptop.';
+                    '<strong>Compression automatique :</strong> chaque photo est réduite (~960px, ~50 Ko) avec filigrane <strong>CVISUAL • APERÇU</strong> directement dans votre navigateur. Vos originaux haute définition restent sur votre laptop.';
             } else {
                 document.getElementById('uploadModalTitle').textContent = `Envoyer les Photos Finales HD — ${g.shoot_title}`;
                 document.getElementById('uploadModalSubtitle').textContent = `Code ${g.access_code} • ${g.client_name}`;
@@ -616,7 +616,7 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, w, h);
 
-                        // Diagonal repeated VISUAL. • APERCU watermark
+                        // Diagonal repeated CVISUAL • APERÇU watermark
                         ctx.save();
                         const fontSize = Math.max(16, Math.round(Math.min(w, h) * 0.048));
                         ctx.font = `800 ${fontSize}px Montserrat, Arial, sans-serif`;
@@ -633,8 +633,8 @@
                         const diag = Math.hypot(w, h);
                         for (let y = -diag; y <= diag; y += stepY) {
                             for (let x = -diag; x <= diag; x += stepX) {
-                                ctx.strokeText('VISUAL.  •  APERÇU', x, y);
-                                ctx.fillText('VISUAL.  •  APERÇU', x, y);
+                                ctx.strokeText('CVISUAL  •  APERÇU', x, y);
+                                ctx.fillText('CVISUAL  •  APERÇU', x, y);
                             }
                         }
                         ctx.restore();
@@ -642,13 +642,13 @@
                         // Corner badge
                         ctx.fillStyle = 'rgba(10, 10, 10, 0.55)';
                         const pad = 10;
-                        const bw = Math.min(w - 20, 195);
+                        const bw = Math.min(w - 20, 205);
                         ctx.fillRect(w - bw - pad, h - 30 - pad, bw, 28);
                         ctx.fillStyle = '#FBB03B';
                         ctx.font = '700 12px Inter, Arial, sans-serif';
                         ctx.textAlign = 'right';
                         ctx.textBaseline = 'middle';
-                        ctx.fillText('VISUAL. • SÉLECTION UNIQUEMENT', w - pad - 8, h - pad - 16);
+                        ctx.fillText('CVISUAL • SÉLECTION UNIQUEMENT', w - pad - 8, h - pad - 16);
 
                         canvas.toBlob(blob => {
                             if (!blob) reject(new Error('Compression impossible'));
