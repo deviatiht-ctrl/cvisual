@@ -238,6 +238,12 @@ class AccountInstance {
           await this.syncDb({ service_status: 'RECONNECTING' });
           this.addLog('info', `Auto-reconnecting in ${Math.round(delayMs)}ms (attempt #${this.reconnectAttempt})`);
           this.reconnectTimer = setTimeout(() => this.start(), delayMs);
+        } else if (statusCode === 408) {
+          // QR expired -> automatically generate a fresh QR code
+          this.status = 'CONNECTING';
+          await this.syncDb({ service_status: 'CONNECTING', qr_code_data_url: null });
+          this.addLog('info', 'QR expired (408) -> auto-refreshing fresh QR code...');
+          this.reconnectTimer = setTimeout(() => this.start(), 2000);
         } else {
           this.status = 'DISCONNECTED';
           await this.syncDb({ service_status: 'DISCONNECTED' });
