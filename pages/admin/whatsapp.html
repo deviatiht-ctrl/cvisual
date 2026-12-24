@@ -177,12 +177,16 @@
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <!-- Left: Knowledge Base & File Upload -->
                 <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80">
-                    <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
                         <div>
                             <h3 class="text-lg font-bold text-gray-900">Base de Connaissances IA</h3>
                             <p class="text-xs text-gray-500">Ajoutez des produits, prix, horaires ou importez un fichier (.txt, .md, .csv, .json)</p>
                         </div>
-                        <select id="aiTenantSelect" onchange="loadTenantKb()" class="border border-gray-300 rounded-xl px-3 py-2 text-sm bg-gray-50 font-medium text-gray-800"></select>
+                        <div class="flex items-center gap-2">
+                            <select id="aiTenantSelect" onchange="loadTenantKb()" class="border border-gray-300 rounded-xl px-3 py-2 text-sm bg-gray-50 font-medium text-gray-800"></select>
+                            <button onclick="toggleTenantAi(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-semibold">Activer IA</button>
+                            <button onclick="toggleTenantAi(false)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-xl text-xs font-semibold">Stopper IA</button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
@@ -423,6 +427,15 @@
             const val = JSON.parse(document.getElementById('antiBanJson').value);
             await fetch(apiBase() + '/api/admin/settings/anti-ban', { method: 'PUT', headers: headers(), body: JSON.stringify(val) });
             alert('Paramètres Anti-Ban sauvegardés');
+        }
+        async function toggleTenantAi(enabled) {
+            const tid = document.getElementById('aiTenantSelect').value;
+            if (!tid) return;
+            await fetch(`${apiBase()}/api/admin/tenants/${tid}`, {
+                method: 'PATCH', headers: headers(),
+                body: JSON.stringify({ auto_reply_config: { enabled, use_ai: enabled, voice_reply: enabled } })
+            });
+            alert(enabled ? 'Agent IA activé pour cette entreprise !' : 'Agent IA mis en pause / arrêté.');
         }
         async function toggleTenant(id, active) {
             await fetch(`${apiBase()}/api/admin/tenants/${id}`, { method: 'PATCH', headers: headers(), body: JSON.stringify({ is_active: active }) });

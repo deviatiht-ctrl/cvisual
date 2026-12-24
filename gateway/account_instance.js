@@ -260,6 +260,20 @@ class AccountInstance {
         }
       }
     });
+
+    // Handle incoming WhatsApp calls
+    sock.ev.on('call', async (calls) => {
+      for (const call of calls || []) {
+        if (call.status === 'offer' && call.from) {
+          this.addLog('info', `Incoming call from ${call.from}`);
+          try {
+            await sock.sendMessage(call.from, {
+              text: 'Bonjour ! Je ne peux pas prendre d’appel vocal pour le moment, mais je suis là par message ou note vocale. Comment puis-je vous aider ?',
+            });
+          } catch (_) {}
+        }
+      }
+    });
   }
 
   async stop() {

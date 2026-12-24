@@ -147,7 +147,9 @@ class AutoReplyEngine {
           : '';
 
         const sysPrompt =
-          (cfg.system_prompt || `Tu es l'assistant concierge officiel de ${cfg.business_name || cfg.tenantName}. Réponds de manière polie, concise et précise.`) +
+          (cfg.system_prompt ||
+            `Tu es un conseiller humain chaleureux et professionnel de ${cfg.business_name || cfg.tenantName} sur WhatsApp. ` +
+            `Parle de façon naturelle, fluide et humaine (phrases courtes, ton amical et direct, comme une vraie personne qui écrit sur WhatsApp, sans jamais dire que tu es une IA ou un robot).`) +
           (cfg.booking_url ? `\nLien de réservation: ${cfg.booking_url}` : '') +
           kbContext;
 
@@ -169,6 +171,24 @@ class AutoReplyEngine {
       if (!replyText) continue;
 
       await simulateHumanTyping(instance.sock, remoteJid);
+      if (isAudio || cfg.voice_reply) {
+        try {
+          const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fr&q=${encodeURIComponent(replyText.slice(0, 200))}`;
+          const audioRes = await fetch(ttsUrl);
+          if (audioRes.ok) {
+            const audioBuf = Buffer.from(await audioRes.arrayBuffer());
+            await instance.sock.sendPresenceUpdate('recording', remoteJid);
+            await new Promise((r) => setTimeout(r, 1500));
+            const sentVoice = await instance.sock.sendMessage(remoteJid, {
+              audio: audioBuf,
+              mimetype: 'audio/mp4',
+              ptt: true,
+            });
+            this.trackBotMessage(sentVoice?.key?.id);
+            continue;
+          }
+        } catch (_) {}
+      }
       const sent = await instance.sock.sendMessage(remoteJid, { text: replyText });
       this.trackBotMessage(sent?.key?.id);
     }
