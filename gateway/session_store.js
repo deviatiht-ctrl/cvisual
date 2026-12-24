@@ -28,10 +28,15 @@ async function backupSessionToCloud(accountIndex) {
 
   const bundle = {};
   for (const file of files) {
+    if (file.endsWith('.tmp')) continue;
     const fullPath = path.join(dir, file);
-    const stat = fs.statSync(fullPath);
-    if (stat.isFile()) {
-      bundle[file] = fs.readFileSync(fullPath).toString('base64');
+    try {
+      const stat = fs.statSync(fullPath);
+      if (stat.isFile()) {
+        bundle[file] = fs.readFileSync(fullPath).toString('base64');
+      }
+    } catch (_) {
+      continue;
     }
   }
 
