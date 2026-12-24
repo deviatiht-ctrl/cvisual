@@ -201,7 +201,7 @@ class AutoReplyEngine {
             await new Promise((r) => setTimeout(r, 1500));
             const sentVoice = await instance.sock.sendMessage(remoteJid, {
               audio: audioBuf,
-              mimetype: 'audio/mp4',
+              mimetype: 'audio/mpeg',
               ptt: true,
             });
             this.trackBotMessage(sentVoice?.key?.id);
