@@ -153,6 +153,25 @@
                     <input id="kbContent" placeholder="Information exacte pour l'IA" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
                 </div>
                 <button onclick="addKbItem()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Ajouter à la Base IA</button>
+
+                <div class="mt-5 pt-5 border-t border-gray-100 grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="text-xs font-semibold text-gray-600 block mb-1">Importer un Fichier Base de Connaissances (.txt, .md, .csv, .json)</label>
+                        <div class="flex gap-2">
+                            <input id="kbFile" type="file" accept=".txt,.md,.csv,.json" class="border border-gray-300 rounded-lg px-2 py-1.5 text-xs w-full bg-white" />
+                            <button onclick="uploadKbFile()" class="bg-gray-800 hover:bg-gray-900 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">Importer Fichier</button>
+                        </div>
+                        <p id="kbFileStatus" class="text-xs text-emerald-600 mt-1"></p>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-gray-600 block mb-1">Chat d'Entraînement IA (Parlez-lui pour lui apprendre)</label>
+                        <div class="flex gap-2">
+                            <input id="aiTrainInput" placeholder="Ex: Notre gym est ouvert de 6h à 21h..." class="border border-gray-300 rounded-lg px-3 py-1.5 text-xs w-full" />
+                            <button onclick="trainAiChat()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap">Apprendre à l'IA</button>
+                        </div>
+                        <p id="aiTrainReply" class="text-xs text-indigo-700 mt-1"></p>
+                    </div>
+                </div>
             </div>
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <h4 class="font-bold text-gray-800 mb-3">Connaissances enregistrées</h4>
@@ -350,6 +369,33 @@
         async function toggleTenant(id, active) {
             await fetch(`${apiBase()}/api/admin/tenants/${id}`, { method: 'PATCH', headers: headers(), body: JSON.stringify({ is_active: active }) });
             loadOverview();
+        }
+        async function uploadKbFile() {
+            const tid = document.getElementById('aiTenantSelect').value;
+            const file = document.getElementById('kbFile').files[0];
+            if (!tid || !file) return alert('Sélectionnez une entreprise et un fichier');
+            const content = await file.text();
+            const res = await fetch(`${apiBase()}/api/admin/tenants/${tid}/knowledge-base/upload`, {
+                method: 'POST', headers: headers(),
+                body: JSON.stringify({ filename: file.name, content })
+            });
+            const data = await res.json();
+            document.getElementById('kbFileStatus').innerText = data.ok ? `${data.added} bloc(s) importé(s) !` : (data.error || 'Erreur');
+            loadTenantKb();
+        }
+        async function trainAiChat() {
+            const tid = document.getElementById('aiTenantSelect').value;
+            const instruction = document.getElementById('aiTrainInput').value;
+            if (!tid || !instruction) return;
+            document.getElementById('aiTrainReply').innerText = 'Apprentissage en cours...';
+            const res = await fetch(`${apiBase()}/api/admin/tenants/${tid}/ai-train-chat`, {
+                method: 'POST', headers: headers(),
+                body: JSON.stringify({ instruction })
+            });
+            const data = await res.json();
+            document.getElementById('aiTrainReply').innerText = data.ai_confirmation || data.error;
+            document.getElementById('aiTrainInput').value = '';
+            loadTenantKb();
         }
         async function testAi() {
             const tid = document.getElementById('aiTenantSelect').value;

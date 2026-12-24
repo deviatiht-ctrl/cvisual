@@ -154,6 +154,82 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
     res.status(201).json({ item: data });
   });
 
+  // Upload Knowledge Base file (TXT, MD, CSV, JSON) for a tenant
+  router.post('/tenants/:id/knowledge-base/upload', async (req, res) => {
+    const { filename = 'document.txt', content = '' } = req.body || {};
+    if (!content) return res.status(400).json({ error: 'File content is required' });
+
+    const items = [];
+    if (filename.toLowerCase().endsWith('.json')) {
+      try {
+        const parsed = JSON.parse(content);
+        const arr = Array.isArray(parsed) ? parsed : [parsed];
+        for (const obj of arr) {
+          items.push({
+            tenant_id: req.params.id,
+            category: obj.category || 'product',
+            title: obj.title || obj.name || filename,
+            price: obj.price ? String(obj.price) : null,
+            content: obj.content || obj.description || JSON.stringify(obj),
+          });
+        }
+      } catch (e) {
+        return res.status(400).json({ error: 'Invalid JSON file' });
+      }
+    } else {
+      // Split by double newline or lines for txt/md/csv
+      const chunks = content.split(/\n\s*\n/).map((c) => c.trim()).filter(Boolean);
+      for (let i = 0; i < chunks.length; i++) {
+        items.push({
+          tenant_id: req.params.id,
+          category: 'document',
+          title: `${filename} (Part ${i + 1})`,
+          price: null,
+          content: chunks[i].slice(0, 4000),
+        });
+      }
+    }
+
+    if (!items.length) return res.status(400).json({ error: 'No valid entries found in file' });
+    const { data, error } = await supabase.from('cvisual_knowledge_base').insert(items).select('*');
+    if (error) return res.status(500).json({ error: error.message });
+    res.status(201).json({ ok: true, added: data.length, items: data });
+  });
+
+  // Chat-based AI Training: talk to the AI to teach it facts/rules/products
+  router.post('/tenants/:id/ai-train-chat', async (req, res) => {
+    const { instruction } = req.body || {};
+    if (!instruction) return res.status(400).json({ error: 'instruction is required' });
+    try {
+      const { data, error } = await supabase
+        .from('cvisual_knowledge_base')
+        .insert({
+          tenant_id: req.params.id,
+          category: 'ai_training',
+          title: `Instruction (${new Date().toLocaleDateString('fr-FR')})`,
+          content: instruction,
+        })
+        .select('*')
+        .single();
+      if (error) return res.status(500).json({ error: error.message });
+
+      const cfg = await autoReplyEngine.getTenantConfig(req.params.id, 0);
+      const reply = await autoReplyEngine.callGemini(
+        cfg?.gemini_api_key,
+        `Tu es l'assistant IA de ${cfg?.business_name || cfg?.tenantName || 'l\'entreprise'}. L'administrateur vient de t'apprendre une nouvelle information. Confirme brièvement en français que tu as bien retenu cette information.`,
+        instruction
+      );
+
+      res.json({
+        ok: true,
+        saved: data,
+        ai_confirmation: reply || 'Information enregistrée dans votre base de connaissances IA.',
+      });
+    } catch (err) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
   // Global Anti-Ban settings
   router.get('/settings/anti-ban', async (req, res) => {
     const { data } = await supabase.from('cvisual_gateway_settings').select('value').eq('key', 'anti_ban').single();
