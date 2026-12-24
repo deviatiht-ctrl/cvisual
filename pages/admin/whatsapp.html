@@ -14,17 +14,15 @@
         .status-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 9999px; font-weight: 700; }
         .READY { background: #dcfce7; color: #166534; }
         .QR_PENDING { background: #fef3c7; color: #92400e; }
-        .DISCONNECTED, .RESTRICTED, .RECONNECTING { background: #fee2e2; color: #991b1b; }
+        .DISCONNECTED, .RESTRICTED, .RECONNECTING, .CONNECTING { background: #fee2e2; color: #991b1b; }
     </style>
 </head>
 <body class="admin-layout">
     <script src="../../assets/js/admin-responsive.js"></script>
-    <!-- Sidebar -->
     <aside class="sidebar">
         <div class="sidebar-logo" onclick="window.location.href='../../index.html'">
             <img src="../../assets/logo-dark-bg.png" alt="CVisual Logo" class="h-8 w-auto object-contain">
         </div>
-
         <nav class="sidebar-nav">
             <a href="../../index.html" class="nav-item text-amber-400 font-bold mb-4 border-b border-white/10 pb-4">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
@@ -33,22 +31,6 @@
             <a href="dashboard.html" class="nav-item">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
                 Dashboard
-            </a>
-            <a href="portfolio.html" class="nav-item">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
-                Portfolio
-            </a>
-            <a href="photo_selection.html" class="nav-item">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
-                Sélection Photos
-            </a>
-            <a href="services.html" class="nav-item">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                Services
-            </a>
-            <a href="news.html" class="nav-item">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10l4 4v10a2 2 0 01-2 2z"></path></svg>
-                News & Jobs
             </a>
             <a href="clients.html" class="nav-item">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
@@ -63,7 +45,6 @@
                 Paramètres
             </a>
         </nav>
-
         <div class="mt-auto">
             <button onclick="AdminApp.logout()" class="nav-item w-full text-left text-red-400 hover:text-red-300">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
@@ -72,50 +53,68 @@
         </div>
     </aside>
 
-    <!-- Main Content -->
     <main class="main-content">
         <header class="header-admin flex-wrap gap-4">
             <div>
-                <h2 class="text-3xl font-bold text-gray-800">WhatsApp Gateway SaaS</h2>
-                <p class="text-sm text-gray-500">Gestion des lignes WhatsApp, QR Codes, Clés API (SecurGYM, DALIGHT) & Anti-Ban</p>
+                <h2 class="text-3xl font-bold text-gray-800">Centre de Contrôle WhatsApp & IA</h2>
+                <p class="text-sm text-gray-500">Lignes WhatsApp (QR), Plans Entreprises, Entraînement IA & Anti-Ban</p>
             </div>
-            <div class="flex items-center gap-2">
-                <input id="adminSecret" type="password" placeholder="X-Admin-Secret" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800" />
-                <button onclick="saveSecretAndLoad()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Connecter</button>
+            <div class="flex flex-wrap items-center gap-2">
+                <input id="gatewayUrl" placeholder="URL Serveur (ex: http://localhost:3000)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 w-64" />
+                <input id="adminSecret" type="password" placeholder="X-Admin-Secret" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 w-44" />
+                <button onclick="saveConfigAndLoad()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Connecter</button>
             </div>
         </header>
 
-        <div class="flex flex-wrap gap-2 mb-6">
-            <button class="tab-btn active" onclick="showTab('lines', this)">Lignes WhatsApp (QR)</button>
-            <button class="tab-btn" onclick="showTab('tenants', this)">Clients & Clés API</button>
-            <button class="tab-btn" onclick="showTab('outbox', this)">Outbox en Direct</button>
-            <button class="tab-btn" onclick="showTab('antiban', this)">Anti-Ban & IA</button>
+        <!-- Statut Système en Direct -->
+        <div id="systemStatusBar" class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6 flex flex-wrap justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <span id="sysDot" class="w-3 h-3 rounded-full bg-gray-400"></span>
+                <div>
+                    <p id="sysTitle" class="font-bold text-gray-800">En attente de connexion au serveur Gateway...</p>
+                    <p id="sysSub" class="text-xs text-gray-500">Entrez l'URL du serveur Node.js (ex: http://localhost:3000) et votre X-Admin-Secret (cvisual_super_admin_2026).</p>
+                </div>
+            </div>
+            <div class="flex gap-4 text-sm">
+                <span>Lignes READY: <b id="statReady">0</b></span>
+                <span>Clients: <b id="statTenants">0</b></span>
+            </div>
         </div>
 
-        <!-- TAB 1: LINES -->
+        <div class="flex flex-wrap gap-2 mb-6">
+            <button class="tab-btn active" onclick="showTab('lines', this)">1. Lignes WhatsApp & QR</button>
+            <button class="tab-btn" onclick="showTab('tenants', this)">2. Entreprises, Plans & Clés API</button>
+            <button class="tab-btn" onclick="showTab('ai', this)">3. Entraînement IA & Base de Connaissances</button>
+            <button class="tab-btn" onclick="showTab('outbox', this)">4. Outbox en Direct</button>
+            <button class="tab-btn" onclick="showTab('antiban', this)">5. Anti-Ban</button>
+        </div>
+
+        <!-- TAB 1: LINES & QR -->
         <section id="tab-lines">
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
                 <h3 class="text-lg font-bold text-gray-800 mb-3">Ajouter une Ligne WhatsApp</h3>
                 <div class="flex flex-wrap gap-3">
                     <input id="newLineLabel" placeholder="Label (ex: Ligne #1 SecurGYM)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm flex-1 min-w-[200px]" />
-                    <input id="newLineTenant" placeholder="Tenant UUID (optionnel, vide = partagée)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm flex-1 min-w-[240px]" />
-                    <button onclick="createLine()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Ajouter Ligne</button>
+                    <select id="newLineTenant" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white min-w-[220px]">
+                        <option value="">Partagée (Pool CVISUAL)</option>
+                    </select>
+                    <button onclick="createLine()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Ajouter & Générer QR</button>
                 </div>
             </div>
             <div id="linesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </section>
 
-        <!-- TAB 2: TENANTS -->
+        <!-- TAB 2: TENANTS & PLANS -->
         <section id="tab-tenants" class="hidden">
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
-                <h3 class="text-lg font-bold text-gray-800 mb-3">Créer un Client / Clé API (SecurGYM, DALIGHT, etc.)</h3>
+                <h3 class="text-lg font-bold text-gray-800 mb-3">Créer une Entreprise / Clé API</h3>
                 <div class="flex flex-wrap gap-3">
                     <input id="tName" placeholder="Nom (ex: SecurGYM)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
                     <input id="tEmail" placeholder="Email" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
                     <select id="tPlan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
-                        <option value="starter">Starter</option>
-                        <option value="pro">Pro</option>
-                        <option value="enterprise">Enterprise</option>
+                        <option value="starter">Starter (Partagée)</option>
+                        <option value="pro">Pro (Ligne Privée + IA)</option>
+                        <option value="enterprise">Enterprise (Multi-lignes + IA)</option>
                     </select>
                     <input id="tDaily" type="number" value="500" placeholder="Quota/jour" class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-28" />
                     <input id="tMonthly" type="number" value="15000" placeholder="Quota/mois" class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-32" />
@@ -124,13 +123,44 @@
             </div>
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
                 <table class="w-full text-left text-sm">
-                    <thead><tr class="border-b text-gray-500"><th class="py-2">Client</th><th>Plan</th><th>Clé API</th><th>Quotas (J/M)</th><th>Statut</th></tr></thead>
+                    <thead><tr class="border-b text-gray-500"><th class="py-2">Entreprise</th><th>Plan</th><th>Clé API</th><th>Quotas (J/M)</th><th>Statut</th></tr></thead>
                     <tbody id="tenantsBody"></tbody>
                 </table>
             </div>
         </section>
 
-        <!-- TAB 3: OUTBOX -->
+        <!-- TAB 3: AI & KNOWLEDGE BASE -->
+        <section id="tab-ai" class="hidden">
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">Entraîner l'Agent IA d'une Entreprise</h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="text-xs font-semibold text-gray-600">Entreprise</label>
+                        <select id="aiTenantSelect" onchange="loadTenantKb()" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white mt-1"></select>
+                    </div>
+                    <div>
+                        <label class="text-xs font-semibold text-gray-600">Catégorie</label>
+                        <select id="kbCat" class="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white mt-1">
+                            <option value="product">Produit / Service</option>
+                            <option value="pricing">Prix / Tarif</option>
+                            <option value="faq">FAQ / Horaire</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+                    <input id="kbTitle" placeholder="Titre (ex: Abonnement Mensuel)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+                    <input id="kbPrice" placeholder="Prix (ex: 1500 HTG)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+                    <input id="kbContent" placeholder="Information exacte pour l'IA" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
+                </div>
+                <button onclick="addKbItem()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Ajouter à la Base IA</button>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
+                <h4 class="font-bold text-gray-800 mb-3">Connaissances enregistrées</h4>
+                <ul id="kbList" class="divide-y text-sm"></ul>
+            </div>
+        </section>
+
+        <!-- TAB 4: OUTBOX -->
         <section id="tab-outbox" class="hidden">
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
                 <h3 class="text-lg font-bold text-gray-800 mb-3">50 Derniers Messages</h3>
@@ -141,7 +171,7 @@
             </div>
         </section>
 
-        <!-- TAB 4: ANTI-BAN & IA -->
+        <!-- TAB 5: ANTI-BAN -->
         <section id="tab-antiban" class="hidden">
             <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
                 <h3 class="text-lg font-bold text-gray-800 mb-2">Paramètres Anti-Ban Globaux</h3>
@@ -153,79 +183,106 @@
     </main>
 
     <script>
+        const urlInput = document.getElementById('gatewayUrl');
         const secretInput = document.getElementById('adminSecret');
-        secretInput.value = localStorage.getItem('cv_admin_secret') || '';
+        urlInput.value = localStorage.getItem('cv_gateway_url') || (location.port === '3000' ? location.origin : 'http://localhost:3000');
+        secretInput.value = localStorage.getItem('cv_admin_secret') || 'cvisual_super_admin_2026';
 
-        function headers() {
-            return { 'Content-Type': 'application/json', 'X-Admin-Secret': secretInput.value };
-        }
-        function saveSecretAndLoad() {
+        function apiBase() { return urlInput.value.replace(/\/$/, ''); }
+        function headers() { return { 'Content-Type': 'application/json', 'X-Admin-Secret': secretInput.value }; }
+
+        function saveConfigAndLoad() {
+            localStorage.setItem('cv_gateway_url', apiBase());
             localStorage.setItem('cv_admin_secret', secretInput.value);
             loadOverview();
             loadAntiBan();
         }
+
         function showTab(name, el) {
             document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
             document.getElementById('tab-' + name).classList.remove('hidden');
             document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
             el.classList.add('active');
         }
+
         async function loadOverview() {
             if (!secretInput.value) return;
-            const res = await fetch('/api/admin/overview', { headers: headers() });
-            if (!res.ok) return;
-            const data = await res.json();
+            try {
+                const res = await fetch(apiBase() + '/api/admin/overview', { headers: headers() });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const data = await res.json();
 
-            document.getElementById('linesGrid').innerHTML = (data.lines || []).map(l => `
-                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
-                    <div class="flex justify-between items-center mb-2">
-                        <h4 class="font-bold text-gray-800">#${l.account_index} ${l.label}</h4>
-                        <span class="status-badge ${l.service_status}">${l.service_status}</span>
+                const readyCount = (data.lines || []).filter(l => l.service_status === 'READY').length;
+                document.getElementById('sysDot').className = 'w-3 h-3 rounded-full bg-emerald-500';
+                document.getElementById('sysTitle').innerText = 'Système WhatsApp Gateway EN LIGNE';
+                document.getElementById('sysSub').innerText = 'Connecté à ' + apiBase();
+                document.getElementById('statReady').innerText = readyCount + ' / ' + (data.lines || []).length;
+                document.getElementById('statTenants').innerText = (data.tenants || []).length;
+
+                document.getElementById('newLineTenant').innerHTML = '<option value="">Partagée (Pool CVISUAL)</option>' +
+                    (data.tenants || []).map(t => `<option value="${t.id}">${t.name} (${t.plan_tier})</option>`).join('');
+
+                const aiSel = document.getElementById('aiTenantSelect');
+                const prevVal = aiSel.value;
+                aiSel.innerHTML = (data.tenants || []).map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+                if (prevVal) aiSel.value = prevVal;
+
+                document.getElementById('linesGrid').innerHTML = (data.lines || []).map(l => `
+                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
+                        <div class="flex justify-between items-center mb-2">
+                            <h4 class="font-bold text-gray-800">#${l.account_index} ${l.label}</h4>
+                            <span class="status-badge ${l.service_status}">${l.service_status}</span>
+                        </div>
+                        <p class="text-sm text-gray-600">Tél: <b>${l.phone_number || 'Non connecté'}</b></p>
+                        <p class="text-xs text-gray-500 mt-1">Scope: ${l.tenant_id ? 'Privée (' + l.tenant_id.slice(0,8) + '...)' : 'Partagée (Pool)'}</p>
+                        <p class="text-xs text-gray-500">Rappels: ${l.sent_reminders_today || 0} / ${l.daily_reminder_limit || 45}</p>
+                        ${l.qr_code_data_url ? `<img class="w-48 h-48 mx-auto my-3 border rounded-lg" src="${l.qr_code_data_url}" alt="QR Code" />` : '<p class="text-xs text-gray-400 my-3 text-center">Cliquez "Démarrer" ou "Réinitialiser QR" pour afficher le QR code</p>'}
+                        <div class="flex gap-2 mt-3">
+                            <button onclick="lineAction(${l.account_index}, 'start')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Démarrer</button>
+                            <button onclick="lineAction(${l.account_index}, 'reset')" class="bg-amber-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Réinitialiser QR</button>
+                        </div>
                     </div>
-                    <p class="text-sm text-gray-600">Tél: <b>${l.phone_number || 'Non connecté'}</b></p>
-                    <p class="text-xs text-gray-500 mt-1">Scope: ${l.tenant_id ? 'Privée (' + l.tenant_id.slice(0,8) + '...)' : 'Partagée (Pool)'}</p>
-                    <p class="text-xs text-gray-500">Rappels: ${l.sent_reminders_today || 0} / ${l.daily_reminder_limit || 45}</p>
-                    ${l.qr_code_data_url ? `<img class="w-44 h-44 mx-auto my-3 border rounded-lg" src="${l.qr_code_data_url}" alt="QR Code" />` : ''}
-                    <div class="flex gap-2 mt-4">
-                        <button onclick="lineAction(${l.account_index}, 'start')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Démarrer</button>
-                        <button onclick="lineAction(${l.account_index}, 'reset')" class="bg-amber-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Réinitialiser QR</button>
-                    </div>
-                </div>
-            `).join('');
+                `).join('');
 
-            document.getElementById('tenantsBody').innerHTML = (data.tenants || []).map(t => `
-                <tr class="border-b">
-                    <td class="py-2"><b>${t.name}</b><br><span class="text-xs text-gray-400">${t.email || ''}</span></td>
-                    <td>${t.plan_tier.toUpperCase()}</td>
-                    <td class="font-mono text-xs text-blue-600">${t.api_key}</td>
-                    <td>${t.daily_quota} / ${t.monthly_quota}</td>
-                    <td>${t.is_active ? 'Actif' : 'Bloqué'}</td>
-                </tr>
-            `).join('');
+                document.getElementById('tenantsBody').innerHTML = (data.tenants || []).map(t => `
+                    <tr class="border-b">
+                        <td class="py-2"><b>${t.name}</b><br><span class="text-xs text-gray-400">${t.email || ''}</span></td>
+                        <td>${t.plan_tier.toUpperCase()}</td>
+                        <td class="font-mono text-xs text-blue-600">${t.api_key}</td>
+                        <td>${t.daily_quota} / ${t.monthly_quota}</td>
+                        <td>${t.is_active ? 'Actif' : 'Bloqué'}</td>
+                    </tr>
+                `).join('');
 
-            document.getElementById('outboxBody').innerHTML = (data.outbox || []).map(m => `
-                <tr class="border-b">
-                    <td class="py-2">${m.to_phone}</td>
-                    <td>${m.kind}</td>
-                    <td><span class="status-badge ${m.status === 'sent' ? 'READY' : 'DISCONNECTED'}">${m.status}</span></td>
-                    <td>#${m.assigned_account_index || '-'}</td>
-                    <td class="text-xs text-gray-500">${m.sent_at ? new Date(m.sent_at).toLocaleString() : '-'}</td>
-                </tr>
-            `).join('');
+                document.getElementById('outboxBody').innerHTML = (data.outbox || []).map(m => `
+                    <tr class="border-b">
+                        <td class="py-2">${m.to_phone}</td>
+                        <td>${m.kind}</td>
+                        <td><span class="status-badge ${m.status === 'sent' ? 'READY' : 'DISCONNECTED'}">${m.status}</span></td>
+                        <td>#${m.assigned_account_index || '-'}</td>
+                        <td class="text-xs text-gray-500">${m.sent_at ? new Date(m.sent_at).toLocaleString() : '-'}</td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                document.getElementById('sysDot').className = 'w-3 h-3 rounded-full bg-red-500';
+                document.getElementById('sysTitle').innerText = 'Serveur Gateway Hors Ligne / Injoignable';
+                document.getElementById('sysSub').innerText = err.message + ' — Vérifiez que node server.js tourne sur ' + apiBase();
+            }
         }
+
         async function lineAction(idx, action) {
-            await fetch(`/api/admin/lines/${idx}/${action}`, { method: 'POST', headers: headers() });
+            await fetch(`${apiBase()}/api/admin/lines/${idx}/${action}`, { method: 'POST', headers: headers() });
             loadOverview();
         }
         async function createLine() {
-            await fetch('/api/admin/lines', {
+            await fetch(apiBase() + '/api/admin/lines', {
                 method: 'POST', headers: headers(),
                 body: JSON.stringify({ label: document.getElementById('newLineLabel').value, tenant_id: document.getElementById('newLineTenant').value || null })
             });
             loadOverview();
         }
         async function createTenant() {
-            await fetch('/api/admin/tenants', {
+            await fetch(apiBase() + '/api/admin/tenants', {
                 method: 'POST', headers: headers(),
                 body: JSON.stringify({
                     name: document.getElementById('tName').value,
@@ -237,19 +294,44 @@
             });
             loadOverview();
         }
+        async function loadTenantKb() {
+            const tid = document.getElementById('aiTenantSelect').value;
+            if (!tid) return;
+            const res = await fetch(`${apiBase()}/api/admin/tenants/${tid}/knowledge-base`, { headers: headers() });
+            if (!res.ok) return;
+            const data = await res.json();
+            document.getElementById('kbList').innerHTML = (data.items || []).map(i => `
+                <li class="py-2"><b>[${i.category}] ${i.title}</b> ${i.price ? '(' + i.price + ')' : ''}: ${i.content}</li>
+            `).join('') || '<li class="py-2 text-gray-400">Aucune connaissance enregistrée.</li>';
+        }
+        async function addKbItem() {
+            const tid = document.getElementById('aiTenantSelect').value;
+            if (!tid) return;
+            await fetch(`${apiBase()}/api/admin/tenants/${tid}/knowledge-base`, {
+                method: 'POST', headers: headers(),
+                body: JSON.stringify({
+                    category: document.getElementById('kbCat').value,
+                    title: document.getElementById('kbTitle').value,
+                    price: document.getElementById('kbPrice').value,
+                    content: document.getElementById('kbContent').value
+                })
+            });
+            loadTenantKb();
+        }
         async function loadAntiBan() {
-            const res = await fetch('/api/admin/settings/anti-ban', { headers: headers() });
+            const res = await fetch(apiBase() + '/api/admin/settings/anti-ban', { headers: headers() });
             if (!res.ok) return;
             const data = await res.json();
             document.getElementById('antiBanJson').value = JSON.stringify(data.settings || {}, null, 2);
         }
         async function saveAntiBan() {
             const val = JSON.parse(document.getElementById('antiBanJson').value);
-            await fetch('/api/admin/settings/anti-ban', { method: 'PUT', headers: headers(), body: JSON.stringify(val) });
+            await fetch(apiBase() + '/api/admin/settings/anti-ban', { method: 'PUT', headers: headers(), body: JSON.stringify(val) });
             alert('Paramètres Anti-Ban sauvegardés');
         }
         setInterval(loadOverview, 3000);
-        if (secretInput.value) { loadOverview(); loadAntiBan(); }
+        loadOverview();
+        loadAntiBan();
     </script>
 </body>
 </html>
