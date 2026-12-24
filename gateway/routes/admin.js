@@ -246,11 +246,23 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
     res.json({ settings: data.value });
   });
 
-  // Test Send WhatsApp Message
+  // Test Send WhatsApp Message (text or voice note)
   router.post('/test-send', async (req, res) => {
-    const { tenant_id = null, to, message, account_index = null } = req.body || {};
+    const { tenant_id = null, to, message, account_index = null, voice = false } = req.body || {};
     if (!to || !message) return res.status(400).json({ error: 'to and message are required' });
     try {
+      if (voice) {
+        const selection = await cluster.selectAccountForTenant(tenant_id || null, account_index ? Number(account_index) : null);
+        if (!selection) throw new Error('No READY WhatsApp line available for this tenant');
+        const ttsUrl = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=fr&q=${encodeURIComponent(message.slice(0, 200))}`;
+        const audioRes = await fetch(ttsUrl);
+        if (!audioRes.ok) throw new Error('TTS generation failed');
+        const audioBuf = Buffer.from(await audioRes.arrayBuffer());
+        const jid = `${String(to).replace(/\D/g, '')}@s.whatsapp.net`;
+        const sent = await selection.instance.sock.sendMessage(jid, { audio: audioBuf, mimetype: 'audio/mp4', ptt: true });
+        return res.json({ ok: true, voice: true, messageId: sent?.key?.id, accountIndex: selection.instance.accountIndex, sentByPhone: selection.instance.phoneNumber });
+      }
+
       const result = await dualLane.sendDirectNow({
         tenantId: tenant_id || null,
         to,

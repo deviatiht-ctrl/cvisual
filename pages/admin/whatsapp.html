@@ -243,7 +243,10 @@
                         <p class="text-xs text-gray-500 mb-3">Envoi direct via une ligne READY.</p>
                         <input id="testWaTo" placeholder="Numéro (ex: 50931615567)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm mb-2" />
                         <input id="testWaMsg" placeholder="Message test..." class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm mb-3" />
-                        <button onclick="testSendWa()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Envoyer Message Test</button>
+                        <div class="flex gap-2">
+                            <button onclick="testSendWa(false)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Envoyer Texte</button>
+                            <button onclick="testSendWa(true)" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Envoyer Note Vocale</button>
+                        </div>
                         <div id="testWaOut" class="mt-2 text-xs font-medium text-gray-600"></div>
                     </div>
                 </div>
@@ -478,15 +481,15 @@
             const data = await res.json();
             out.innerText = data.reply || data.error;
         }
-        async function testSendWa() {
+        async function testSendWa(voice = false) {
             const out = document.getElementById('testWaOut');
-            out.innerText = 'Envoi en cours...';
+            out.innerText = voice ? 'Génération & envoi note vocale...' : 'Envoi en cours...';
             const res = await fetch(apiBase() + '/api/admin/test-send', {
                 method: 'POST', headers: headers(),
-                body: JSON.stringify({ to: document.getElementById('testWaTo').value, message: document.getElementById('testWaMsg').value })
+                body: JSON.stringify({ to: document.getElementById('testWaTo').value, message: document.getElementById('testWaMsg').value, voice })
             });
             const data = await res.json();
-            out.innerText = data.ok ? `Envoyé via Ligne #${data.accountIndex} (${data.sentByPhone})` : `Erreur: ${data.error}`;
+            out.innerText = data.ok ? `${voice ? 'Note vocale envoyée' : 'Envoyé'} via Ligne #${data.accountIndex} (${data.sentByPhone})` : `Erreur: ${data.error}`;
         }
         async function retryFailedOutbox() {
             const res = await fetch(apiBase() + '/api/admin/outbox/retry-failed', { method: 'POST', headers: headers(), body: JSON.stringify({}) });
