@@ -1,32 +1,374 @@
-.wa-panel, .wa-import { background: white; border: 1px solid #e5e7eb; border-radius: 14px; padding: 1.25rem; margin-bottom: 1.5rem; box-shadow: 0 2px 8px #00000008; color: #171717; }
-.wa-import { background: #f8fafc; padding: 1rem; }
-.wa-heading, .wa-actions, .wa-tenant-row { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap; }
-.wa-heading { justify-content: space-between; margin-bottom: 1rem; }
-.wa-heading h3, .wa-import h4 { font-weight: 700; font-size: 1.1rem; }
-.wa-heading p, .wa-import p, .wa-empty { font-size: .85rem; color: #64748b; }
-.wa-heading select, .wa-actions input, .wa-dialog button:not(.wa-primary) { border: 1px solid #cbd5e1; border-radius: 8px; padding: .5rem; background: white; }
-.wa-actions { margin-top: .75rem; }
-.wa-actions label { display: grid; gap: .3rem; font-size: .8rem; }
-.wa-primary, .wa-secondary { border-radius: 8px; padding: .55rem .85rem; font-weight: 600; font-size: .85rem; cursor: pointer; }
-.wa-primary { background: #fbb03b; color: #171717; border: 1px solid #e59c2c; }
-.wa-secondary { border: 1px solid #cbd5e1; background: white; color: #334155; }
-.wa-group { margin-top: 1rem; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; }
-.wa-group h4 { background: #f8fafc; padding: .65rem 1rem; font-size: .85rem; font-weight: 700; }
-.wa-tenant-row { padding: .75rem 1rem; border-top: 1px solid #e5e7eb; }
-.wa-tenant-name { text-align: left; flex: 1; min-width: 120px; cursor: pointer; color: #171717; }
-.wa-tenant-name:hover strong { text-decoration: underline; color: #a16207; }
-.wa-tenant-name small, .wa-bubble small { display: block; color: #64748b; font-size: .75rem; }
-.wa-status { border-radius: 999px; padding: .2rem .65rem; font-size: .75rem; font-weight: 600; }
-.is-active { background: #dcfce7; color: #166534; }
-.is-inactive { background: #fee2e2; color: #991b1b; }
-.wa-dialog { margin: auto; width: min(92vw, 480px); max-height: 85vh; overflow: auto; background: white; color: #171717; border: 1px solid #e5e7eb; border-radius: 16px; padding: 1.5rem; }
-.wa-dialog::backdrop { background: #0008; }
-.wa-dialog dl { display: grid; grid-template-columns: 1fr 1.3fr; gap: .65rem; margin: 1rem 0; overflow-wrap: anywhere; }
-.wa-dialog dt { color: #64748b; }
-.wa-history { height: 220px; overflow-y: auto; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: .65rem; }
-.wa-bubble { max-width: 95%; border-radius: 10px; padding: .55rem .75rem; margin: .4rem 0; font-size: .875rem; overflow-wrap: anywhere; white-space: pre-wrap; }
-.from-user { margin-left: auto; background: #fef3c7; color: #422006; }
-.from-ai { background: white; border: 1px solid #e2e8f0; color: #171717; }
-.wa-primary:disabled { opacity: .6; cursor: wait; }
-.tab-btn.active { background: #171717; border-color: #171717; color: #fbb03b; }
-.tab-btn:focus-visible, .wa-tenant-name:focus-visible, .wa-primary:focus-visible, .wa-secondary:focus-visible { outline: 2px solid #b45309; outline-offset: 3px; }
+/* CVisual WhatsApp & AI Control Center — Obsidian Black (#0A0A0A) & Gold (#FBB03B) */
+
+body.admin-layout.cvisual-wa-dark {
+    background-color: #0A0A0A;
+    background-image:
+        radial-gradient(ellipse 65% 45% at 88% 0%, rgba(251, 176, 59, 0.12) 0%, transparent 65%),
+        radial-gradient(ellipse 45% 40% at 15% 100%, rgba(217, 119, 6, 0.07) 0%, transparent 60%);
+    color: #F4F4F5;
+}
+
+.cvisual-wa-dark .main-content {
+    background: transparent;
+    color: #F4F4F5;
+}
+
+.cvisual-wa-dark .cv-card {
+    background: linear-gradient(180deg, #141416 0%, #101012 100%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+    padding: 1.35rem;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.cvisual-wa-dark .cv-card:hover {
+    border-color: rgba(251, 176, 59, 0.26);
+}
+
+.cvisual-wa-dark .cv-subcard {
+    background: #0D0D0F;
+    border: 1px solid rgba(255, 255, 255, 0.07);
+    border-radius: 12px;
+    padding: 1rem;
+}
+
+.cvisual-wa-dark .cv-input,
+.cvisual-wa-dark input:not([type="checkbox"]):not([type="file"]),
+.cvisual-wa-dark select,
+.cvisual-wa-dark textarea {
+    background-color: #0C0C0E !important;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    color: #FFFFFF !important;
+    border-radius: 10px;
+    padding: 0.58rem 0.85rem;
+    font-size: 0.875rem;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.cvisual-wa-dark input:focus,
+.cvisual-wa-dark select:focus,
+.cvisual-wa-dark textarea:focus {
+    outline: none;
+    border-color: #FBB03B !important;
+    box-shadow: 0 0 0 3px rgba(251, 176, 59, 0.16);
+}
+
+.cvisual-wa-dark input::placeholder,
+.cvisual-wa-dark textarea::placeholder {
+    color: #71717A;
+}
+
+.cvisual-wa-dark .cv-btn-gold {
+    background: linear-gradient(135deg, #FBB03B 0%, #D97706 100%);
+    color: #0A0A0A;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    padding: 0.58rem 1.05rem;
+    font-size: 0.84rem;
+    cursor: pointer;
+    transition: filter 0.18s ease, transform 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+}
+
+.cvisual-wa-dark .cv-btn-gold:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
+}
+
+.cvisual-wa-dark .cv-btn-gold:disabled {
+    opacity: 0.55;
+    cursor: wait;
+    transform: none;
+}
+
+.cvisual-wa-dark .cv-btn-ghost {
+    background: rgba(255, 255, 255, 0.05);
+    color: #E4E4E7;
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 0.52rem 0.9rem;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+}
+
+.cvisual-wa-dark .cv-btn-ghost:hover {
+    background: rgba(251, 176, 59, 0.12);
+    border-color: rgba(251, 176, 59, 0.4);
+    color: #FBB03B;
+}
+
+.cvisual-wa-dark .cv-btn-danger {
+    background: rgba(239, 68, 68, 0.12);
+    color: #FCA5A5;
+    font-weight: 600;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    border-radius: 10px;
+    padding: 0.52rem 0.9rem;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: background 0.18s ease;
+}
+
+.cvisual-wa-dark .cv-btn-danger:hover {
+    background: rgba(239, 68, 68, 0.24);
+    color: #FFFFFF;
+}
+
+/* Navigation Tabs */
+.cv-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.55rem;
+    padding: 0.45rem;
+    background: #111113;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
+    margin-bottom: 1.5rem;
+}
+
+.cv-tab-btn {
+    padding: 0.62rem 1rem;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 0.84rem;
+    color: #A1A1AA;
+    background: transparent;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.cv-tab-btn:hover {
+    color: #FFFFFF;
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.cv-tab-btn.active {
+    background: linear-gradient(135deg, rgba(251, 176, 59, 0.2) 0%, rgba(217, 119, 6, 0.15) 100%);
+    color: #FBB03B;
+    border-color: rgba(251, 176, 59, 0.45);
+    box-shadow: 0 2px 12px rgba(251, 176, 59, 0.12);
+}
+
+/* Sub-tabs inside AI Studio */
+.cv-subtab-btn {
+    padding: 0.45rem 0.85rem;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: #A1A1AA;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.cv-subtab-btn.active {
+    background: #FBB03B;
+    color: #0A0A0A;
+    border-color: #FBB03B;
+}
+
+/* Status Badges */
+.cv-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 0.22rem 0.65rem;
+    border-radius: 9999px;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+}
+
+.cv-badge-ready {
+    background: rgba(16, 185, 129, 0.16);
+    color: #34D399;
+    border: 1px solid rgba(16, 185, 129, 0.35);
+}
+
+.cv-badge-qr {
+    background: rgba(251, 176, 59, 0.16);
+    color: #FBB03B;
+    border: 1px solid rgba(251, 176, 59, 0.4);
+}
+
+.cv-badge-off {
+    background: rgba(239, 68, 68, 0.14);
+    color: #F87171;
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.cv-badge-plan-starter {
+    background: rgba(161, 161, 170, 0.15);
+    color: #D4D4D8;
+    border: 1px solid rgba(161, 161, 170, 0.28);
+}
+
+.cv-badge-plan-pro {
+    background: rgba(251, 176, 59, 0.16);
+    color: #FBB03B;
+    border: 1px solid rgba(251, 176, 59, 0.4);
+}
+
+.cv-badge-plan-enterprise {
+    background: linear-gradient(135deg, rgba(251, 176, 59, 0.28), rgba(217, 119, 6, 0.28));
+    color: #FDE68A;
+    border: 1px solid rgba(251, 176, 59, 0.6);
+}
+
+/* Progress Bar */
+.cv-progress-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.cv-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #FBB03B, #F59E0B);
+    transition: width 0.3s ease;
+}
+
+/* Chat History */
+.cv-chat-log {
+    height: 240px;
+    overflow-y: auto;
+    background: #0A0A0C;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+}
+
+.cv-bubble {
+    max-width: 90%;
+    padding: 0.6rem 0.85rem;
+    border-radius: 12px;
+    font-size: 0.84rem;
+    line-height: 1.45;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.cv-bubble.from-user {
+    align-self: flex-end;
+    background: linear-gradient(135deg, rgba(251, 176, 59, 0.22), rgba(217, 119, 6, 0.18));
+    border: 1px solid rgba(251, 176, 59, 0.35);
+    color: #FEF3C7;
+}
+
+.cv-bubble.from-ai {
+    align-self: flex-start;
+    background: #18181B;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #E4E4E7;
+}
+
+.cv-bubble small {
+    display: block;
+    font-size: 0.7rem;
+    color: #A1A1AA;
+    margin-bottom: 0.2rem;
+    font-weight: 600;
+}
+
+/* Dark Dialog Modal */
+.cv-dialog {
+    margin: auto;
+    width: min(94vw, 560px);
+    max-height: 88vh;
+    overflow-y: auto;
+    background: #121214;
+    color: #F4F4F5;
+    border: 1px solid rgba(251, 176, 59, 0.32);
+    border-radius: 18px;
+    padding: 1.5rem;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+}
+
+.cv-dialog::backdrop {
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(4px);
+}
+
+/* Toast Notification */
+#cvToast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    padding: 0.75rem 1.15rem;
+    border-radius: 12px;
+    background: #18181B;
+    border: 1px solid rgba(251, 176, 59, 0.5);
+    color: #FFFFFF;
+    font-size: 0.85rem;
+    font-weight: 600;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+    transform: translateY(20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+}
+
+#cvToast.show {
+    transform: translateY(0);
+    opacity: 1;
+}
+
+/* QR Code White Frame */
+.cv-qr-frame {
+    background: #FFFFFF;
+    padding: 10px;
+    border-radius: 14px;
+    display: inline-block;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+/* Table */
+.cv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+}
+
+.cv-table th {
+    text-align: left;
+    padding: 0.75rem 0.65rem;
+    color: #A1A1AA;
+    font-size: 0.73rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.cv-table td {
+    padding: 0.75rem 0.65rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    color: #E4E4E7;
+}
+
+.cv-table tr:hover td {
+    background: rgba(251, 176, 59, 0.04);
+}

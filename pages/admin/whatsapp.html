@@ -3,23 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WhatsApp Gateway - CVisual Admin</title>
+    <title>CVisual WhatsApp & IA — Centre de Contrôle</title>
     <link rel="icon" type="image/png" href="../../assets/brand-icon.png">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="../../css/admin.css">
     <link rel="stylesheet" href="../../assets/admin-responsive.css">
-    <style>
-        .tab-btn { padding: 8px 16px; border-radius: 8px; font-weight: 600; font-size: 0.875rem; color: #4b5563; background: #f3f4f6; cursor: pointer; border: 1px solid #e5e7eb; }
-        .tab-btn.active { background: #111827; color: #ffffff; border-color: #111827; }
-        .status-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 9999px; font-weight: 700; }
-        .READY { background: #dcfce7; color: #166534; }
-        .QR_PENDING { background: #fef3c7; color: #92400e; }
-        .DISCONNECTED, .RESTRICTED, .RECONNECTING, .CONNECTING { background: #fee2e2; color: #991b1b; }
-    </style>
     <link rel="stylesheet" href="../../assets/whatsapp-admin.css">
 </head>
-<body class="admin-layout">
+<body class="admin-layout cvisual-wa-dark">
     <script src="../../assets/js/admin-responsive.js"></script>
+
     <aside class="sidebar">
         <div class="sidebar-logo" onclick="window.location.href='../../index.html'">
             <img src="../../assets/logo-dark-bg.png" alt="CVisual Logo" class="h-8 w-auto object-contain">
@@ -51,15 +44,15 @@
                 News & Jobs
             </a>
             <a href="recruitment_form.html" class="nav-item">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 00-2 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
                 Config Recrutement
             </a>
             <a href="applications.html" class="nav-item">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                 Candidatures
             </a>
             <a href="clients.html" class="nav-item">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14"></path></svg>
                 Clients/Logos
             </a>
             <a href="newsletter.html" class="nav-item">
@@ -67,7 +60,7 @@
                 Newsletter
             </a>
             <a href="emails.html" class="nav-item">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19v-8.93a2 2 0 01.89-1.664l8-5.333a2 2 0 012.22 0l8 5.333A2 2 0 0121 10.07V19M3 19a2 2 0 002 2h14a2 2 0 002-2M3 19l6.75-4.5M21 19l-6.75-4.5M3 10l6.75 4.5M21 10l-6.75 4.5m0 0l-1.14.76a2 2 0 01-2.22 0l-1.14-.76"></path></svg>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 19v-8.93a2 2 0 01.89-1.664l8-5.333a2 2 0 012.22 0l8 5.333A2 2 0 0121 10.07V19"></path></svg>
                 Emails & Templates
             </a>
             <a href="chat.html" class="nav-item">
@@ -76,10 +69,10 @@
             </a>
             <a href="whatsapp.html" class="nav-item active">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"></path></svg>
-                WhatsApp Gateway
+                CVisual WhatsApp
             </a>
             <a href="settings.html" class="nav-item">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37a1.724 1.724 0 002.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                 Paramètres
             </a>
         </nav>
@@ -93,460 +86,536 @@
     </aside>
 
     <main class="main-content">
-        <header class="header-admin flex-wrap gap-4">
+        <!-- Brand Header -->
+        <header class="flex flex-wrap justify-between items-center gap-4 mb-6 pb-5 border-b border-white/10">
             <div>
-                <h2 class="text-3xl font-bold text-gray-800">Centre de Contrôle WhatsApp & IA</h2>
-                <p class="text-sm text-gray-500">Lignes WhatsApp (QR), Plans Entreprises, Entraînement IA & Anti-Ban</p>
+                <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-amber-400 mb-1">
+                    <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+                    CVisual SaaS Platform
+                </div>
+                <h1 class="text-2xl md:text-3xl font-extrabold text-white tracking-tight">CVisual WhatsApp & Agent IA</h1>
+                <p class="text-xs md:text-sm text-zinc-400 mt-1">Scanner QR, Gestion Lignes Privées/Partagées, API & Prompts d'Intégration, Studio d'Entraînement IA</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <input id="gatewayUrl" placeholder="URL Serveur (ex: http://localhost:3000)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 w-64" />
-                <input id="adminSecret" type="password" placeholder="X-Admin-Secret" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white text-gray-800 w-44" />
-                <button onclick="saveConfigAndLoad()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Connecter</button>
+                <input id="gatewayUrl" placeholder="URL Serveur Gateway" class="w-60" />
+                <input id="adminSecret" type="password" placeholder="Secret Admin" class="w-40" />
+                <button onclick="saveConfigAndLoad()" class="cv-btn-gold">Connecter</button>
             </div>
         </header>
 
-        <!-- Statut Système en Direct -->
-        <div id="systemStatusBar" class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6 flex flex-wrap justify-between items-center gap-4">
-            <div class="flex items-center gap-3">
-                <span id="sysDot" class="w-3 h-3 rounded-full bg-gray-400"></span>
-                <div>
-                    <p id="sysTitle" class="font-bold text-gray-800">En attente de connexion au serveur Gateway...</p>
-                    <p id="sysSub" class="text-xs text-gray-500">Entrez l'URL du serveur Node.js (ex: http://localhost:3000) et votre X-Admin-Secret (cvisual_super_admin_2026).</p>
+        <!-- Live System KPI Bar -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+            <div class="cv-card flex items-center gap-3">
+                <span id="sysDot" class="w-3.5 h-3.5 rounded-full bg-zinc-500 shrink-0"></span>
+                <div class="min-w-0">
+                    <p id="sysTitle" class="text-sm font-bold text-white truncate">Connexion...</p>
+                    <p id="sysSub" class="text-xs text-zinc-400 truncate">Serveur Gateway</p>
                 </div>
             </div>
-            <div class="flex gap-4 text-sm">
-                <span>Lignes READY: <b id="statReady">0</b></span>
-                <span>Clients: <b id="statTenants">0</b></span>
+            <div class="cv-card">
+                <p class="text-xs text-zinc-400 uppercase tracking-wider font-semibold">Lignes Actives (QR Scanné)</p>
+                <p class="text-2xl font-extrabold text-amber-400 mt-1"><span id="statReady">0</span> <span class="text-sm text-zinc-500 font-normal">/ <span id="statTotalLines">0</span></span></p>
+            </div>
+            <div class="cv-card">
+                <p class="text-xs text-zinc-400 uppercase tracking-wider font-semibold">Entreprises / Clés API</p>
+                <p class="text-2xl font-extrabold text-white mt-1"><span id="statTenants">0</span> <span class="text-xs text-emerald-400 font-semibold ml-1" id="statAiTenants"></span></p>
+            </div>
+            <div class="cv-card">
+                <p class="text-xs text-zinc-400 uppercase tracking-wider font-semibold">Messages Envoyés (Auj.)</p>
+                <p class="text-2xl font-extrabold text-white mt-1" id="statTodayMsgs">0</p>
             </div>
         </div>
 
-        <div class="flex flex-wrap gap-2 mb-6">
-            <button class="tab-btn active" onclick="showTab('lines', this)">1. Lignes WhatsApp & QR</button>
-            <button class="tab-btn" onclick="showTab('tenants', this)">2. Entreprises, Plans & Clés API</button>
-            <button class="tab-btn" data-tab="ai" onclick="showTab('ai', this)">3. Entraînement IA & Base de Connaissances</button>
-            <button class="tab-btn" onclick="showTab('outbox', this)">4. Outbox en Direct</button>
-            <button class="tab-btn" onclick="showTab('antiban', this)">5. Anti-Ban</button>
-        </div>
+        <!-- 5 Main Navigation Tabs -->
+        <nav class="cv-tabs" role="tablist">
+            <button class="cv-tab-btn active" data-tab="qr" onclick="showTab('qr', this)">1. QR Codes & Lignes Actives</button>
+            <button class="cv-tab-btn" data-tab="lines" onclick="showTab('lines', this)">2. Gestion Entreprises & Plans</button>
+            <button class="cv-tab-btn" data-tab="api" onclick="showTab('api', this)">3. Clés API, Prompts & Docs</button>
+            <button class="cv-tab-btn" data-tab="ai" onclick="showTab('ai', this)">4. Studio Entraînement IA</button>
+            <button class="cv-tab-btn" data-tab="outbox" onclick="showTab('outbox', this)">5. Outbox & Anti-Ban</button>
+        </nav>
 
-        <!-- TAB 1: LINES & QR -->
-        <section id="tab-lines">
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
-                <h3 class="text-lg font-bold text-gray-800 mb-3">Ajouter une Ligne WhatsApp</h3>
-                <div class="flex flex-wrap gap-3">
-                    <input id="newLineLabel" placeholder="Label (ex: Ligne #1 SecurGYM)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm flex-1 min-w-[200px]" />
-                    <select id="newLineTenant" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white min-w-[220px]">
-                        <option value="">Partagée (Pool CVISUAL)</option>
+        <!-- ================================================================ -->
+        <!-- TAB 1: QR CODES & CONNEXIONS WHATSAPP                            -->
+        <!-- ================================================================ -->
+        <section id="tab-qr" class="space-y-6">
+            <div class="cv-card">
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white">Ajouter une Nouvelle Ligne WhatsApp</h3>
+                        <p class="text-xs text-zinc-400">Assignez la ligne à une entreprise (Ligne Privée 100% exclusive) ou laissez-la dans le Pool Partagé CVisual.</p>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <input id="newLineLabel" placeholder="Nom de la ligne (ex: Ligne SecurGYM)" />
+                    <select id="newLineTenant">
+                        <option value="">Pool Partagé CVisual (Messages Auto)</option>
                     </select>
-                    <button onclick="createLine()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Ajouter & Générer QR</button>
+                    <input id="newLineLimit" type="number" value="45" min="5" max="500" placeholder="Limite rappels/jour" />
+                    <button onclick="createLine()" class="cv-btn-gold">+ Créer & Générer QR</button>
                 </div>
             </div>
-            <div id="linesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
-        </section>
 
-        <!-- TAB 2: TENANTS & PLANS -->
-        <section id="tab-tenants" class="hidden">
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-6">
-                <h3 class="text-lg font-bold text-gray-800 mb-3">Créer une Entreprise / Clé API</h3>
-                <div class="flex flex-wrap gap-3">
-                    <input id="tName" placeholder="Nom (ex: SecurGYM)" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
-                    <input id="tEmail" placeholder="Email" class="border border-gray-300 rounded-lg px-3 py-2 text-sm" />
-                    <select id="tPlan" class="border border-gray-300 rounded-lg px-3 py-2 text-sm bg-white">
-                        <option value="starter">Starter (Partagée)</option>
-                        <option value="pro">Pro (Ligne Privée + IA)</option>
-                        <option value="enterprise">Enterprise (Multi-lignes + IA)</option>
+            <div id="linesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5"></div>
+
+            <!-- Quick Live Test Send -->
+            <div class="cv-card">
+                <h3 class="text-base font-bold text-white mb-1">Test d'Envoi Rapide (Texte ou Note Vocale)</h3>
+                <p class="text-xs text-zinc-400 mb-4">Testez immédiatement n'importe quelle ligne WhatsApp connectée.</p>
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+                    <select id="testWaLine">
+                        <option value="">Auto (ligne READY)</option>
                     </select>
-                    <input id="tDaily" type="number" value="500" placeholder="Quota/jour" class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-28" />
-                    <input id="tMonthly" type="number" value="15000" placeholder="Quota/mois" class="border border-gray-300 rounded-lg px-3 py-2 text-sm w-32" />
-                    <button onclick="createTenant()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">+ Créer Clé API</button>
+                    <input id="testWaTo" placeholder="Numéro (ex: 50931615567)" />
+                    <input id="testWaMsg" placeholder="Message ou texte vocal..." />
+                    <div class="flex gap-2">
+                        <button onclick="testSendWa(false)" class="cv-btn-gold flex-1">Texte</button>
+                        <button onclick="testSendWa(true)" class="cv-btn-ghost flex-1">Vocal</button>
+                    </div>
                 </div>
-            </div>
-            <div class="wa-panel">
-                <div class="wa-heading"><div><h3>Entreprises</h3><p>Consultez les détails de chaque entreprise par plan.</p></div>
-                <label>Plan <select id="tenantFilter"><option value="">Tous les plans</option><option value="starter">Starter</option><option value="pro">Pro</option><option value="enterprise">Enterprise</option></select></label></div>
-                <div id="tenantGroups" aria-live="polite"></div>
-            </div>
-            <dialog id="tenantDialog" class="wa-dialog">
-                <div class="wa-heading"><h3>Détails de l’entreprise</h3><button type="button" id="closeTenant">Fermer</button></div>
-                <dl id="tenantDetails"></dl>
-                <div class="flex flex-wrap gap-2 mt-4">
-                    <button type="button" id="trainTenant" class="wa-primary">Ouvrir l’entraînement</button>
-                    <button type="button" id="copyPromptBtn" class="bg-indigo-600 text-white px-3 py-2 rounded-lg text-xs font-semibold">Copier Prompt IA</button>
-                    <button type="button" id="editTenantBtn" class="bg-amber-500 text-white px-3 py-2 rounded-lg text-xs font-semibold">Modifier Plan/Quotas</button>
-                    <button type="button" id="deleteTenantBtn" class="bg-red-600 text-white px-3 py-2 rounded-lg text-xs font-semibold">Supprimer</button>
-                </div>
-            </dialog>
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mt-6">
-                <h3 class="text-lg font-bold text-gray-800 mb-2">Documentation & Prompt d'Intégration (Copier-Coller pour IA)</h3>
-                <p class="text-xs text-gray-500 mb-3">Ouvrez une entreprise ci-dessus et cliquez sur <b>Copier Prompt IA</b>, ou copiez ce modèle pour intégrer CVISUAL WhatsApp Gateway sur n'importe quel site/application.</p>
-                <textarea id="integrationPromptBox" rows="7" readonly class="w-full border border-gray-300 rounded-xl p-3 font-mono text-xs bg-gray-50 text-gray-800">Intègre l'API CVISUAL WhatsApp Gateway dans mon application :
-- Base URL : https://cvisualgateway.onrender.com
-- Header Auth : Authorization: Bearer &lt;CLE_API_CLIENT&gt;
-- Vérifier statut : GET /api/v1/status
-- Envoyer message : POST /api/v1/messages/send { "to": "509XXXXXXXX", "message": "Bonjour", "mode": "async", "kind": "manual" }
-- Envoi groupé : POST /api/v1/messages/send-bulk { "messages": [{ "to": "...", "message": "..." }] }
-- Docs complètes : GET /api/v1/docs</textarea>
-                <button onclick="navigator.clipboard.writeText(document.getElementById('integrationPromptBox').value); alert('Prompt copié !');" class="mt-3 bg-gray-900 hover:bg-black text-white px-4 py-2 rounded-lg text-xs font-semibold">Copier le Prompt</button>
+                <p id="testWaOut" class="text-xs text-amber-400 mt-3 font-medium"></p>
             </div>
         </section>
 
-        <!-- TAB 3: AI & KNOWLEDGE BASE -->
-        <section id="tab-ai" class="hidden space-y-6">
+        <!-- ================================================================ -->
+        <!-- TAB 2: GESTION ENTREPRISES, LIGNES & PLANS                       -->
+        <!-- ================================================================ -->
+        <section id="tab-lines" class="hidden space-y-6">
+            <div class="cv-card">
+                <h3 class="text-base font-bold text-white mb-1">Créer une Entreprise Cliente</h3>
+                <p class="text-xs text-zinc-400 mb-4">Choisissez le plan exact : les quotas, l'accès Ligne Privée et l'Agent IA sont configurés automatiquement.</p>
+                <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3">
+                    <input id="tName" placeholder="Nom entreprise (ex: DALIGHT)" class="lg:col-span-2" />
+                    <input id="tEmail" placeholder="Email contact" />
+                    <select id="tPlanPreset" onchange="applyPlanPreset()">
+                        <option value="starter">Starter — Messages Seul. (Partagée)</option>
+                        <option value="pro_no_ai">Pro — Messages + Ligne Privée</option>
+                        <option value="pro_ai" selected>Pro IA — Ligne Privée + Agent IA</option>
+                        <option value="enterprise">Enterprise — Multi-Lignes + IA</option>
+                    </select>
+                    <input id="tDaily" type="number" value="500" placeholder="Limite / jour" title="Quota journalier" />
+                    <input id="tMonthly" type="number" value="15000" placeholder="Limite / mois" title="Quota mensuel" />
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-3 mt-4 pt-3 border-t border-white/10">
+                    <div class="flex flex-wrap items-center gap-4 text-xs text-zinc-300">
+                        <label class="inline-flex items-center gap-2 cursor-pointer">
+                            <input id="tAiAllowed" type="checkbox" checked class="accent-amber-400 w-4 h-4" />
+                            <span>Inclure Agent IA (Réponses Auto + Vocal + Entraînement)</span>
+                        </label>
+                        <label class="inline-flex items-center gap-2">
+                            <span class="text-zinc-400">Expiration :</span>
+                            <input id="tExpires" type="date" class="py-1 px-2 text-xs" />
+                        </label>
+                    </div>
+                    <button onclick="createTenant()" class="cv-btn-gold">+ Créer Entreprise & Clé API</button>
+                </div>
+            </div>
+
+            <div class="cv-card">
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white">Entreprises & Utilisation des Lignes</h3>
+                        <p class="text-xs text-zinc-400">Vue complète : quelle entreprise utilise quelle ligne, son plan, ses limites et sa consommation en direct.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <input id="tenantSearch" placeholder="Rechercher une entreprise..." oninput="renderTenantsTable()" class="w-52" />
+                        <select id="tenantFilter" onchange="renderTenantsTable()">
+                            <option value="">Tous les plans</option>
+                            <option value="starter">Starter (Partagée)</option>
+                            <option value="pro">Pro (Ligne Privée)</option>
+                            <option value="enterprise">Enterprise (Multi-Lignes)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="cv-table">
+                        <thead>
+                            <tr>
+                                <th>Entreprise</th>
+                                <th>Plan & Options</th>
+                                <th>Ligne(s) Assignée(s)</th>
+                                <th>Usage Jour / Mois</th>
+                                <th>Statut & Expiration</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tenantsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================ -->
+        <!-- TAB 3: CLES API, PROMPTS D'INTEGRATION & DOCUMENTATION           -->
+        <!-- ================================================================ -->
+        <section id="tab-api" class="hidden space-y-6">
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <!-- Left: Knowledge Base & File Upload -->
-                <div class="lg:col-span-2 bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80">
-                    <div class="flex items-center justify-between mb-4 flex-wrap gap-2">
-                        <div>
-                            <h3 class="text-lg font-bold text-gray-900">Base de Connaissances IA</h3>
-                            <p class="text-xs text-gray-500">Ajoutez des produits, prix, horaires ou importez un fichier (.txt, .md, .csv, .json)</p>
+                <!-- Left: Client API Key Card -->
+                <div class="cv-card space-y-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white">Clé API Client</h3>
+                        <p class="text-xs text-zinc-400">Sélectionnez une entreprise pour récupérer sa clé et son prompt sur mesure.</p>
+                    </div>
+                    <select id="apiTenantSelect" onchange="renderApiPanel()" class="w-full"></select>
+
+                    <div id="apiKeyCard" class="cv-subcard space-y-3">
+                        <div class="flex items-center justify-between">
+                            <span class="text-xs text-zinc-400 font-semibold uppercase">Clé API Secrète</span>
+                            <span id="apiPlanBadge" class="cv-badge cv-badge-plan-pro">—</span>
                         </div>
                         <div class="flex items-center gap-2">
-                            <select id="aiTenantSelect" onchange="loadTenantKb()" class="border border-gray-300 rounded-xl px-3 py-2 text-sm bg-gray-50 font-medium text-gray-800"></select>
-                            <button onclick="toggleTenantAi(true)" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-2 rounded-xl text-xs font-semibold">Activer IA</button>
-                            <button onclick="toggleTenantAi(false)" class="bg-red-600 hover:bg-red-700 text-white px-3 py-2 rounded-xl text-xs font-semibold">Stopper IA</button>
+                            <input id="apiKeyDisplay" type="password" readonly class="font-mono text-xs flex-1" />
+                            <button type="button" onclick="toggleApiKeyVisibility()" class="cv-btn-ghost px-2.5" title="Afficher/Masquer">👁</button>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="copySelectedApiKey()" class="cv-btn-gold flex-1">Copier la Clé</button>
+                            <button type="button" onclick="rotateSelectedApiKey()" class="cv-btn-danger">Régénérer</button>
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-3 mb-3">
-                        <select id="kbCat" class="border border-gray-300 rounded-xl px-3 py-2 text-sm bg-gray-50">
-                            <option value="product">Produit / Service</option>
-                            <option value="pricing">Prix / Tarif</option>
-                            <option value="faq">FAQ / Horaire</option>
-                        </select>
-                        <input id="kbTitle" placeholder="Titre (ex: Abonnement)" class="border border-gray-300 rounded-xl px-3 py-2 text-sm" />
-                        <input id="kbPrice" placeholder="Prix (ex: 1500 HTG)" class="border border-gray-300 rounded-xl px-3 py-2 text-sm" />
-                        <button onclick="addKbItem()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold transition">+ Ajouter</button>
-                    </div>
-                    <input id="kbContent" placeholder="Description exacte pour l'IA..." class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm mb-4" />
-
-                    <div class="wa-import">
-                        <h4>Importer des connaissances</h4>
-                        <p>Fichiers texte, Markdown, CSV ou JSON. Les sous-dossiers sont inclus.</p>
-                        <div class="wa-actions">
-                            <label>Fichiers <input id="kbFile" type="file" multiple accept=".txt,.md,.csv,.json"></label>
-                            <label>Dossier <input id="kbFolder" type="file" webkitdirectory multiple></label>
-                            <button type="button" onclick="uploadKbFile()" class="wa-primary">Importer</button>
-                        </div>
-                        <p id="kbFileStatus" role="status"></p>
+                    <div class="cv-subcard">
+                        <p class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">Fonctionnalités Incluses</p>
+                        <ul id="apiCapabilitiesList" class="space-y-1.5 text-xs text-zinc-300"></ul>
                     </div>
 
-                    <h4 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Connaissances enregistrées</h4>
-                    <ul id="kbList" class="divide-y divide-gray-100 text-sm max-h-60 overflow-y-auto"></ul>
+                    <div class="cv-subcard">
+                        <p class="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-1">Portail Client Dédié</p>
+                        <p class="text-xs text-zinc-400 mb-2">Le client peut aussi gérer sa ligne et entraîner son IA avec sa clé sur :</p>
+                        <a href="../dashboard/whatsapp.html" target="_blank" class="text-xs font-semibold text-amber-400 hover:underline break-all">Ouvrir le Portail Client CVisual →</a>
+                    </div>
                 </div>
 
-                <!-- Right: Interactive AI Chat & WhatsApp Direct Test -->
-                <div class="space-y-6">
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80">
-                        <h4 class="text-base font-bold text-gray-900 mb-1">Chat d'Entraînement IA</h4>
-                        <p class="text-xs text-gray-500 mb-3">Parlez à l'IA pour lui apprendre de nouvelles règles.</p>
-                        <div id="trainingHistory" class="wa-history" role="log" aria-live="polite"></div>
-                        <form id="trainingForm" class="wa-actions">
-                            <input id="aiTrainInput" placeholder="Écrire une instruction…" required class="border border-gray-300 rounded-xl px-3 py-2 text-sm w-full">
-                            <button type="submit" class="wa-primary">Apprendre</button>
-                        </form>
+                <!-- Right: Smart Prompt & Docs Generator -->
+                <div class="lg:col-span-2 cv-card space-y-4">
+                    <div class="flex flex-wrap justify-between items-center gap-2">
+                        <div>
+                            <h3 class="text-base font-bold text-white">Prompt & Documentation d'Intégration Site Web</h3>
+                            <p class="text-xs text-zinc-400">Généré automatiquement selon le plan exact du client (Messages seul, Ligne Privée, ou Agent IA + API d'Entraînement).</p>
+                        </div>
+                        <button type="button" onclick="copyIntegrationPrompt()" class="cv-btn-gold">Copier tout le Prompt</button>
                     </div>
 
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80">
-                        <h4 class="text-base font-bold text-gray-900 mb-1">Tester l'Agent IA (Gemini)</h4>
-                        <p class="text-xs text-gray-500 mb-3">Simulez une question client en direct.</p>
-                        <div class="flex gap-2">
-                            <input id="testAiMsg" placeholder="Question client..." class="border border-gray-300 rounded-xl px-3 py-2 text-sm w-full" />
-                            <button onclick="testAi()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap">Tester IA</button>
-                        </div>
-                        <div id="testAiOut" class="mt-3 p-3 bg-blue-50/70 border border-blue-100 rounded-xl text-sm text-gray-800 hidden"></div>
-                    </div>
+                    <textarea id="integrationPromptBox" rows="16" readonly class="w-full font-mono text-xs leading-relaxed"></textarea>
 
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-200/80">
-                        <h4 class="text-base font-bold text-gray-900 mb-1">Tester Envoi WhatsApp</h4>
-                        <p class="text-xs text-gray-500 mb-3">Envoi direct via une ligne READY.</p>
-                        <input id="testWaTo" placeholder="Numéro (ex: 50931615567)" class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm mb-2" />
-                        <input id="testWaMsg" placeholder="Message test..." class="w-full border border-gray-300 rounded-xl px-3 py-2 text-sm mb-3" />
-                        <div class="flex gap-2">
-                            <button onclick="testSendWa(false)" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Envoyer Texte</button>
-                            <button onclick="testSendWa(true)" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold">Envoyer Note Vocale</button>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2">
+                        <div class="cv-subcard">
+                            <p class="text-xs font-bold text-amber-400 mb-1">Endpoints Messages</p>
+                            <code class="text-[11px] text-zinc-300 block leading-relaxed">
+                                GET /api/v1/me<br>
+                                GET /api/v1/status<br>
+                                POST /api/v1/messages/send<br>
+                                POST /api/v1/messages/send-bulk<br>
+                                POST /api/v1/messages/send-voice
+                            </code>
                         </div>
-                        <div id="testWaOut" class="mt-2 text-xs font-medium text-gray-600"></div>
+                        <div class="cv-subcard">
+                            <p class="text-xs font-bold text-amber-400 mb-1">Endpoints Agent IA (Plans IA)</p>
+                            <code class="text-[11px] text-zinc-300 block leading-relaxed">
+                                PUT /api/v1/lines/auto-reply<br>
+                                GET/POST /api/v1/knowledge-base<br>
+                                POST /api/v1/ai/train-chat<br>
+                                POST /api/v1/ai/train-url<br>
+                                POST /api/v1/ai/train-image
+                            </code>
+                        </div>
                     </div>
                 </div>
             </div>
         </section>
 
-        <!-- TAB 4: OUTBOX -->
-        <section id="tab-outbox" class="hidden">
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
-                <div class="flex justify-between items-center mb-3 flex-wrap gap-2">
-                    <h3 class="text-lg font-bold text-gray-800">50 Derniers Messages</h3>
-                    <button onclick="retryFailedOutbox()" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-lg text-xs font-semibold">Relancer Échoués (Anti-Doublon)</button>
+        <!-- ================================================================ -->
+        <!-- TAB 4: STUDIO D'ENTRAINEMENT IA (CHAT, URL, PHOTO, FICHIERS)     -->
+        <!-- ================================================================ -->
+        <section id="tab-ai" class="hidden space-y-6">
+            <!-- AI Tenant Selector & Master Switch -->
+            <div class="cv-card flex flex-wrap justify-between items-center gap-4">
+                <div class="flex flex-wrap items-center gap-3">
+                    <label class="text-xs font-bold uppercase tracking-wider text-zinc-400">Entreprise IA :</label>
+                    <select id="aiTenantSelect" onchange="onAiTenantChange()" class="min-w-[220px]"></select>
+                    <span id="aiPlanStatusBadge" class="cv-badge cv-badge-ready">—</span>
                 </div>
-                <table class="w-full text-left text-sm">
-                    <thead><tr class="border-b text-gray-500"><th class="py-2">Destinataire</th><th>Type</th><th>Statut</th><th>Ligne</th><th>Envoyé le</th></tr></thead>
-                    <tbody id="outboxBody"></tbody>
-                </table>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" onclick="toggleTenantAi(true)" class="cv-btn-gold">Activer l'IA</button>
+                    <button type="button" onclick="toggleTenantAi(false)" class="cv-btn-danger">Mettre en Pause</button>
+                </div>
+            </div>
+
+            <div id="aiUpgradeNotice" class="hidden cv-card border-amber-500/40 bg-amber-500/10 text-amber-200 text-xs">
+                Cette entreprise est sur un plan <b>sans Agent IA</b>. Activez l'option IA dans « Gestion Entreprises » ou passez-la au plan Pro IA / Enterprise pour que l'Agent IA réponde sur WhatsApp.
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Left (7 cols): Training Tools + Knowledge Base -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- 4 Training Modes -->
+                    <div class="cv-card">
+                        <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                            <div>
+                                <h3 class="text-base font-bold text-white">Apprendre à l'IA (Mémorisation)</h3>
+                                <p class="text-xs text-zinc-400">Enseignez par chat, lien web, photo de prix/produits ou fichiers.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-1.5">
+                                <button type="button" class="cv-subtab-btn active" onclick="showTrainMode('chat', this)">💬 Chat</button>
+                                <button type="button" class="cv-subtab-btn" onclick="showTrainMode('url', this)">🔗 Lien / URL</button>
+                                <button type="button" class="cv-subtab-btn" onclick="showTrainMode('image', this)">📷 Photo / Prix</button>
+                                <button type="button" class="cv-subtab-btn" onclick="showTrainMode('manual', this)">📄 Fiche / Fichiers</button>
+                            </div>
+                        </div>
+
+                        <!-- Mode 1: Chat Training -->
+                        <div id="train-mode-chat" class="space-y-3">
+                            <div id="trainingHistory" class="cv-chat-log" role="log" aria-live="polite"></div>
+                            <form id="trainingForm" class="flex gap-2">
+                                <input id="aiTrainInput" placeholder="Ex: Notre forfait VIP coûte 2500 HTG/mois et nous sommes ouverts 7j/7..." required class="flex-1" />
+                                <button type="submit" class="cv-btn-gold">Mémoriser</button>
+                            </form>
+                        </div>
+
+                        <!-- Mode 2: URL Training -->
+                        <div id="train-mode-url" class="hidden space-y-3">
+                            <p class="text-xs text-zinc-400">Donnez un lien (site web, page tarifs, catalogue en ligne) : l'IA lit la page, extrait les produits/prix/infos et les mémorise automatiquement.</p>
+                            <input id="aiTrainUrl" type="url" placeholder="https://monsite.com/tarifs" class="w-full" />
+                            <input id="aiTrainUrlNote" placeholder="Précision optionnelle (ex: Extraire les prix des abonnements et horaires)" class="w-full" />
+                            <div class="flex items-center justify-between gap-3">
+                                <span id="aiTrainUrlStatus" class="text-xs text-amber-400"></span>
+                                <button type="button" id="aiTrainUrlBtn" onclick="trainAiFromUrl()" class="cv-btn-gold">Analyser & Mémoriser le Lien</button>
+                            </div>
+                        </div>
+
+                        <!-- Mode 3: Image / Vision Training -->
+                        <div id="train-mode-image" class="hidden space-y-3">
+                            <p class="text-xs text-zinc-400">Envoyez une photo (menu, grille tarifaire, flyer, photo d'article avec prix) : Gemini Vision lit l'image et enregistre les produits & prix dans la mémoire IA.</p>
+                            <div class="cv-subcard flex flex-col sm:flex-row items-center gap-4">
+                                <img id="aiTrainImgPreview" class="w-24 h-24 object-cover rounded-xl border border-white/10 hidden" alt="Aperçu" />
+                                <div class="flex-1 w-full space-y-2">
+                                    <input id="aiTrainImgFile" type="file" accept="image/*" onchange="previewTrainImage()" class="text-xs text-zinc-300 w-full" />
+                                    <input id="aiTrainImgNote" placeholder="Note optionnelle (ex: Liste des prix coiffure 2026)" class="w-full" />
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between gap-3">
+                                <span id="aiTrainImgStatus" class="text-xs text-amber-400"></span>
+                                <button type="button" id="aiTrainImgBtn" onclick="trainAiFromImage()" class="cv-btn-gold">Analyser la Photo & Mémoriser</button>
+                            </div>
+                        </div>
+
+                        <!-- Mode 4: Manual & File Import -->
+                        <div id="train-mode-manual" class="hidden space-y-4">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+                                <select id="kbCat">
+                                    <option value="product">Produit / Service</option>
+                                    <option value="pricing">Prix / Tarif</option>
+                                    <option value="faq">FAQ / Horaire</option>
+                                    <option value="rule">Règle de Réponse</option>
+                                </select>
+                                <input id="kbTitle" placeholder="Titre (ex: Massage Relaxant)" />
+                                <input id="kbPrice" placeholder="Prix (ex: 3500 HTG)" />
+                            </div>
+                            <div class="flex gap-2">
+                                <input id="kbContent" placeholder="Description complète, conditions ou réponse exacte..." class="flex-1" />
+                                <button type="button" onclick="addKbItem()" class="cv-btn-gold">+ Ajouter</button>
+                            </div>
+                            <div class="cv-subcard space-y-2">
+                                <p class="text-xs font-bold text-white">Importer Fichiers (.txt, .md, .csv, .json)</p>
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <input id="kbFile" type="file" multiple accept=".txt,.md,.csv,.json" class="text-xs text-zinc-300" />
+                                    <button type="button" id="kbUploadBtn" onclick="uploadKbFile()" class="cv-btn-ghost">Importer</button>
+                                </div>
+                                <p id="kbFileStatus" class="text-xs text-amber-400"></p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Stored Knowledge Base -->
+                    <div class="cv-card">
+                        <div class="flex justify-between items-center mb-3">
+                            <h3 class="text-base font-bold text-white">Mémoire IA Enregistrée (<span id="kbCountBadge">0</span>)</h3>
+                            <input id="kbSearch" placeholder="Filtrer..." oninput="renderKbList()" class="w-44 py-1 text-xs" />
+                        </div>
+                        <ul id="kbList" class="space-y-2 max-h-80 overflow-y-auto pr-1"></ul>
+                    </div>
+                </div>
+
+                <!-- Right (5 cols): AI Persona Settings + Live Simulator -->
+                <div class="lg:col-span-5 space-y-6">
+                    <!-- Persona & Response Behavior -->
+                    <div class="cv-card space-y-3">
+                        <h3 class="text-base font-bold text-white">Personnalité & Comportement IA</h3>
+                        <p class="text-xs text-zinc-400">Définissez exactement comment l'IA doit parler et réagir sur WhatsApp.</p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Nom de l'Entreprise</label>
+                                <input id="cfgBizName" placeholder="Ex: CVisual Studio" class="w-full" />
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Ton de l'IA</label>
+                                <select id="cfgTone" class="w-full">
+                                    <option value="chaleureux">Chaleureux & Humain</option>
+                                    <option value="professionnel">Professionnel & Précis</option>
+                                    <option value="commercial">Commercial / Vendeur</option>
+                                    <option value="concis">Très Concis & Direct</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Langue Principale</label>
+                                <input id="cfgLang" placeholder="Français / Créole / Anglais" class="w-full" />
+                            </div>
+                            <div>
+                                <label class="text-[11px] text-zinc-400 block mb-1">Téléphone d'Alerte Humain</label>
+                                <input id="cfgAlertPhone" placeholder="509XXXXXXXX" class="w-full" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="text-[11px] text-zinc-400 block mb-1">Lien de Réservation / Commande (Optionnel)</label>
+                            <input id="cfgBookingUrl" placeholder="https://..." class="w-full" />
+                        </div>
+
+                        <div>
+                            <label class="text-[11px] text-zinc-400 block mb-1">Prompt Système / Règles de Réponse</label>
+                            <textarea id="cfgSysPrompt" rows="4" placeholder="Ex: Tu es l'assistante de l'entreprise. Accueille poliment, donne les prix exacts, et propose toujours de réserver..." class="w-full text-xs"></textarea>
+                        </div>
+
+                        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+                            <label class="inline-flex items-center gap-2 text-xs text-zinc-300 cursor-pointer">
+                                <input id="cfgVoiceReply" type="checkbox" class="accent-amber-400 w-4 h-4" />
+                                <span>Répondre en Note Vocale (Audio)</span>
+                            </label>
+                            <button type="button" onclick="saveAiPersonaConfig()" class="cv-btn-gold">Enregistrer Config IA</button>
+                        </div>
+                    </div>
+
+                    <!-- Live AI Simulator (Text + Image) -->
+                    <div class="cv-card space-y-3">
+                        <h3 class="text-base font-bold text-white">Simulateur Client en Direct</h3>
+                        <p class="text-xs text-zinc-400">Posez une question client (ou joignez une photo produit) pour tester la réponse de l'IA.</p>
+                        <input id="testAiMsg" placeholder="Ex: Konbyen abònman an koute?" class="w-full" />
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <input id="testAiImg" type="file" accept="image/*" class="text-xs text-zinc-400 max-w-[210px]" />
+                            <button type="button" onclick="testAi()" class="cv-btn-gold">Tester la Réponse</button>
+                        </div>
+                        <div id="testAiOut" class="hidden cv-subcard text-sm text-zinc-100 whitespace-pre-wrap border-amber-400/30"></div>
+                    </div>
+                </div>
             </div>
         </section>
 
-        <!-- TAB 5: ANTI-BAN -->
-        <section id="tab-antiban" class="hidden">
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                <h3 class="text-lg font-bold text-gray-800 mb-2">Paramètres Anti-Ban Globaux</h3>
-                <p class="text-sm text-gray-500 mb-4">Fast Lane: 2.5–3.5 min | Slow Lane: 10–16 min | Cooldown: 10 min / 5 msg | Quiet Hours: 20:30–08:00 (America/Port-au-Prince)</p>
-                <textarea id="antiBanJson" rows="6" class="w-full border border-gray-300 rounded-lg p-3 font-mono text-xs bg-gray-50"></textarea>
-                <button onclick="saveAntiBan()" class="mt-3 bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-lg text-sm font-semibold">Sauvegarder Anti-Ban</button>
+        <!-- ================================================================ -->
+        <!-- TAB 5: OUTBOX & ANTI-BAN                                         -->
+        <!-- ================================================================ -->
+        <section id="tab-outbox" class="hidden space-y-6">
+            <div class="cv-card">
+                <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+                    <div>
+                        <h3 class="text-base font-bold text-white">Outbox en Direct (60 derniers messages)</h3>
+                        <p class="text-xs text-zinc-400">Suivi des envois automatiques, campagnes et notes vocales.</p>
+                    </div>
+                    <button onclick="retryFailedOutbox()" class="cv-btn-gold">Relancer Échoués (Anti-Doublon)</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="cv-table">
+                        <thead>
+                            <tr>
+                                <th>Entreprise</th>
+                                <th>Destinataire</th>
+                                <th>Type</th>
+                                <th>Statut</th>
+                                <th>Ligne</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="outboxBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="cv-card">
+                <h3 class="text-base font-bold text-white mb-1">Paramètres Anti-Ban Globaux</h3>
+                <p class="text-xs text-zinc-400 mb-3">Fast Lane : 2.5–3.5 min • Slow Lane : 10–16 min • Cooldown : 10 min / 5 msg • Heures calmes : 20h30–08h00 (Port-au-Prince)</p>
+                <textarea id="antiBanJson" rows="7" class="w-full font-mono text-xs"></textarea>
+                <button onclick="saveAntiBan()" class="cv-btn-gold mt-3">Sauvegarder Anti-Ban</button>
             </div>
         </section>
     </main>
 
-    <script>
-        const urlInput = document.getElementById('gatewayUrl');
-        const secretInput = document.getElementById('adminSecret');
-        const savedUrl = localStorage.getItem('cv_gateway_url');
-        const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-        urlInput.value = (!isLocal && (!savedUrl || savedUrl.includes('localhost')))
-            ? 'https://cvisualgateway.onrender.com'
-            : (savedUrl || (isLocal ? location.origin : 'https://cvisualgateway.onrender.com'));
-        secretInput.value = localStorage.getItem('cv_admin_secret') || 'cvisual_super_admin_2026';
+    <!-- Edit / Assign Line Dialog -->
+    <dialog id="lineDialog" class="cv-dialog">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold text-white">Gérer la Ligne <span id="editLineTitle" class="text-amber-400"></span></h3>
+            <button type="button" onclick="document.getElementById('lineDialog').close()" class="cv-btn-ghost py-1 px-2.5">✕</button>
+        </div>
+        <div class="space-y-3">
+            <input type="hidden" id="editLineIdx" />
+            <div>
+                <label class="text-xs text-zinc-400 block mb-1">Label de la ligne</label>
+                <input id="editLineLabel" class="w-full" />
+            </div>
+            <div>
+                <label class="text-xs text-zinc-400 block mb-1">Assignation (Privée vs Partagée)</label>
+                <select id="editLineTenant" class="w-full"></select>
+            </div>
+            <div>
+                <label class="text-xs text-zinc-400 block mb-1">Limite quotidienne rappels (Anti-Ban)</label>
+                <input id="editLineLimit" type="number" min="5" max="500" class="w-full" />
+            </div>
+            <div class="flex justify-end gap-2 pt-3 border-t border-white/10">
+                <button type="button" onclick="document.getElementById('lineDialog').close()" class="cv-btn-ghost">Annuler</button>
+                <button type="button" onclick="saveLineEdit()" class="cv-btn-gold">Enregistrer</button>
+            </div>
+        </div>
+    </dialog>
 
-        function apiBase() { return urlInput.value.replace(/\/$/, ''); }
-        function headers() { return { 'Content-Type': 'application/json', 'X-Admin-Secret': secretInput.value }; }
+    <!-- Edit Tenant Dialog -->
+    <dialog id="tenantDialog" class="cv-dialog">
+        <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-bold text-white">Modifier l'Entreprise</h3>
+            <button type="button" onclick="document.getElementById('tenantDialog').close()" class="cv-btn-ghost py-1 px-2.5">✕</button>
+        </div>
+        <div class="space-y-3">
+            <input type="hidden" id="editTenantId" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Nom</label>
+                    <input id="editTenantName" class="w-full" />
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Email</label>
+                    <input id="editTenantEmail" class="w-full" />
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Plan</label>
+                    <select id="editTenantPlan" class="w-full">
+                        <option value="starter">Starter (Partagée)</option>
+                        <option value="pro">Pro (Ligne Privée)</option>
+                        <option value="enterprise">Enterprise (Multi-Lignes)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Expiration</label>
+                    <input id="editTenantExpires" type="date" class="w-full" />
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Quota / jour</label>
+                    <input id="editTenantDaily" type="number" class="w-full" />
+                </div>
+                <div>
+                    <label class="text-xs text-zinc-400 block mb-1">Quota / mois</label>
+                    <input id="editTenantMonthly" type="number" class="w-full" />
+                </div>
+            </div>
+            <label class="inline-flex items-center gap-2 text-xs text-zinc-300 pt-1 cursor-pointer">
+                <input id="editTenantAi" type="checkbox" class="accent-amber-400 w-4 h-4" />
+                <span>Agent IA autorisé sur ce compte</span>
+            </label>
+            <div class="flex justify-end gap-2 pt-3 border-t border-white/10">
+                <button type="button" onclick="document.getElementById('tenantDialog').close()" class="cv-btn-ghost">Annuler</button>
+                <button type="button" onclick="saveTenantEdit()" class="cv-btn-gold">Enregistrer</button>
+            </div>
+        </div>
+    </dialog>
 
-        function saveConfigAndLoad() {
-            localStorage.setItem('cv_gateway_url', apiBase());
-            localStorage.setItem('cv_admin_secret', secretInput.value);
-            loadOverview();
-            loadAntiBan();
-        }
+    <div id="cvToast"></div>
 
-        function showTab(name, el) {
-            document.querySelectorAll('section').forEach(s => s.classList.add('hidden'));
-            document.getElementById('tab-' + name).classList.remove('hidden');
-            document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
-            el.classList.add('active');
-        }
-
-        let overviewInFlight = false;
-        async function loadOverview() {
-            if (!secretInput.value || overviewInFlight) return;
-            overviewInFlight = true;
-            try {
-                const res = await fetch(apiBase() + '/api/admin/overview', { headers: headers() });
-                if (!res.ok) throw new Error('HTTP ' + res.status);
-                const data = await res.json();
-
-                const readyCount = (data.lines || []).filter(l => l.service_status === 'READY').length;
-                document.getElementById('sysDot').className = 'w-3 h-3 rounded-full bg-emerald-500';
-                document.getElementById('sysTitle').innerText = 'Système WhatsApp Gateway EN LIGNE';
-                document.getElementById('sysSub').innerText = 'Connecté à ' + apiBase();
-                document.getElementById('statReady').innerText = readyCount + ' / ' + (data.lines || []).length;
-                document.getElementById('statTenants').innerText = (data.tenants || []).length;
-
-                document.getElementById('newLineTenant').innerHTML = '<option value="">Partagée (Pool CVISUAL)</option>' +
-                    (data.tenants || []).map(t => `<option value="${t.id}">${t.name} (${t.plan_tier})</option>`).join('');
-
-                const aiSel = document.getElementById('aiTenantSelect');
-                const prevVal = aiSel.value;
-                const tenantOptions = JSON.stringify((data.tenants || []).map(t => [t.id, t.name]));
-                if (aiSel.dataset.options !== tenantOptions) {
-                    aiSel.replaceChildren(...(data.tenants || []).map(t => new Option(t.name, t.id)));
-                    if ([...aiSel.options].some(option => option.value === prevVal)) aiSel.value = prevVal;
-                    aiSel.dataset.options = tenantOptions;
-                    loadTenantKb().catch(() => {});
-                }
-
-                document.getElementById('linesGrid').innerHTML = (data.lines || []).map(l => `
-                    <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100">
-                        <div class="flex justify-between items-center mb-2">
-                            <h4 class="font-bold text-gray-800">#${l.account_index} ${l.label}</h4>
-                            <span class="status-badge ${l.service_status}">${l.service_status}</span>
-                        </div>
-                        <p class="text-sm text-gray-600">Tél: <b>${l.phone_number || 'Non connecté'}</b></p>
-                        <p class="text-xs text-gray-500 mt-1">Scope: ${l.tenant_id ? 'Privée (' + l.tenant_id.slice(0,8) + '...)' : 'Partagée (Pool)'}</p>
-                        <p class="text-xs text-gray-500">Rappels: ${l.sent_reminders_today || 0} / ${l.daily_reminder_limit || 45}</p>
-                        ${l.qr_code_data_url ? `<img class="w-48 h-48 mx-auto my-3 border rounded-lg" src="${l.qr_code_data_url}" alt="QR Code" />` : '<p class="text-xs text-gray-400 my-3 text-center">Cliquez "Démarrer" ou "Réinitialiser QR" pour afficher le QR code</p>'}
-                        <div class="flex gap-2 mt-3">
-                            <button onclick="lineAction(${l.account_index}, 'start')" class="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Démarrer</button>
-                            <button onclick="lineAction(${l.account_index}, 'reset')" class="bg-amber-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">Réinitialiser QR</button>
-                        </div>
-                    </div>
-                `).join('');
-
-                waTenantState.lines = data.lines || [];
-                window._tenantsCache = data.tenants || [];
-                renderTenantGroups(window._tenantsCache);
-
-                document.getElementById('outboxBody').innerHTML = (data.outbox || []).map(m => `
-                    <tr class="border-b">
-                        <td class="py-2">${m.to_phone}</td>
-                        <td>${m.kind}</td>
-                        <td><span class="status-badge ${m.status === 'sent' ? 'READY' : 'DISCONNECTED'}">${m.status}</span></td>
-                        <td>#${m.assigned_account_index || '-'}</td>
-                        <td class="text-xs text-gray-500">${m.sent_at ? new Date(m.sent_at).toLocaleString() : '-'}</td>
-                    </tr>
-                `).join('');
-            } catch (err) {
-                document.getElementById('sysDot').className = 'w-3 h-3 rounded-full bg-red-500';
-                document.getElementById('sysTitle').innerText = 'Serveur Gateway Hors Ligne / Injoignable';
-                document.getElementById('sysSub').innerText = err.message + ' — Vérifiez que node server.js tourne sur ' + apiBase();
-            } finally {
-                overviewInFlight = false;
-            }
-        }
-
-        async function lineAction(idx, action) {
-            await fetch(`${apiBase()}/api/admin/lines/${idx}/${action}`, { method: 'POST', headers: headers() });
-            loadOverview();
-        }
-        async function createLine() {
-            await fetch(apiBase() + '/api/admin/lines', {
-                method: 'POST', headers: headers(),
-                body: JSON.stringify({ label: document.getElementById('newLineLabel').value, tenant_id: document.getElementById('newLineTenant').value || null })
-            });
-            loadOverview();
-        }
-        async function createTenant() {
-            await fetch(apiBase() + '/api/admin/tenants', {
-                method: 'POST', headers: headers(),
-                body: JSON.stringify({
-                    name: document.getElementById('tName').value,
-                    email: document.getElementById('tEmail').value,
-                    plan_tier: document.getElementById('tPlan').value,
-                    daily_quota: Number(document.getElementById('tDaily').value),
-                    monthly_quota: Number(document.getElementById('tMonthly').value)
-                })
-            });
-            loadOverview();
-        }
-        async function loadTenantKb() {
-            const tid = document.getElementById('aiTenantSelect').value;
-            if (!tid) return;
-            const res = await fetch(`${apiBase()}/api/admin/tenants/${tid}/knowledge-base`, { headers: headers() });
-            if (!res.ok) return;
-            const data = await res.json();
-            document.getElementById('kbList').innerHTML = (data.items || []).map(i => `
-                <li class="py-2"><b>[${i.category}] ${i.title}</b> ${i.price ? '(' + i.price + ')' : ''}: ${i.content}</li>
-            `).join('') || '<li class="py-2 text-gray-400">Aucune connaissance enregistrée.</li>';
-        }
-        async function addKbItem() {
-            const tid = document.getElementById('aiTenantSelect').value;
-            if (!tid) return;
-            await fetch(`${apiBase()}/api/admin/tenants/${tid}/knowledge-base`, {
-                method: 'POST', headers: headers(),
-                body: JSON.stringify({
-                    category: document.getElementById('kbCat').value,
-                    title: document.getElementById('kbTitle').value,
-                    price: document.getElementById('kbPrice').value,
-                    content: document.getElementById('kbContent').value
-                })
-            });
-            loadTenantKb();
-        }
-        async function loadAntiBan() {
-            const res = await fetch(apiBase() + '/api/admin/settings/anti-ban', { headers: headers() });
-            if (!res.ok) return;
-            const data = await res.json();
-            document.getElementById('antiBanJson').value = JSON.stringify(data.settings || {}, null, 2);
-        }
-        async function saveAntiBan() {
-            const val = JSON.parse(document.getElementById('antiBanJson').value);
-            await fetch(apiBase() + '/api/admin/settings/anti-ban', { method: 'PUT', headers: headers(), body: JSON.stringify(val) });
-            alert('Paramètres Anti-Ban sauvegardés');
-        }
-        async function toggleTenantAi(enabled) {
-            const tid = document.getElementById('aiTenantSelect').value;
-            if (!tid) return;
-            await fetch(`${apiBase()}/api/admin/tenants/${tid}`, {
-                method: 'PATCH', headers: headers(),
-                body: JSON.stringify({ auto_reply_config: { enabled, use_ai: enabled, voice_reply: enabled } })
-            });
-            alert(enabled ? 'Agent IA activé pour cette entreprise !' : 'Agent IA mis en pause / arrêté.');
-        }
-        async function editTenant(id, plan, daily, monthly) {
-            const newPlan = prompt('Plan (starter, pro, enterprise):', plan);
-            if (!newPlan) return;
-            const newDaily = Number(prompt('Quota journalier:', daily) || daily);
-            const newMonthly = Number(prompt('Quota mensuel:', monthly) || monthly);
-            await fetch(`${apiBase()}/api/admin/tenants/${id}`, {
-                method: 'PATCH', headers: headers(),
-                body: JSON.stringify({ plan_tier: newPlan, daily_quota: newDaily, monthly_quota: newMonthly })
-            });
-            loadOverview();
-        }
-        async function deleteTenant(id, name) {
-            if (!confirm(`Supprimer l'entreprise "${name}" et sa clé API ?`)) return;
-            await fetch(`${apiBase()}/api/admin/tenants/${id}`, { method: 'DELETE', headers: headers() });
-            loadOverview();
-        }
-        function copyTenantPrompt(tenantOrName, apiKey) {
-            const t = typeof tenantOrName === 'object'
-                ? tenantOrName
-                : (window._tenantsCache || []).find(x => x.api_key === apiKey) || { name: tenantOrName, api_key: apiKey, plan_tier: 'starter', daily_quota: 50, monthly_quota: 1500 };
-            const hasAi = t.plan_tier === 'pro' || t.plan_tier === 'enterprise' || t.auto_reply_config?.enabled;
-            const quotaText = t.daily_quota >= 5000 ? 'Illimité / Haut volume' : `${t.daily_quota}/jour (${t.monthly_quota}/mois)`;
-            const aiSection = hasAi
-                ? `\n- Agent IA Auto-Reply : INCLUS (${t.plan_tier.toUpperCase()}) — Configurer via PUT /api/v1/lines/auto-reply et Base de connaissances via POST /api/v1/knowledge-base`
-                : `\n- Agent IA Auto-Reply : Non inclus dans le plan ${t.plan_tier.toUpperCase()} (envoi WhatsApp uniquement)`;
-            const txt = `Intègre l'API CVISUAL WhatsApp Gateway pour "${t.name}" dans mon site/application :\n- Plan : ${t.plan_tier.toUpperCase()} | Quota : ${quotaText}${aiSection}\n- Base URL : https://cvisualgateway.onrender.com\n- Header Auth : Authorization: Bearer ${t.api_key}\n- Vérifier statut : GET /api/v1/status\n- Envoyer message : POST /api/v1/messages/send { "to": "509XXXXXXXX", "message": "Bonjour", "mode": "async", "kind": "manual" }\n- Envoi groupé : POST /api/v1/messages/send-bulk { "messages": [{ "to": "...", "message": "..." }] }\n- Docs complètes : GET /api/v1/docs`;
-            document.getElementById('integrationPromptBox').value = txt;
-            navigator.clipboard.writeText(txt);
-            alert(`Prompt personnalisé copié pour ${t.name} (${t.plan_tier.toUpperCase()}) !`);
-        }
-        async function toggleTenant(id, active) {
-            await fetch(`${apiBase()}/api/admin/tenants/${id}`, { method: 'PATCH', headers: headers(), body: JSON.stringify({ is_active: active }) });
-            loadOverview();
-        }
-        async function uploadKbFile() {
-            const tid = document.getElementById('aiTenantSelect').value;
-            const file = document.getElementById('kbFile').files[0];
-            if (!tid || !file) return alert('Sélectionnez une entreprise et un fichier');
-            const content = await file.text();
-            const res = await fetch(`${apiBase()}/api/admin/tenants/${tid}/knowledge-base/upload`, {
-                method: 'POST', headers: headers(),
-                body: JSON.stringify({ filename: file.name, content })
-            });
-            const data = await res.json();
-            document.getElementById('kbFileStatus').innerText = data.ok ? `${data.added} bloc(s) importé(s) !` : (data.error || 'Erreur');
-            loadTenantKb();
-        }
-        async function trainAiChat() {
-            const tid = document.getElementById('aiTenantSelect').value;
-            const instruction = document.getElementById('aiTrainInput').value;
-            if (!tid || !instruction) return;
-            document.getElementById('aiTrainReply').innerText = 'Apprentissage en cours...';
-            const res = await fetch(`${apiBase()}/api/admin/tenants/${tid}/ai-train-chat`, {
-                method: 'POST', headers: headers(),
-                body: JSON.stringify({ instruction })
-            });
-            const data = await res.json();
-            document.getElementById('aiTrainReply').innerText = data.ai_confirmation || data.error;
-            document.getElementById('aiTrainInput').value = '';
-            loadTenantKb();
-        }
-        async function testAi() {
-            const tid = document.getElementById('aiTenantSelect').value;
-            const msg = document.getElementById('testAiMsg').value;
-            const out = document.getElementById('testAiOut');
-            out.classList.remove('hidden');
-            out.innerText = 'Génération Gemini en cours...';
-            const res = await fetch(apiBase() + '/api/admin/test-ai', { method: 'POST', headers: headers(), body: JSON.stringify({ tenant_id: tid, message: msg }) });
-            const data = await res.json();
-            out.innerText = data.reply || data.error;
-        }
-        async function testSendWa(voice = false) {
-            const out = document.getElementById('testWaOut');
-            out.innerText = voice ? 'Génération & envoi note vocale...' : 'Envoi en cours...';
-            const res = await fetch(apiBase() + '/api/admin/test-send', {
-                method: 'POST', headers: headers(),
-                body: JSON.stringify({ to: document.getElementById('testWaTo').value, message: document.getElementById('testWaMsg').value, voice })
-            });
-            const data = await res.json();
-            out.innerText = data.ok ? `${voice ? 'Note vocale envoyée' : 'Envoyé'} via Ligne #${data.accountIndex} (${data.sentByPhone})` : `Erreur: ${data.error}`;
-        }
-        async function retryFailedOutbox() {
-            const res = await fetch(apiBase() + '/api/admin/outbox/retry-failed', { method: 'POST', headers: headers(), body: JSON.stringify({}) });
-            const data = await res.json();
-            alert(`Relancés: ${data.retried || 0} | Doublons annulés: ${data.duplicates_skipped || 0}`);
-            loadOverview();
-        }
-
-    </script>
     <script src="../../assets/js/whatsapp-admin-ui.js"></script>
 </body>
 </html>

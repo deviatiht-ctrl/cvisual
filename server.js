@@ -70,7 +70,7 @@ app.get('/openapi.json', (req, res) => {
 });
 
 // API Routes
-app.use('/api/v1', createV1Router({ cluster, dualLane }));
+app.use('/api/v1', createV1Router({ cluster, dualLane, autoReplyEngine }));
 app.use('/api/admin', createAdminRouter({ cluster, dualLane, autoReplyEngine }));
 
 // Clean URL routes for Admin & Client Portal
