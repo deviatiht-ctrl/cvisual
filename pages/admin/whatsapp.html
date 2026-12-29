@@ -440,6 +440,28 @@
             });
             alert(enabled ? 'Agent IA activé pour cette entreprise !' : 'Agent IA mis en pause / arrêté.');
         }
+        async function editTenant(id, plan, daily, monthly) {
+            const newPlan = prompt('Plan (starter, pro, enterprise):', plan);
+            if (!newPlan) return;
+            const newDaily = Number(prompt('Quota journalier:', daily) || daily);
+            const newMonthly = Number(prompt('Quota mensuel:', monthly) || monthly);
+            await fetch(`${apiBase()}/api/admin/tenants/${id}`, {
+                method: 'PATCH', headers: headers(),
+                body: JSON.stringify({ plan_tier: newPlan, daily_quota: newDaily, monthly_quota: newMonthly })
+            });
+            loadOverview();
+        }
+        async function deleteTenant(id, name) {
+            if (!confirm(`Supprimer l'entreprise "${name}" et sa clé API ?`)) return;
+            await fetch(`${apiBase()}/api/admin/tenants/${id}`, { method: 'DELETE', headers: headers() });
+            loadOverview();
+        }
+        function copyTenantPrompt(name, apiKey) {
+            const txt = `Intègre l'API CVISUAL WhatsApp Gateway pour "${name}" dans mon site/application :\n- Base URL : https://cvisualgateway.onrender.com\n- Header Auth : Authorization: Bearer ${apiKey}\n- Vérifier statut : GET /api/v1/status\n- Envoyer message : POST /api/v1/messages/send { "to": "509XXXXXXXX", "message": "Bonjour", "mode": "async", "kind": "manual" }\n- Envoi groupé : POST /api/v1/messages/send-bulk { "messages": [{ "to": "...", "message": "..." }] }\n- Docs complètes : GET /api/v1/docs`;
+            document.getElementById('integrationPromptBox').value = txt;
+            navigator.clipboard.writeText(txt);
+            alert(`Prompt d'intégration copié pour ${name} !`);
+        }
         async function toggleTenant(id, active) {
             await fetch(`${apiBase()}/api/admin/tenants/${id}`, { method: 'PATCH', headers: headers(), body: JSON.stringify({ is_active: active }) });
             loadOverview();

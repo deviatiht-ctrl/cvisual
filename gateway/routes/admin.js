@@ -137,6 +137,12 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
     res.json({ tenant: data });
   });
 
+  router.delete('/tenants/:id', async (req, res) => {
+    const { error } = await supabase.from('cvisual_tenants').delete().eq('id', req.params.id);
+    if (error) return res.status(500).json({ error: error.message });
+    res.json({ deleted: true });
+  });
+
   // Knowledge base management for any tenant
   router.get('/tenants/:id/knowledge-base', async (req, res) => {
     const { data } = await supabase.from('cvisual_knowledge_base').select('*').eq('tenant_id', req.params.id);
