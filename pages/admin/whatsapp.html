@@ -369,7 +369,8 @@
                 `).join('');
 
                 waTenantState.lines = data.lines || [];
-                renderTenantGroups(data.tenants || []);
+                window._tenantsCache = data.tenants || [];
+                renderTenantGroups(window._tenantsCache);
 
                 document.getElementById('outboxBody').innerHTML = (data.outbox || []).map(m => `
                     <tr class="border-b">
@@ -473,11 +474,19 @@
             await fetch(`${apiBase()}/api/admin/tenants/${id}`, { method: 'DELETE', headers: headers() });
             loadOverview();
         }
-        function copyTenantPrompt(name, apiKey) {
-            const txt = `Intègre l'API CVISUAL WhatsApp Gateway pour "${name}" dans mon site/application :\n- Base URL : https://cvisualgateway.onrender.com\n- Header Auth : Authorization: Bearer ${apiKey}\n- Vérifier statut : GET /api/v1/status\n- Envoyer message : POST /api/v1/messages/send { "to": "509XXXXXXXX", "message": "Bonjour", "mode": "async", "kind": "manual" }\n- Envoi groupé : POST /api/v1/messages/send-bulk { "messages": [{ "to": "...", "message": "..." }] }\n- Docs complètes : GET /api/v1/docs`;
+        function copyTenantPrompt(tenantOrName, apiKey) {
+            const t = typeof tenantOrName === 'object'
+                ? tenantOrName
+                : (window._tenantsCache || []).find(x => x.api_key === apiKey) || { name: tenantOrName, api_key: apiKey, plan_tier: 'starter', daily_quota: 50, monthly_quota: 1500 };
+            const hasAi = t.plan_tier === 'pro' || t.plan_tier === 'enterprise' || t.auto_reply_config?.enabled;
+            const quotaText = t.daily_quota >= 5000 ? 'Illimité / Haut volume' : `${t.daily_quota}/jour (${t.monthly_quota}/mois)`;
+            const aiSection = hasAi
+                ? `\n- Agent IA Auto-Reply : INCLUS (${t.plan_tier.toUpperCase()}) — Configurer via PUT /api/v1/lines/auto-reply et Base de connaissances via POST /api/v1/knowledge-base`
+                : `\n- Agent IA Auto-Reply : Non inclus dans le plan ${t.plan_tier.toUpperCase()} (envoi WhatsApp uniquement)`;
+            const txt = `Intègre l'API CVISUAL WhatsApp Gateway pour "${t.name}" dans mon site/application :\n- Plan : ${t.plan_tier.toUpperCase()} | Quota : ${quotaText}${aiSection}\n- Base URL : https://cvisualgateway.onrender.com\n- Header Auth : Authorization: Bearer ${t.api_key}\n- Vérifier statut : GET /api/v1/status\n- Envoyer message : POST /api/v1/messages/send { "to": "509XXXXXXXX", "message": "Bonjour", "mode": "async", "kind": "manual" }\n- Envoi groupé : POST /api/v1/messages/send-bulk { "messages": [{ "to": "...", "message": "..." }] }\n- Docs complètes : GET /api/v1/docs`;
             document.getElementById('integrationPromptBox').value = txt;
             navigator.clipboard.writeText(txt);
-            alert(`Prompt d'intégration copié pour ${name} !`);
+            alert(`Prompt personnalisé copié pour ${t.name} (${t.plan_tier.toUpperCase()}) !`);
         }
         async function toggleTenant(id, active) {
             await fetch(`${apiBase()}/api/admin/tenants/${id}`, { method: 'PATCH', headers: headers(), body: JSON.stringify({ is_active: active }) });
