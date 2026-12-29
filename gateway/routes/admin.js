@@ -3,6 +3,7 @@
 const express = require('express');
 const crypto = require('crypto');
 const { supabase } = require('../supabase_client');
+const { tenantHasAi } = require('../auto_reply_engine');
 
 function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
   const router = express.Router();
@@ -18,29 +19,87 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
 
   router.use(requireAdmin);
 
-  // Overview
+  // Overview with enriched usage, tenant names & plan capabilities
   router.get('/overview', async (req, res) => {
-    const [{ data: lines }, { data: tenants }, { data: outbox }, { data: requests }] = await Promise.all([
+    const now = new Date();
+    const startOfDay = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())).toISOString();
+    const startOfMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1)).toISOString();
+
+    const [
+      { data: lines },
+      { data: tenants },
+      { data: outbox },
+      { data: requests },
+      { data: monthMsgs },
+      { data: kbRows },
+    ] = await Promise.all([
       supabase.from('cvisual_whatsapp_accounts').select('*').order('account_index', { ascending: true }),
       supabase.from('cvisual_tenants').select('*').order('created_at', { ascending: false }),
-      supabase.from('cvisual_messages_outbox').select('id, to_phone, kind, status, assigned_account_index, sent_by_phone, error_message, created_at, sent_at').order('created_at', { ascending: false }).limit(50),
+      supabase
+        .from('cvisual_messages_outbox')
+        .select('id, tenant_id, to_phone, kind, status, assigned_account_index, sent_by_phone, error_message, created_at, sent_at')
+        .order('created_at', { ascending: false })
+        .limit(60),
       supabase.from('cvisual_plan_requests').select('*').order('created_at', { ascending: false }).limit(30),
+      supabase
+        .from('cvisual_messages_outbox')
+        .select('tenant_id, status, created_at')
+        .gte('created_at', startOfMonth)
+        .in('status', ['sent', 'pending', 'processing']),
+      supabase.from('cvisual_knowledge_base').select('tenant_id').eq('is_active', true),
     ]);
 
+    const tenantMap = new Map((tenants || []).map((t) => [t.id, t]));
+    const usageToday = new Map();
+    const usageMonth = new Map();
+    for (const m of monthMsgs || []) {
+      if (!m.tenant_id) continue;
+      usageMonth.set(m.tenant_id, (usageMonth.get(m.tenant_id) || 0) + 1);
+      if (m.created_at >= startOfDay) {
+        usageToday.set(m.tenant_id, (usageToday.get(m.tenant_id) || 0) + 1);
+      }
+    }
+
+    const kbCount = new Map();
+    for (const k of kbRows || []) {
+      kbCount.set(k.tenant_id, (kbCount.get(k.tenant_id) || 0) + 1);
+    }
+
+    const linesByTenant = new Map();
     const enrichedLines = (lines || []).map((l) => {
       const inst = cluster.getInstance(l.account_index);
+      const t = l.tenant_id ? tenantMap.get(l.tenant_id) : null;
+      if (l.tenant_id) {
+        linesByTenant.set(l.tenant_id, (linesByTenant.get(l.tenant_id) || 0) + 1);
+      }
       return {
         ...l,
         service_status: inst?.status || l.service_status,
         qr_code_data_url: inst?.qrDataUrl || l.qr_code_data_url,
         phone_number: inst?.phoneNumber || l.phone_number,
+        tenant_name: t ? t.name : null,
+        tenant_plan: t ? t.plan_tier : null,
       };
     });
 
+    const enrichedTenants = (tenants || []).map((t) => ({
+      ...t,
+      sent_today: usageToday.get(t.id) || 0,
+      sent_this_month: usageMonth.get(t.id) || 0,
+      kb_count: kbCount.get(t.id) || 0,
+      dedicated_lines_count: linesByTenant.get(t.id) || 0,
+      ai_allowed: tenantHasAi(t),
+    }));
+
+    const enrichedOutbox = (outbox || []).map((m) => ({
+      ...m,
+      tenant_name: m.tenant_id ? tenantMap.get(m.tenant_id)?.name || null : null,
+    }));
+
     res.json({
       lines: enrichedLines,
-      tenants: tenants || [],
-      outbox: outbox || [],
+      tenants: enrichedTenants,
+      outbox: enrichedOutbox,
       plan_requests: requests || [],
     });
   });
@@ -76,11 +135,11 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
   router.patch('/lines/:index', async (req, res) => {
     const idx = Number(req.params.index);
     const { label, tenant_id, daily_reminder_limit, is_enabled } = req.body || {};
-    const patch = {};
+    const patch = { updated_at: new Date().toISOString() };
     if (label !== undefined) patch.label = label;
     if (tenant_id !== undefined) patch.tenant_id = tenant_id || null;
-    if (daily_reminder_limit !== undefined) patch.daily_reminder_limit = daily_reminder_limit;
-    if (is_enabled !== undefined) patch.is_enabled = is_enabled;
+    if (daily_reminder_limit !== undefined) patch.daily_reminder_limit = Number(daily_reminder_limit);
+    if (is_enabled !== undefined) patch.is_enabled = Boolean(is_enabled);
 
     const { data, error } = await supabase
       .from('cvisual_whatsapp_accounts')
@@ -92,6 +151,14 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
     if (error) return res.status(500).json({ error: error.message });
     await cluster.ensureInstance(data, false);
     res.json({ line: data });
+  });
+
+  router.delete('/lines/:index', async (req, res) => {
+    const idx = Number(req.params.index);
+    await cluster.removeInstance(idx);
+    const { error } = await supabase.from('cvisual_whatsapp_accounts').delete().eq('account_index', idx);
+    if (error) return res.status(500).json({ error: error.message });
+    res.json({ deleted: true, account_index: idx });
   });
 
   router.post('/lines/:index/start', async (req, res) => {
@@ -109,15 +176,43 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
     res.json({ reset: true, status: inst.status });
   });
 
-  // Tenants & API Keys (SecurGYM, DALIGHT, etc.)
+  // Tenants & API Keys
   router.post('/tenants', async (req, res) => {
-    const { name, email, plan_tier = 'starter', daily_quota = 50, monthly_quota = 1500, expires_at = null } = req.body || {};
+    const {
+      name,
+      email,
+      plan_tier = 'starter',
+      daily_quota = 50,
+      monthly_quota = 1500,
+      expires_at = null,
+      ai_allowed = null,
+    } = req.body || {};
     if (!name) return res.status(400).json({ error: 'name is required' });
     const apiKey = `cv_live_${crypto.randomBytes(20).toString('hex')}`;
+    const allowAi = ai_allowed !== null ? Boolean(ai_allowed) : plan_tier === 'pro' || plan_tier === 'enterprise';
+    const auto_reply_config = {
+      business_name: name,
+      ai_allowed: allowAi,
+      enabled: false,
+      use_ai: allowAi,
+      voice_reply: false,
+      tone: 'chaleureux',
+      language: 'français / créole haïtien',
+    };
 
     const { data, error } = await supabase
       .from('cvisual_tenants')
-      .insert({ name, email, api_key: apiKey, plan_tier, daily_quota, monthly_quota, expires_at, is_active: true })
+      .insert({
+        name,
+        email,
+        api_key: apiKey,
+        plan_tier,
+        daily_quota,
+        monthly_quota,
+        expires_at,
+        auto_reply_config,
+        is_active: true,
+      })
       .select('*')
       .single();
 
@@ -126,7 +221,23 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
   });
 
   router.patch('/tenants/:id', async (req, res) => {
-    const patch = { ...req.body, updated_at: new Date().toISOString() };
+    const body = { ...(req.body || {}) };
+    const mergeAutoReply = body.merge_auto_reply !== false;
+    delete body.merge_auto_reply;
+
+    if (body.auto_reply_config && mergeAutoReply) {
+      const { data: existing } = await supabase
+        .from('cvisual_tenants')
+        .select('auto_reply_config')
+        .eq('id', req.params.id)
+        .single();
+      body.auto_reply_config = {
+        ...(existing?.auto_reply_config || {}),
+        ...body.auto_reply_config,
+      };
+    }
+
+    const patch = { ...body, updated_at: new Date().toISOString() };
     const { data, error } = await supabase
       .from('cvisual_tenants')
       .update(patch)
@@ -137,6 +248,18 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
     res.json({ tenant: data });
   });
 
+  router.post('/tenants/:id/rotate-key', async (req, res) => {
+    const newKey = `cv_live_${crypto.randomBytes(20).toString('hex')}`;
+    const { data, error } = await supabase
+      .from('cvisual_tenants')
+      .update({ api_key: newKey, updated_at: new Date().toISOString() })
+      .eq('id', req.params.id)
+      .select('*')
+      .single();
+    if (error) return res.status(500).json({ error: error.message });
+    res.json({ tenant: data, api_key: newKey });
+  });
+
   router.delete('/tenants/:id', async (req, res) => {
     const { error } = await supabase.from('cvisual_tenants').delete().eq('id', req.params.id);
     if (error) return res.status(500).json({ error: error.message });
@@ -145,12 +268,17 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
 
   // Knowledge base management for any tenant
   router.get('/tenants/:id/knowledge-base', async (req, res) => {
-    const { data } = await supabase.from('cvisual_knowledge_base').select('*').eq('tenant_id', req.params.id);
+    const { data } = await supabase
+      .from('cvisual_knowledge_base')
+      .select('*')
+      .eq('tenant_id', req.params.id)
+      .order('created_at', { ascending: false });
     res.json({ items: data || [] });
   });
 
   router.post('/tenants/:id/knowledge-base', async (req, res) => {
     const { category = 'product', title, content, price = null } = req.body || {};
+    if (!title || !content) return res.status(400).json({ error: 'title and content are required' });
     const { data, error } = await supabase
       .from('cvisual_knowledge_base')
       .insert({ tenant_id: req.params.id, category, title, content, price })
@@ -158,6 +286,16 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
       .single();
     if (error) return res.status(500).json({ error: error.message });
     res.status(201).json({ item: data });
+  });
+
+  router.delete('/tenants/:id/knowledge-base/:itemId', async (req, res) => {
+    const { error } = await supabase
+      .from('cvisual_knowledge_base')
+      .delete()
+      .eq('id', req.params.itemId)
+      .eq('tenant_id', req.params.id);
+    if (error) return res.status(500).json({ error: error.message });
+    res.json({ deleted: true });
   });
 
   // Upload Knowledge Base file (TXT, MD, CSV, JSON) for a tenant
@@ -183,7 +321,6 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
         return res.status(400).json({ error: 'Invalid JSON file' });
       }
     } else {
-      // Split by double newline or lines for txt/md/csv
       const chunks = content.split(/\n\s*\n/).map((c) => c.trim()).filter(Boolean);
       for (let i = 0; i < chunks.length; i++) {
         items.push({
@@ -202,37 +339,43 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
     res.status(201).json({ ok: true, added: data.length, items: data });
   });
 
-  // Chat-based AI Training: talk to the AI to teach it facts/rules/products
+  // Chat-based AI Training
   router.post('/tenants/:id/ai-train-chat', async (req, res) => {
     const { instruction } = req.body || {};
     if (!instruction) return res.status(400).json({ error: 'instruction is required' });
     try {
-      const { data, error } = await supabase
-        .from('cvisual_knowledge_base')
-        .insert({
-          tenant_id: req.params.id,
-          category: 'ai_training',
-          title: `Instruction (${new Date().toLocaleDateString('fr-FR')})`,
-          content: instruction,
-        })
-        .select('*')
-        .single();
-      if (error) return res.status(500).json({ error: error.message });
-
-      const cfg = await autoReplyEngine.getTenantConfig(req.params.id, 0);
-      const reply = await autoReplyEngine.callGemini(
-        cfg?.gemini_api_key,
-        `Tu es l'assistant IA de ${cfg?.business_name || cfg?.tenantName || 'l\'entreprise'}. L'administrateur vient de t'apprendre une nouvelle information. Confirme brièvement en français que tu as bien retenu cette information.`,
-        instruction
-      );
-
-      res.json({
-        ok: true,
-        saved: data,
-        ai_confirmation: reply || 'Information enregistrée dans votre base de connaissances IA.',
-      });
+      const result = await autoReplyEngine.trainFromChat(req.params.id, instruction);
+      res.json({ ok: true, ...result });
     } catch (err) {
       res.status(500).json({ error: err.message });
+    }
+  });
+
+  // URL / Link AI Training
+  router.post('/tenants/:id/ai-train-url', async (req, res) => {
+    const { url, note = '' } = req.body || {};
+    if (!url) return res.status(400).json({ error: 'url is required' });
+    try {
+      const result = await autoReplyEngine.trainFromUrl(req.params.id, url, note);
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      res.status(400).json({ error: err.message });
+    }
+  });
+
+  // Image / Photo (Menu, Price List, Product) AI Vision Training
+  router.post('/tenants/:id/ai-train-image', async (req, res) => {
+    const { image_base64, mime_type = 'image/jpeg', note = '' } = req.body || {};
+    if (!image_base64) return res.status(400).json({ error: 'image_base64 is required' });
+    try {
+      const result = await autoReplyEngine.trainFromImage(req.params.id, {
+        imageBase64: image_base64,
+        mimeType: mime_type,
+        note,
+      });
+      res.json({ ok: true, ...result });
+    } catch (err) {
+      res.status(400).json({ error: err.message });
     }
   });
 
@@ -282,20 +425,22 @@ function createAdminRouter({ cluster, dualLane, autoReplyEngine }) {
     }
   });
 
-  // Test AI Auto-Reply (Gemini + Knowledge Base)
+  // Test AI Auto-Reply (Gemini + Knowledge Base + optional product image)
   router.post('/test-ai', async (req, res) => {
-    const { tenant_id, message } = req.body || {};
-    if (!tenant_id || !message) return res.status(400).json({ error: 'tenant_id and message are required' });
+    const { tenant_id, message, image_base64 = null, mime_type = 'image/jpeg' } = req.body || {};
+    if (!tenant_id || (!message && !image_base64)) {
+      return res.status(400).json({ error: 'tenant_id and message (or image) are required' });
+    }
     try {
-      const cfg = await autoReplyEngine.getTenantConfig(tenant_id, 0);
-      if (!cfg) return res.status(404).json({ error: 'Tenant not found' });
-      const kbContext = cfg.knowledgeBase.length
-        ? '\n\nBase de connaissances:\n' +
-          cfg.knowledgeBase.map((i) => `- [${i.category}] ${i.title}${i.price ? ` (${i.price})` : ''}: ${i.content}`).join('\n')
-        : '';
-      const sysPrompt = (cfg.system_prompt || `Tu es l'assistant officiel de ${cfg.business_name || cfg.tenantName}.`) + kbContext;
-      const reply = await autoReplyEngine.callGemini(cfg.gemini_api_key, sysPrompt, message);
-      res.json({ ok: true, reply: reply || '(Aucune réponse Gemini — vérifiez GEMINI_API_KEY)' });
+      const imagePart = image_base64
+        ? { mimeType: mime_type, base64: String(image_base64).replace(/^data:[^;]+;base64,/, '') }
+        : null;
+      const reply = await autoReplyEngine.testReply(
+        tenant_id,
+        message || 'Identifie ce produit et donne son prix selon notre base de connaissances.',
+        imagePart
+      );
+      res.json({ ok: true, reply });
     } catch (err) {
       res.status(500).json({ error: err.message });
     }

@@ -84,31 +84,43 @@ class ClusterManager {
       return { row: target, instance: inst };
     }
 
-    // 1. Prefer tenant's own dedicated READY lines
-    const dedicated = accounts.filter(
-      (a) => {
+    // 1. Check if tenant has dedicated line(s) assigned
+    const tenantDedicatedAll = tenantId ? accounts.filter((a) => a.tenant_id === tenantId) : [];
+    if (tenantDedicatedAll.length > 0) {
+      const dedicatedReady = tenantDedicatedAll.filter((a) => {
         const inst = this.getInstance(a.account_index);
-        return a.tenant_id === tenantId && inst?.status === 'READY' && inst?.sock;
+        return inst?.status === 'READY' && inst?.sock;
+      });
+      if (dedicatedReady.length > 0) {
+        const chosen = dedicatedReady[Math.floor(Math.random() * dedicatedReady.length)];
+        return { row: chosen, instance: this.getInstance(chosen.account_index) };
       }
-    );
-    if (dedicated.length > 0) {
-      const chosen = dedicated[Math.floor(Math.random() * dedicated.length)];
-      return { row: chosen, instance: this.getInstance(chosen.account_index) };
+      // Strict Private Line isolation: never silently leak onto the shared pool if tenant's private line is offline
+      return null;
     }
 
-    // 2. Fallback to shared pool (tenant_id IS NULL)
-    const shared = accounts.filter(
-      (a) => {
-        const inst = this.getInstance(a.account_index);
-        return !a.tenant_id && inst?.status === 'READY' && inst?.sock;
-      }
-    );
+    // 2. Shared pool (tenant_id IS NULL) for tenants without dedicated lines
+    const shared = accounts.filter((a) => {
+      const inst = this.getInstance(a.account_index);
+      return !a.tenant_id && inst?.status === 'READY' && inst?.sock;
+    });
     if (shared.length > 0) {
       const chosen = shared[Math.floor(Math.random() * shared.length)];
       return { row: chosen, instance: this.getInstance(chosen.account_index) };
     }
 
     return null;
+  }
+
+  async removeInstance(accountIndex) {
+    const idx = Number(accountIndex);
+    const inst = this.instances.get(idx);
+    if (inst) {
+      try {
+        await inst.stop();
+      } catch (_) {}
+      this.instances.delete(idx);
+    }
   }
 
   async shutdownAll() {
